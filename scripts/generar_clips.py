@@ -170,9 +170,10 @@ def write_ts_registry(items: list[dict]) -> None:
         mp4 = OUT_DIR / f"{ex_id}.mp4"
         poster = OUT_DIR / f"{ex_id}.webp"
         if mp4.exists():
+            ver = int(mp4.stat().st_mtime)
             entries[ex_id] = {
-                "clip": f"media/exercises/{ex_id}.mp4",
-                "poster": f"media/exercises/{ex_id}.webp" if poster.exists() else "",
+                "clip": f"media/exercises/{ex_id}.mp4?v={ver}",
+                "poster": f"media/exercises/{ex_id}.webp?v={ver}" if poster.exists() else "",
                 "durationSec": probe_duration(mp4),
                 "youtubeUrl": f"https://www.youtube.com/watch?v={it['youtubeId']}",
                 "source": it.get("source", "YouTube"),
