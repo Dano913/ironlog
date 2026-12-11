@@ -6,6 +6,12 @@
     "title": "TOP 3 Variantes Press Inclinado"
   },
   {
+    "exerciseId": "ex_chest_press_machine",
+    "youtubeId": "pfGdB_CqGxU",
+    "source": "FitGeneration",
+    "title": "Press Banca Mancuernas vs Barra (variante cercana)"
+  },
+  {
     "exerciseId": "ex_chest_fly_cable",
     "youtubeId": "BuSKYdK8HR8",
     "source": "FitGeneration",
@@ -36,10 +42,22 @@
     "title": "Cómo hacer bien el jalón al pecho"
   },
   {
+    "exerciseId": "ex_cable_row_uni",
+    "youtubeId": "-uC4PKegV0g",
+    "source": "FitGeneration",
+    "title": "Error común en Remo Gironda en polea (variante cercana)"
+  },
+  {
     "exerciseId": "ex_rear_delt_cable",
     "youtubeId": "vfwSqbvHpCs",
     "source": "FitGeneration",
     "title": "Cómo usar las poleas para Deltoides Posterior"
+  },
+  {
+    "exerciseId": "ex_bayesian_curl",
+    "youtubeId": "kxpTVuO-zt4",
+    "source": "FitGeneration",
+    "title": "Cuál es el mejor curl para bíceps (variante cercana)"
   },
   {
     "exerciseId": "ex_preacher_curl",
@@ -120,10 +138,22 @@
     "title": "Extensión de Tríceps en Polea"
   },
   {
+    "exerciseId": "ex_hanging_leg_raise",
+    "youtubeId": "pg5Npcn9lGM",
+    "source": "FitGeneration",
+    "title": "Top 3 Ejercicios de Abdomen (variante cercana)"
+  },
+  {
     "exerciseId": "ex_dead_hang",
     "youtubeId": "YcqQ7flj_X8",
     "source": "Trevor's Instinct",
     "title": "Hang 60 Seconds A Day (Dead Hang)"
+  },
+  {
+    "exerciseId": "ex_goblet_pry",
+    "youtubeId": "PwYnHgZOWLc",
+    "source": "Trevor's Instinct",
+    "title": "Kettlebell Goblet Squat (variante cercana)"
   },
   {
     "exerciseId": "ex_kb_halos",
@@ -136,6 +166,12 @@
     "youtubeId": "srj0ABpirwQ",
     "source": "Trevor's Instinct",
     "title": "How To Master The Helicopter (KB)"
+  },
+  {
+    "exerciseId": "ex_kb_bottoms_up",
+    "youtubeId": "zXG0BwEqNVs",
+    "source": "Trevor's Instinct",
+    "title": "How To Fix Your Kettlebell Press (variante cercana)"
   },
   {
     "exerciseId": "ex_kb_swings",
@@ -154,5 +190,11 @@
     "youtubeId": "6MUR2TGSYZo",
     "source": "Trevor's Instinct",
     "title": "Kettlebell Suitcase Carry"
+  },
+  {
+    "exerciseId": "ex_side_plank",
+    "youtubeId": "H0BB_1lv7nE",
+    "source": "FitGeneration",
+    "title": "Activación del Core en Plancha (variante cercana)"
   }
 ]

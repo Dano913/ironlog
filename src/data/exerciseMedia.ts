@@ -17,6 +17,14 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMedia> = {
     "source": "FitGeneration",
     "title": "TOP 3 Variantes Press Inclinado"
   },
+  "ex_chest_press_machine": {
+    "clip": "media/exercises/ex_chest_press_machine.mp4",
+    "poster": "media/exercises/ex_chest_press_machine.webp",
+    "durationSec": 26,
+    "youtubeUrl": "https://www.youtube.com/watch?v=pfGdB_CqGxU",
+    "source": "FitGeneration",
+    "title": "Press Banca Mancuernas vs Barra (variante cercana)"
+  },
   "ex_chest_fly_cable": {
     "clip": "media/exercises/ex_chest_fly_cable.mp4",
     "poster": "media/exercises/ex_chest_fly_cable.webp",
@@ -57,6 +65,14 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMedia> = {
     "source": "Izan Simón",
     "title": "Cómo hacer bien el jalón al pecho"
   },
+  "ex_cable_row_uni": {
+    "clip": "media/exercises/ex_cable_row_uni.mp4",
+    "poster": "media/exercises/ex_cable_row_uni.webp",
+    "durationSec": 21,
+    "youtubeUrl": "https://www.youtube.com/watch?v=-uC4PKegV0g",
+    "source": "FitGeneration",
+    "title": "Error común en Remo Gironda en polea (variante cercana)"
+  },
   "ex_rear_delt_cable": {
     "clip": "media/exercises/ex_rear_delt_cable.mp4",
     "poster": "media/exercises/ex_rear_delt_cable.webp",
@@ -64,6 +80,14 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMedia> = {
     "youtubeUrl": "https://www.youtube.com/watch?v=vfwSqbvHpCs",
     "source": "FitGeneration",
     "title": "Cómo usar las poleas para Deltoides Posterior"
+  },
+  "ex_bayesian_curl": {
+    "clip": "media/exercises/ex_bayesian_curl.mp4",
+    "poster": "media/exercises/ex_bayesian_curl.webp",
+    "durationSec": 46,
+    "youtubeUrl": "https://www.youtube.com/watch?v=kxpTVuO-zt4",
+    "source": "FitGeneration",
+    "title": "Cuál es el mejor curl para bíceps (variante cercana)"
   },
   "ex_preacher_curl": {
     "clip": "media/exercises/ex_preacher_curl.mp4",
@@ -169,6 +193,14 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMedia> = {
     "source": "FitGeneration",
     "title": "Extensión de Tríceps en Polea"
   },
+  "ex_hanging_leg_raise": {
+    "clip": "media/exercises/ex_hanging_leg_raise.mp4",
+    "poster": "media/exercises/ex_hanging_leg_raise.webp",
+    "durationSec": 48,
+    "youtubeUrl": "https://www.youtube.com/watch?v=pg5Npcn9lGM",
+    "source": "FitGeneration",
+    "title": "Top 3 Ejercicios de Abdomen (variante cercana)"
+  },
   "ex_dead_hang": {
     "clip": "media/exercises/ex_dead_hang.mp4",
     "poster": "media/exercises/ex_dead_hang.webp",
@@ -176,6 +208,14 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMedia> = {
     "youtubeUrl": "https://www.youtube.com/watch?v=YcqQ7flj_X8",
     "source": "Trevor's Instinct",
     "title": "Hang 60 Seconds A Day (Dead Hang)"
+  },
+  "ex_goblet_pry": {
+    "clip": "media/exercises/ex_goblet_pry.mp4",
+    "poster": "media/exercises/ex_goblet_pry.webp",
+    "durationSec": 35,
+    "youtubeUrl": "https://www.youtube.com/watch?v=PwYnHgZOWLc",
+    "source": "Trevor's Instinct",
+    "title": "Kettlebell Goblet Squat (variante cercana)"
   },
   "ex_kb_halos": {
     "clip": "media/exercises/ex_kb_halos.mp4",
@@ -192,6 +232,14 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMedia> = {
     "youtubeUrl": "https://www.youtube.com/watch?v=srj0ABpirwQ",
     "source": "Trevor's Instinct",
     "title": "How To Master The Helicopter (KB)"
+  },
+  "ex_kb_bottoms_up": {
+    "clip": "media/exercises/ex_kb_bottoms_up.mp4",
+    "poster": "media/exercises/ex_kb_bottoms_up.webp",
+    "durationSec": 47,
+    "youtubeUrl": "https://www.youtube.com/watch?v=zXG0BwEqNVs",
+    "source": "Trevor's Instinct",
+    "title": "How To Fix Your Kettlebell Press (variante cercana)"
   },
   "ex_kb_swings": {
     "clip": "media/exercises/ex_kb_swings.mp4",
@@ -216,5 +264,13 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMedia> = {
     "youtubeUrl": "https://www.youtube.com/watch?v=6MUR2TGSYZo",
     "source": "Trevor's Instinct",
     "title": "Kettlebell Suitcase Carry"
+  },
+  "ex_side_plank": {
+    "clip": "media/exercises/ex_side_plank.mp4",
+    "poster": "media/exercises/ex_side_plank.webp",
+    "durationSec": 19,
+    "youtubeUrl": "https://www.youtube.com/watch?v=H0BB_1lv7nE",
+    "source": "FitGeneration",
+    "title": "Activación del Core en Plancha (variante cercana)"
   }
 };
