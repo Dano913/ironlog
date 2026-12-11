@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Genera clips MP4 en bucle (tipo GIF ligero, sin audio) y posters WebP
-para cada ejercicio de IronLog a partir de scripts/exercise_videos.json,
-y actualiza automáticamente src/data/exerciseMedia.ts.
+"""Descarga los Shorts completos CON AUDIO (360p H.264 + AAC 64k mono)
+y genera posters WebP para cada ejercicio verificado en scripts/exercise_videos.json,
+actualizando automáticamente src/data/exerciseMedia.ts y limpiando clips obsoletos.
 """
 
 from __future__ import annotations
@@ -25,134 +25,117 @@ if not Path(YTDLP_BIN).exists():
     YTDLP_BIN = shutil.which("yt-dlp") or "yt-dlp"
 
 
+def probe_duration(path: Path) -> int:
+    r = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    try:
+        return max(1, round(float(r.stdout.strip())))
+    except Exception:
+        return 0
+
+
 def process_item(item: dict, force: bool) -> tuple[str, bool, str]:
     ex_id = item["exerciseId"]
     yt_id = item["youtubeId"]
-    start = int(item.get("start", 5))
-    duration = int(item.get("duration", 5))
     mp4_path = OUT_DIR / f"{ex_id}.mp4"
     poster_path = OUT_DIR / f"{ex_id}.webp"
 
     if mp4_path.exists() and poster_path.exists() and not force:
-        return (ex_id, True, "ya existe (omitido)")
+        dur = probe_duration(mp4_path)
+        return (ex_id, True, f"ya existe ({dur}s, omitido)")
 
     url = f"https://www.youtube.com/watch?v={yt_id}"
     with tempfile.TemporaryDirectory(prefix=f"ironlog_{ex_id}_") as tmp:
         raw_tpl = os.path.join(tmp, "raw.%(ext)s")
-        # Descargamos un formato ligero (<=480p) del tramo exacto (o vídeo corto completo)
+        # Descargamos vídeo + audio en resolución compacta (<=480p)
         cmd_dl = [
             YTDLP_BIN,
             "--no-playlist",
             "--quiet",
             "--no-warnings",
             "-f",
-            "bv*[height<=480][ext=mp4]/b[height<=480]/bv*[ext=mp4]/b",
-            "--download-sections",
-            f"*{start}-{start + duration + 1}",
+            "b[height<=480][ext=mp4]/bv*[height<=480]+ba/b[height<=480]/b",
+            "--merge-output-format",
+            "mp4",
             "-o",
             raw_tpl,
             url,
         ]
-        res = subprocess.run(cmd_dl, capture_output=True, text=True, timeout=60)
+        res = subprocess.run(cmd_dl, capture_output=True, text=True, timeout=120)
         files = list(Path(tmp).glob("raw.*"))
         if res.returncode != 0 or not files:
-            # Fallback sin --download-sections (algunos Shorts fallan con sections)
-            cmd_dl_fb = [
-                YTDLP_BIN,
-                "--no-playlist",
-                "--quiet",
-                "--no-warnings",
-                "-f",
-                "bv*[height<=480][ext=mp4]/b[height<=480]/b",
-                "-o",
-                raw_tpl,
-                url,
-            ]
-            res2 = subprocess.run(cmd_dl_fb, capture_output=True, text=True, timeout=90)
-            files = list(Path(tmp).glob("raw.*"))
-            if res2.returncode != 0 or not files:
-                err = (res2.stderr or res.stderr or "error desconocido").strip().splitlines()[-1]
-                return (ex_id, False, f"yt-dlp falló: {err[:120]}")
-            use_ss = True
-        else:
-            use_ss = False
+            err = (res.stderr or "error desconocido").strip().splitlines()[-1]
+            return (ex_id, False, f"yt-dlp falló: {err[:120]}")
 
         raw_file = str(files[0])
-        ss_args = ["-ss", str(start)] if use_ss else []
 
-        # 1. MP4 ligero sin audio (tipo GIF): 360px ancho, 18fps, H.264, faststart
+        # Opcional: si el manifiesto define start/duration manuales, se respetan; si no, vídeo completo
+        trim_args: list[str] = []
+        if "start" in item and item["start"] is not None:
+            trim_args.extend(["-ss", str(item["start"])])
+        if "duration" in item and item["duration"] is not None:
+            trim_args.extend(["-t", str(item["duration"])])
+
+        # MP4 completo con audio claro (360px ancho, 24fps, H.264 baseline + AAC 64k mono)
         cmd_mp4 = [
             "ffmpeg",
             "-y",
             "-loglevel",
             "error",
-            *ss_args,
+            *trim_args,
             "-i",
             raw_file,
-            "-t",
-            str(duration),
-            "-an",
             "-vf",
-            "scale=360:-2:flags=lanczos,fps=18",
+            "scale=360:-2:flags=lanczos,fps=24",
             "-c:v",
             "libx264",
             "-pix_fmt",
             "yuv420p",
             "-profile:v",
-            "baseline",
+            "main",
             "-level",
-            "3.0",
+            "3.1",
             "-crf",
             "28",
             "-preset",
             "medium",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "64k",
+            "-ac",
+            "1",
             "-movflags",
             "+faststart",
             str(mp4_path),
         ]
-        r_mp4 = subprocess.run(cmd_mp4, capture_output=True, text=True, timeout=60)
-        if r_mp4.returncode != 0 or not mp4_path.exists() or mp4_path.stat().st_size < 1000:
-            # Si el clip era más corto que start, reintentar desde 0
-            cmd_mp4_0 = [
-                "ffmpeg",
-                "-y",
-                "-loglevel",
-                "error",
-                "-i",
-                raw_file,
-                "-t",
-                str(duration),
-                "-an",
-                "-vf",
-                "scale=360:-2:flags=lanczos,fps=18",
-                "-c:v",
-                "libx264",
-                "-pix_fmt",
-                "yuv420p",
-                "-profile:v",
-                "baseline",
-                "-level",
-                "3.0",
-                "-crf",
-                "28",
-                "-preset",
-                "medium",
-                "-movflags",
-                "+faststart",
-                str(mp4_path),
-            ]
-            r_mp4 = subprocess.run(cmd_mp4_0, capture_output=True, text=True, timeout=60)
-            if r_mp4.returncode != 0:
-                return (ex_id, False, f"ffmpeg mp4 falló: {r_mp4.stderr[:120]}")
+        r_mp4 = subprocess.run(cmd_mp4, capture_output=True, text=True, timeout=120)
+        if r_mp4.returncode != 0 or not mp4_path.exists() or mp4_path.stat().st_size < 5000:
+            return (ex_id, False, f"ffmpeg falló: {r_mp4.stderr[:120]}")
 
-        # 2. Poster WebP desde el segundo 1 del clip ya recortado
+        dur = probe_duration(mp4_path)
+        poster_ss = str(min(max(2, dur // 3), max(0, dur - 1)))
+
         cmd_webp = [
             "ffmpeg",
             "-y",
             "-loglevel",
             "error",
             "-ss",
-            "1",
+            poster_ss,
             "-i",
             str(mp4_path),
             "-vframes",
@@ -167,7 +150,17 @@ def process_item(item: dict, force: bool) -> tuple[str, bool, str]:
             subprocess.run(cmd_webp, capture_output=True, text=True, timeout=30)
 
     kb = mp4_path.stat().st_size // 1024
-    return (ex_id, True, f"OK ({kb} KB)")
+    return (ex_id, True, f"OK ({dur}s · {kb} KB)")
+
+
+def cleanup_stale(items: list[dict]) -> int:
+    valid_ids = {it["exerciseId"] for it in items}
+    removed = 0
+    for f in OUT_DIR.glob("*"):
+        if f.suffix in {".mp4", ".webp"} and f.stem not in valid_ids:
+            f.unlink()
+            removed += 1
+    return removed
 
 
 def write_ts_registry(items: list[dict]) -> None:
@@ -180,7 +173,8 @@ def write_ts_registry(items: list[dict]) -> None:
             entries[ex_id] = {
                 "clip": f"media/exercises/{ex_id}.mp4",
                 "poster": f"media/exercises/{ex_id}.webp" if poster.exists() else "",
-                "youtubeUrl": f"https://www.youtube.com/watch?v={it['youtubeId']}&t={int(it.get('start', 0))}s",
+                "durationSec": probe_duration(mp4),
+                "youtubeUrl": f"https://www.youtube.com/watch?v={it['youtubeId']}",
                 "source": it.get("source", "YouTube"),
                 "title": it.get("title", ""),
             }
@@ -190,6 +184,7 @@ def write_ts_registry(items: list[dict]) -> None:
         "export interface ExerciseMedia {\n"
         "  clip: string;\n"
         "  poster: string;\n"
+        "  durationSec: number;\n"
         "  youtubeUrl: string;\n"
         "  source: string;\n"
         "  title: string;\n"
@@ -210,7 +205,11 @@ def main() -> None:
     items = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     target_items = [it for it in items if not args.only or it["exerciseId"] in args.only]
 
-    print(f"Procesando {len(target_items)} ejercicios con {args.workers} hilos...")
+    removed = cleanup_stale(items)
+    if removed:
+        print(f"Eliminados {removed} archivos obsoletos.")
+
+    print(f"Procesando {len(target_items)} vídeos completos con audio ({args.workers} hilos)...")
     ok_count = 0
     fail_list = []
 
@@ -226,8 +225,8 @@ def main() -> None:
                 fail_list.append((ex_id, msg))
 
     write_ts_registry(items)
-    total_kb = sum(p.stat().st_size for p in OUT_DIR.glob("*.mp4")) // 1024
-    print(f"\nResumen: {ok_count}/{len(target_items)} OK · Tamaño total MP4: {total_kb / 1024:.2f} MB")
+    total_mb = sum(p.stat().st_size for p in OUT_DIR.glob("*.mp4")) / (1024 * 1024)
+    print(f"\nResumen: {ok_count}/{len(target_items)} OK · Tamaño total MP4: {total_mb:.2f} MB")
     if fail_list:
         print("Fallos:")
         for ex_id, msg in fail_list:
