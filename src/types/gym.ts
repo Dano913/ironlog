@@ -52,11 +52,14 @@ export type RoutineColor =
   | 'violet'
   | 'orange';
 
+export type RoutineCategory = 'gym' | 'home';
+
 export interface RoutineTemplate {
   id: string;
   name: string;
   description?: string;
   color: RoutineColor;
+  category?: RoutineCategory;
   exercises: RoutineExercise[];
 }
 
@@ -168,6 +171,7 @@ export interface GymAppState {
   exercises: Exercise[];
   routines: RoutineTemplate[];
   weeklySchedule: WeeklySchedule;
+  homeSchedule?: WeeklySchedule;
   sessions: WorkoutSession[];
   bodyLogs: BodyMeasurement[];
   settings: UserSettings;

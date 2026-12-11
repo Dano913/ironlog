@@ -7,17 +7,19 @@ import {
   Dumbbell,
   Edit2,
   Flame,
+  Home,
   Plus,
   Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
-import { ROUTINE_COLOR_STYLES, SCHEDULE_PRESETS } from '../data/defaults';
+import { DEFAULT_HOME_SCHEDULE, ROUTINE_COLOR_STYLES, SCHEDULE_PRESETS } from '../data/defaults';
 import {
   DAY_NAMES_FULL,
   DAY_NAMES_SHORT,
   type DayOfWeek,
+  type RoutineCategory,
   type RoutineColor,
   type RoutineExercise,
   type RoutineTemplate,
@@ -45,14 +47,25 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
     exerciseMap,
     routineMap,
     setDaySchedule,
+    setHomeDaySchedule,
     applySchedulePreset,
     saveRoutine,
     deleteRoutine,
     duplicateRoutine,
   } = useGym();
 
+  const [scheduleTab, setScheduleTab] = useState<RoutineCategory>('gym');
+
   const todayISO = toISODate();
   const currentWeekDates = useMemo(() => getWeekDates(todayISO), [todayISO]);
+
+  const activeSchedule =
+    scheduleTab === 'gym' ? state.weeklySchedule : (state.homeSchedule ?? DEFAULT_HOME_SCHEDULE);
+
+  const filteredRoutines = useMemo(
+    () => state.routines.filter((rt) => (rt.category ?? 'gym') === scheduleTab),
+    [state.routines, scheduleTab]
+  );
 
   // Weekly stats for current Mon..Sun
   const weekStats = useMemo(() => {
@@ -63,14 +76,25 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
     const completedDays = new Set(weekSessions.map((s) => s.date)).size;
     const totalVolume = weekSessions.reduce((acc, s) => acc + calcSessionVolume(s), 0);
     const totalSets = weekSessions.reduce((acc, s) => acc + calcSessionCompletedSets(s), 0);
+    const byDateGym = new Map<string, (typeof weekSessions)[number]>();
+    const byDateHome = new Map<string, (typeof weekSessions)[number]>();
+    for (const s of weekSessions) {
+      const rt = s.routineId ? routineMap.get(s.routineId) : undefined;
+      if (rt?.category === 'home') {
+        byDateHome.set(s.date, s);
+      } else {
+        byDateGym.set(s.date, s);
+      }
+    }
     return {
       sessionsCount: weekSessions.length,
       completedDays,
       totalVolume: Math.round(totalVolume),
       totalSets,
-      byDate: new Map(weekSessions.map((s) => [s.date, s])),
+      byDateGym,
+      byDateHome,
     };
-  }, [state.sessions, currentWeekDates]);
+  }, [state.sessions, currentWeekDates, routineMap]);
 
   // Routine editor state
   const [editingRoutine, setEditingRoutine] = useState<RoutineTemplate | null>(null);
@@ -81,7 +105,8 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
       id: uid('rt'),
       name: '',
       description: '',
-      color: 'emerald',
+      color: scheduleTab === 'home' ? 'sky' : 'emerald',
+      category: scheduleTab,
       exercises: [],
     });
   };
@@ -160,27 +185,75 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
         </div>
       </div>
 
+      {/* 2-Tab Switcher: Gimnasio vs Casa y Cardio */}
+      <div className="grid grid-cols-2 gap-2 bg-zinc-900/90 border border-zinc-800 p-1.5 rounded-2xl">
+        <button
+          onClick={() => setScheduleTab('gym')}
+          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+            scheduleTab === 'gym'
+              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+          }`}
+        >
+          <Dumbbell className="w-4 h-4" />
+          <span>Gimnasio</span>
+        </button>
+        <button
+          onClick={() => setScheduleTab('home')}
+          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+            scheduleTab === 'home'
+              ? 'bg-sky-500/15 text-sky-300 border border-sky-500/35 shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+          }`}
+        >
+          <Home className="w-4 h-4" />
+          <span>Casa y Cardio</span>
+        </button>
+      </div>
+
       {/* 7-Day Weekly Planner */}
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-white">Planificación Semanal</h3>
+            <h3 className="text-base font-bold text-white">
+              {scheduleTab === 'gym'
+                ? 'Planificación Semanal · Gimnasio'
+                : 'Planificación Semanal · Casa y Cardio'}
+            </h3>
             <p className="text-xs text-zinc-400">
-              Asigna una rutina a cada día o cárgate un plan predefinido
+              {scheduleTab === 'gym'
+                ? 'Asigna una rutina de gimnasio a cada día o carga un plan predefinido'
+                : 'Organiza tus sesiones de Kettlebell 10 kg, Bici Zona 2 y Fútbol Sala'}
             </p>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap">
-            {SCHEDULE_PRESETS.map((preset) => (
+            {scheduleTab === 'gym' ? (
+              SCHEDULE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  onClick={() =>
+                    applySchedulePreset(
+                      preset.schedule,
+                      preset.id === 'hybrid_def_4' ? DEFAULT_HOME_SCHEDULE : undefined
+                    )
+                  }
+                  className="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-emerald-500/40 hover:text-emerald-300 text-xs font-medium text-zinc-300 transition flex items-center gap-1 cursor-pointer"
+                  title={preset.subtitle}
+                >
+                  <Sparkles className="w-3 h-3 text-emerald-400" />
+                  {preset.name.split('(')[0].trim()}
+                </button>
+              ))
+            ) : (
               <button
-                key={preset.id}
-                onClick={() => applySchedulePreset(preset.schedule)}
-                className="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-emerald-500/40 hover:text-emerald-300 text-xs font-medium text-zinc-300 transition flex items-center gap-1"
-                title={preset.subtitle}
+                onClick={() => applySchedulePreset(state.weeklySchedule, DEFAULT_HOME_SCHEDULE)}
+                className="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-sky-500/40 hover:text-sky-300 text-xs font-medium text-zinc-300 transition flex items-center gap-1 cursor-pointer"
+                title="Carga KB 10 kg (J·V·D), Bici Z2 (M·S) y Fútbol Sala (L·X)"
               >
-                <Sparkles className="w-3 h-3 text-emerald-400" />
-                {preset.name.split('(')[0].trim()}
+                <Sparkles className="w-3 h-3 text-sky-400" />
+                Cargar Casa y Cardio (KB + Bici + Fútbol)
               </button>
-            ))}
+            )}
           </div>
         </div>
 
@@ -188,9 +261,11 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
           {([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]).map((dow) => {
             const iso = currentWeekDates[dow];
             const isToday = iso === todayISO;
-            const assignedId = state.weeklySchedule[dow];
+            const assignedId = activeSchedule[dow];
             const routine = assignedId ? routineMap.get(assignedId) : undefined;
-            const completedSession = weekStats.byDate.get(iso);
+            const completedSession = (
+              scheduleTab === 'gym' ? weekStats.byDateGym : weekStats.byDateHome
+            ).get(iso);
             const dayNum = Number(iso.split('-')[2]);
 
             return (
@@ -198,7 +273,9 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                 key={dow}
                 className={`rounded-2xl border p-3.5 flex flex-col justify-between gap-3 transition ${
                   isToday
-                    ? 'bg-zinc-900 border-emerald-500/50 shadow-lg shadow-emerald-950/30'
+                    ? scheduleTab === 'gym'
+                      ? 'bg-zinc-900 border-emerald-500/50 shadow-lg shadow-emerald-950/30'
+                      : 'bg-zinc-900 border-sky-500/50 shadow-lg shadow-sky-950/30'
                     : 'bg-zinc-900/70 border-zinc-800/80'
                 }`}
               >
@@ -206,7 +283,11 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                   <div className="flex items-center gap-2">
                     <span
                       className={`text-xs font-bold uppercase tracking-wider ${
-                        isToday ? 'text-emerald-400' : 'text-zinc-400'
+                        isToday
+                          ? scheduleTab === 'gym'
+                            ? 'text-emerald-400'
+                            : 'text-sky-400'
+                          : 'text-zinc-400'
                       }`}
                     >
                       {DAY_NAMES_SHORT[dow]}
@@ -221,7 +302,13 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                       <CheckCircle2 className="w-4 h-4" />
                     </span>
                   ) : isToday ? (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
+                    <span
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        scheduleTab === 'gym'
+                          ? 'bg-emerald-500/15 text-emerald-300'
+                          : 'bg-sky-500/15 text-sky-300'
+                      }`}
+                    >
                       HOY
                     </span>
                   ) : null}
@@ -230,12 +317,19 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                 <div className="space-y-2">
                   <select
                     value={assignedId ?? ''}
-                    onChange={(e) => setDaySchedule(dow, e.target.value || null)}
+                    onChange={(e) => {
+                      const val = e.target.value || null;
+                      if (scheduleTab === 'gym') {
+                        setDaySchedule(dow, val);
+                      } else {
+                        setHomeDaySchedule(dow, val);
+                      }
+                    }}
                     aria-label={`Rutina para ${DAY_NAMES_FULL[dow]}`}
                     className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-medium text-zinc-100 focus:outline-none focus:border-emerald-500/60"
                   >
                     <option value="">Descanso</option>
-                    {state.routines.map((rt) => (
+                    {filteredRoutines.map((rt) => (
                       <option key={rt.id} value={rt.id}>
                         {rt.name}
                       </option>
@@ -273,9 +367,13 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-white">Mis Rutinas y Plantillas</h3>
+            <h3 className="text-base font-bold text-white">
+              {scheduleTab === 'gym' ? 'Mis Rutinas de Gimnasio' : 'Mis Rutinas de Casa y Cardio'}
+            </h3>
             <p className="text-xs text-zinc-400">
-              Crea y personaliza tus días de entrenamiento reutilizables
+              {scheduleTab === 'gym'
+                ? 'Crea y personaliza tus días de gimnasio reutilizables'
+                : 'Edita tus sesiones de Kettlebell 10 kg, movilidad, bici o fútbol sala'}
             </p>
           </div>
           <button
@@ -287,12 +385,32 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {state.routines.map((rt) => {
-            const style = ROUTINE_COLOR_STYLES[rt.color];
-            const assignedDays = ([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]).filter(
-              (d) => state.weeklySchedule[d] === rt.id
-            );
+        {filteredRoutines.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/50 p-6 text-center space-y-3">
+            <p className="text-sm text-zinc-400">
+              Todavía no tienes rutinas en{' '}
+              <strong className="text-white">
+                {scheduleTab === 'gym' ? 'Gimnasio' : 'Casa y Cardio'}
+              </strong>
+              .
+            </p>
+            {scheduleTab === 'home' && (
+              <button
+                onClick={() => applySchedulePreset(state.weeklySchedule, DEFAULT_HOME_SCHEDULE)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs transition cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Cargar rutinas de Casa y Cardio (KB + Bici + Fútbol)
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {filteredRoutines.map((rt) => {
+              const style = ROUTINE_COLOR_STYLES[rt.color];
+              const assignedDays = ([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]).filter(
+                (d) => activeSchedule[d] === rt.id
+              );
             return (
               <div
                 key={rt.id}
@@ -385,6 +503,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Routine Editor Modal */}

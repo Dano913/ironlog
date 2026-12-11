@@ -11,7 +11,7 @@ import {
   Utensils,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
-import { SCHEDULE_PRESETS } from '../data/defaults';
+import { DEFAULT_HOME_SCHEDULE, SCHEDULE_PRESETS } from '../data/defaults';
 import {
   MEAL_RECIPES,
   MUSCLE_HEATMAP_ROWS,
@@ -135,16 +135,23 @@ export const PlanView: React.FC = () => {
 
   const isHybridActive = useMemo(() => {
     const s = state.weeklySchedule;
-    return (
+    const h = state.homeSchedule;
+    const gymOk =
       s[1] === 'rt_hib_pecho' &&
       s[3] === 'rt_hib_espalda' &&
       s[4] === 'rt_hib_pierna_ant' &&
-      s[5] === 'rt_hib_pierna_post'
-    );
-  }, [state.weeklySchedule]);
+      s[5] === 'rt_hib_pierna_post';
+    const homeOk =
+      Boolean(h) &&
+      h?.[0] === 'rt_home_futsal' &&
+      h?.[1] === 'rt_home_bike' &&
+      h?.[3] === 'rt_home_kb' &&
+      h?.[6] === 'rt_home_kb';
+    return gymOk && homeOk;
+  }, [state.weeklySchedule, state.homeSchedule]);
 
   const handleActivateHybrid = () => {
-    applySchedulePreset(hybridPreset.schedule);
+    applySchedulePreset(hybridPreset.schedule, DEFAULT_HOME_SCHEDULE);
     setPresetToast(true);
     window.setTimeout(() => setPresetToast(false), 3000);
   };
@@ -251,12 +258,12 @@ export const PlanView: React.FC = () => {
           {isHybridActive ? (
             <>
               <CheckCircle2 className="w-4 h-4" />
-              Plan Híbrido activo en Gym
+              Plan Híbrido activo (Gym + Casa)
             </>
           ) : (
             <>
               <Sparkles className="w-4 h-4" />
-              Activar rutinas M·J·V·S en Gym
+              Activar Plan Híbrido (Gym + Casa)
             </>
           )}
         </button>
@@ -264,7 +271,7 @@ export const PlanView: React.FC = () => {
 
       {presetToast && (
         <div className="bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 rounded-xl px-4 py-2.5 text-xs font-semibold">
-          ¡Listo! Se han cargado tus 4 rutinas híbridas (Martes, Jueves, Viernes y Sábado) en «Hoy» y «Semana» sin borrar tu historial.
+          ¡Listo! Se han cargado tus 4 rutinas de Gimnasio (M·J·V·S) y tus 3 rutinas de Casa y Cardio (KB 10 kg, Bici Z2 y Fútbol Sala) en «Hoy» y «Semana» sin borrar tu historial.
         </div>
       )}
 

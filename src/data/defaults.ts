@@ -115,6 +115,18 @@ export const DEFAULT_EXERCISES: Exercise[] = [
   { id: 'ex_cable_crunch', name: 'Crunch Abdominal en Polea', muscleGroup: 'Core', equipment: 'Polea' },
   { id: 'ex_hanging_leg_raise', name: 'Elevación de Piernas Colgado', muscleGroup: 'Core', equipment: 'Peso corporal' },
   { id: 'ex_plank', name: 'Plancha Abdominal (seg)', muscleGroup: 'Core', equipment: 'Peso corporal' },
+  // Casa (Kettlebells 10 kg, Movilidad) & Cardio
+  { id: 'ex_dead_hang', name: 'Dead Hangs en Barra (seg)', muscleGroup: 'Espalda', equipment: 'Barra dominadas' },
+  { id: 'ex_goblet_pry', name: 'Sentadilla Profunda Asistida (Goblet Pry)', muscleGroup: 'Piernas', equipment: 'Kettlebell 10 kg' },
+  { id: 'ex_kb_halos', name: 'KB Halos (por lado)', muscleGroup: 'Hombros', equipment: 'Kettlebell 10 kg' },
+  { id: 'ex_kb_helicopters', name: 'KB Helicopters / Rotación Torácica', muscleGroup: 'Core', equipment: 'Kettlebell 10 kg' },
+  { id: 'ex_kb_bottoms_up', name: 'KB Clean & Press Bottoms-Up (por lado)', muscleGroup: 'Hombros', equipment: 'Kettlebell 10 kg' },
+  { id: 'ex_kb_swings', name: 'KB Swings Ligeros a 1 Mano', muscleGroup: 'Full Body', equipment: 'Kettlebell 10 kg' },
+  { id: 'ex_kb_tgu', name: 'Turkish Get-Up Técnico (por lado)', muscleGroup: 'Full Body', equipment: 'Kettlebell 10 kg' },
+  { id: 'ex_kb_suitcase', name: 'Suitcase Carry (seg/lado)', muscleGroup: 'Core', equipment: 'Kettlebell 10 kg' },
+  { id: 'ex_side_plank', name: 'Plancha Lateral (seg/lado)', muscleGroup: 'Core', equipment: 'Peso corporal' },
+  { id: 'ex_bike_z2', name: 'Bici Zona 2 Conversacional (min)', muscleGroup: 'Cardio', equipment: 'Bicicleta' },
+  { id: 'ex_futsal_match', name: 'Partido Fútbol Sala (min)', muscleGroup: 'Cardio', equipment: 'Pista' },
 ];
 
 export const DEFAULT_ROUTINES: RoutineTemplate[] = [
@@ -277,6 +289,43 @@ export const DEFAULT_ROUTINES: RoutineTemplate[] = [
       { id: 're_f6', exerciseId: 'ex_cable_crunch', targetSets: 3, targetReps: '12-15', defaultRestSec: 60 },
     ],
   },
+  // Rutinas de Casa (Kettlebells 10 kg, Movilidad) y Cardio
+  {
+    id: 'rt_home_kb',
+    name: 'KB 10 kg + Movilidad (30 min)',
+    description: 'Jueves, Viernes y Domingo mañana · Blindaje articular, core funcional y flujo sin fatiga',
+    color: 'sky',
+    category: 'home',
+    exercises: [
+      { id: 're_hkb1', exerciseId: 'ex_dead_hang', targetSets: 2, targetReps: '35-45s', defaultRestSec: 45, notes: 'Descompresión de hombros y columna en barra' },
+      { id: 're_hkb2', exerciseId: 'ex_goblet_pry', targetSets: 2, targetReps: '60s', targetWeight: 10, defaultRestSec: 45, notes: 'Abrir caderas y tobillos en el fondo con KB 10 kg' },
+      { id: 're_hkb3', exerciseId: 'ex_kb_halos', targetSets: 2, targetReps: '8/lado', targetWeight: 10, defaultRestSec: 45, notes: 'Control escapular lento' },
+      { id: 're_hkb4', exerciseId: 'ex_kb_bottoms_up', targetSets: 4, targetReps: '5/lado', targetWeight: 10, defaultRestSec: 60, notes: 'EMOM alterno · Estabilidad de hombro (o 10 swings suaves)' },
+      { id: 're_hkb5', exerciseId: 'ex_kb_tgu', targetSets: 3, targetReps: '1/lado', targetWeight: 10, defaultRestSec: 60, notes: 'Técnico y lento (o 30s/lado Suitcase Carry)' },
+      { id: 're_hkb6', exerciseId: 'ex_kb_suitcase', targetSets: 2, targetReps: '30s/lado', targetWeight: 10, defaultRestSec: 45, notes: 'Core antirrotación y oblicuos' },
+      { id: 're_hkb7', exerciseId: 'ex_side_plank', targetSets: 2, targetReps: '30s/lado', defaultRestSec: 30, notes: 'Cierre + 4 min respiración nasal (~6 resp/min)' },
+    ],
+  },
+  {
+    id: 'rt_home_bike',
+    name: 'Bici Zona 2 (30 min)',
+    description: 'Martes y Sábado mañana · Recuperación activa sin impacto (~210 kcal)',
+    color: 'emerald',
+    category: 'home',
+    exercises: [
+      { id: 're_hb1', exerciseId: 'ex_bike_z2', targetSets: 1, targetReps: '30', defaultRestSec: 60, notes: 'Ritmo conversacional (RPE 4/10): puedes hablar frases completas sin jadear' },
+    ],
+  },
+  {
+    id: 'rt_home_futsal',
+    name: 'Fútbol Sala (22:00)',
+    description: 'Lunes y Miércoles noche · Cardio alta intensidad + sprints (~550 kcal)',
+    color: 'orange',
+    category: 'home',
+    exercises: [
+      { id: 're_hf1', exerciseId: 'ex_futsal_match', targetSets: 1, targetReps: '60', defaultRestSec: 60, notes: 'Cena adelantada 19:45 + agua/sal en pista + post-partido ligero 23:15' },
+    ],
+  },
 ];
 
 export const SCHEDULE_PRESETS: {
@@ -344,6 +393,16 @@ export const SCHEDULE_PRESETS: {
 ];
 
 export const DEFAULT_WEEKLY_SCHEDULE: WeeklySchedule = SCHEDULE_PRESETS[0].schedule;
+
+export const DEFAULT_HOME_SCHEDULE: WeeklySchedule = {
+  0: 'rt_home_futsal',
+  1: 'rt_home_bike',
+  2: 'rt_home_futsal',
+  3: 'rt_home_kb',
+  4: 'rt_home_kb',
+  5: 'rt_home_bike',
+  6: 'rt_home_kb',
+};
 
 function createDemoSessions(): WorkoutSession[] {
   const today = toISODate();
@@ -430,6 +489,7 @@ export function createInitialState(withDemoData = false): GymAppState {
     exercises: DEFAULT_EXERCISES,
     routines: DEFAULT_ROUTINES,
     weeklySchedule: { ...DEFAULT_WEEKLY_SCHEDULE },
+    homeSchedule: { ...DEFAULT_HOME_SCHEDULE },
     sessions: withDemoData ? createDemoSessions() : [],
     bodyLogs: withDemoData ? createDemoBodyLogs() : [],
     settings: {

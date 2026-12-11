@@ -7,7 +7,12 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { createInitialState, DEFAULT_EXERCISES, DEFAULT_ROUTINES } from '../data/defaults';
+import {
+  createInitialState,
+  DEFAULT_EXERCISES,
+  DEFAULT_HOME_SCHEDULE,
+  DEFAULT_ROUTINES,
+} from '../data/defaults';
 import type {
   BodyMeasurement,
   DayOfWeek,
@@ -121,7 +126,8 @@ interface GymContextValue {
   deleteRoutine: (routineId: string) => void;
   duplicateRoutine: (routineId: string) => void;
   setDaySchedule: (day: DayOfWeek, routineId: string | null) => void;
-  applySchedulePreset: (schedule: WeeklySchedule) => void;
+  setHomeDaySchedule: (day: DayOfWeek, routineId: string | null) => void;
+  applySchedulePreset: (schedule: WeeklySchedule, homeSchedule?: WeeklySchedule) => void;
   // Sessions
   startSessionFromRoutine: (date: string, routineId: string) => WorkoutSession;
   startEmptySession: (date: string, name?: string) => WorkoutSession;
@@ -1011,13 +1017,16 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (routineId: string) => {
       setState((prev) => {
         const nextSchedule: WeeklySchedule = { ...prev.weeklySchedule };
+        const nextHome: WeeklySchedule = { ...(prev.homeSchedule ?? DEFAULT_HOME_SCHEDULE) };
         (Object.keys(nextSchedule) as unknown as DayOfWeek[]).forEach((day) => {
           if (nextSchedule[day] === routineId) nextSchedule[day] = null;
+          if (nextHome[day] === routineId) nextHome[day] = null;
         });
         return {
           ...prev,
           routines: prev.routines.filter((r) => r.id !== routineId),
           weeklySchedule: nextSchedule,
+          homeSchedule: nextHome,
         };
       });
     },
@@ -1057,12 +1066,28 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [setState]
   );
 
+  const setHomeDaySchedule = useCallback(
+    (day: DayOfWeek, routineId: string | null) => {
+      setState((prev) => ({
+        ...prev,
+        homeSchedule: {
+          ...(prev.homeSchedule ?? DEFAULT_HOME_SCHEDULE),
+          [day]: routineId,
+        },
+      }));
+    },
+    [setState]
+  );
+
   const applySchedulePreset = useCallback(
-    (schedule: WeeklySchedule) => {
+    (schedule: WeeklySchedule, homeSchedule?: WeeklySchedule) => {
       setState((prev) => {
-        const neededRoutineIds = new Set(
-          Object.values(schedule).filter((id): id is string => Boolean(id))
-        );
+        const neededRoutineIds = new Set<string>([
+          ...Object.values(schedule).filter((id): id is string => Boolean(id)),
+          ...(homeSchedule
+            ? Object.values(homeSchedule).filter((id): id is string => Boolean(id))
+            : []),
+        ]);
         const existingRoutineIds = new Set(prev.routines.map((r) => r.id));
         const routinesToAdd = DEFAULT_ROUTINES.filter(
           (r) => neededRoutineIds.has(r.id) && !existingRoutineIds.has(r.id)
@@ -1086,6 +1111,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           exercises: nextExercises,
           routines: nextRoutines,
           weeklySchedule: { ...schedule },
+          homeSchedule: homeSchedule ? { ...homeSchedule } : prev.homeSchedule,
         };
       });
     },
@@ -1097,8 +1123,15 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (date: string, routineId: string): WorkoutSession => {
       const routine = state.routines.find((r) => r.id === routineId);
       const sessionId = uid('ws');
-      const defWorkout = state.settings.defaultWorkoutSec ?? DEFAULT_WORKOUT_SEC;
-      const defExercise = state.settings.defaultExerciseSec ?? DEFAULT_EXERCISE_SEC;
+      const isHomeRoutine = routine?.category === 'home';
+      const defWorkout = isHomeRoutine
+        ? routine?.id === 'rt_home_futsal'
+          ? 60 * 60
+          : 30 * 60
+        : state.settings.defaultWorkoutSec ?? DEFAULT_WORKOUT_SEC;
+      const defExercise = isHomeRoutine
+        ? 5 * 60
+        : state.settings.defaultExerciseSec ?? DEFAULT_EXERCISE_SEC;
 
       const exercises: WorkoutExercise[] = (routine?.exercises ?? []).map((re) => {
         const last = getLastExercisePerformance(re.exerciseId, sessionId, state.sessions);
@@ -1626,6 +1659,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     deleteRoutine,
     duplicateRoutine,
     setDaySchedule,
+    setHomeDaySchedule,
     applySchedulePreset,
     startSessionFromRoutine,
     startEmptySession,

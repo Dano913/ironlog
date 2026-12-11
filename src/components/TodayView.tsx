@@ -11,6 +11,7 @@ import {
   Dumbbell,
   Edit3,
   Flame,
+  Home,
   Pause,
   Play,
   Plus,
@@ -21,10 +22,11 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useGym } from '../context/GymContext';
-import { ROUTINE_COLOR_STYLES } from '../data/defaults';
+import { DEFAULT_HOME_SCHEDULE, ROUTINE_COLOR_STYLES } from '../data/defaults';
 import {
   DAY_NAMES_FULL,
   DAY_NAMES_SHORT,
+  type RoutineCategory,
   type WorkoutExercise,
   type WorkoutSession,
 } from '../types/gym';
@@ -67,6 +69,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
     setExerciseRemainingSec,
     startSessionFromRoutine,
     startEmptySession,
+    applySchedulePreset,
     finishSession,
     reopenSession,
     deleteSession,
@@ -79,11 +82,21 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
     updateSession,
   } = useGym();
 
+  const [workoutTab, setWorkoutTab] = useState<RoutineCategory>('gym');
+
   const todayISO = toISODate();
   const weekDates = useMemo(() => getWeekDates(selectedDate), [selectedDate]);
   const selectedDow = getDayOfWeekMon0(selectedDate);
-  const scheduledRoutineId = state.weeklySchedule[selectedDow];
-  const scheduledRoutine = scheduledRoutineId ? routineMap.get(scheduledRoutineId) : undefined;
+  const homeSchedule = state.homeSchedule ?? DEFAULT_HOME_SCHEDULE;
+  const scheduledGymRoutineId = state.weeklySchedule[selectedDow];
+  const scheduledGymRoutine = scheduledGymRoutineId
+    ? routineMap.get(scheduledGymRoutineId)
+    : undefined;
+  const scheduledHomeRoutineId = homeSchedule[selectedDow];
+  const scheduledHomeRoutine = scheduledHomeRoutineId
+    ? routineMap.get(scheduledHomeRoutineId)
+    : undefined;
+  const scheduledRoutine = workoutTab === 'gym' ? scheduledGymRoutine : scheduledHomeRoutine;
 
   const daySessions = useMemo(
     () =>
@@ -91,6 +104,31 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
         .filter((s) => s.date === selectedDate)
         .sort((a, b) => b.startedAt - a.startedAt),
     [state.sessions, selectedDate]
+  );
+
+  const gymDaySessions = useMemo(
+    () =>
+      daySessions.filter((s) => {
+        const rt = s.routineId ? routineMap.get(s.routineId) : undefined;
+        return (rt?.category ?? 'gym') === 'gym';
+      }),
+    [daySessions, routineMap]
+  );
+
+  const homeDaySessions = useMemo(
+    () =>
+      daySessions.filter((s) => {
+        const rt = s.routineId ? routineMap.get(s.routineId) : undefined;
+        return rt?.category === 'home';
+      }),
+    [daySessions, routineMap]
+  );
+
+  const visibleDaySessions = workoutTab === 'gym' ? gymDaySessions : homeDaySessions;
+
+  const filteredRoutines = useMemo(
+    () => state.routines.filter((rt) => (rt.category ?? 'gym') === workoutTab),
+    [state.routines, workoutTab]
   );
 
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
@@ -103,11 +141,11 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
 
   const currentSession: WorkoutSession | undefined = useMemo(() => {
     if (activeSessionId) {
-      const found = daySessions.find((s) => s.id === activeSessionId);
+      const found = visibleDaySessions.find((s) => s.id === activeSessionId);
       if (found) return found;
     }
-    return daySessions[0];
-  }, [daySessions, activeSessionId]);
+    return visibleDaySessions[0];
+  }, [visibleDaySessions, activeSessionId]);
 
   const sessionStatusByDate = useMemo(() => {
     const map = new Map<string, 'completed' | 'in_progress'>();
@@ -199,7 +237,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
             const isToday = iso === todayISO;
             const dayNum = Number(iso.split('-')[2]);
             const status = sessionStatusByDate.get(iso);
-            const hasScheduled = Boolean(state.weeklySchedule[dow]);
+            const hasScheduled = Boolean(state.weeklySchedule[dow] || homeSchedule[dow]);
 
             return (
               <button
@@ -248,10 +286,69 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
         </div>
       </div>
 
+      {/* 2-Tab Switcher: Gimnasio vs Casa y Cardio */}
+      <div className="grid grid-cols-2 gap-2 bg-zinc-900/90 border border-zinc-800 p-1.5 rounded-2xl">
+        <button
+          onClick={() => {
+            setWorkoutTab('gym');
+            setActiveSessionId(null);
+          }}
+          className={`flex items-center justify-between gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+            workoutTab === 'gym'
+              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+          }`}
+        >
+          <span className="inline-flex items-center gap-2 min-w-0">
+            <Dumbbell className="w-4 h-4 shrink-0" />
+            <span className="truncate">Gimnasio</span>
+          </span>
+          <span className="inline-flex items-center gap-1 shrink-0">
+            {gymDaySessions.some((s) => s.status === 'completed') ? (
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            ) : scheduledGymRoutine ? (
+              <span className="hidden sm:inline text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-950/70 text-zinc-300 max-w-[110px] truncate">
+                {scheduledGymRoutine.name.replace(/^D\d\s*·\s*/i, '')}
+              </span>
+            ) : (
+              <span className="text-[11px] font-normal text-zinc-500">Libre</span>
+            )}
+          </span>
+        </button>
+
+        <button
+          onClick={() => {
+            setWorkoutTab('home');
+            setActiveSessionId(null);
+          }}
+          className={`flex items-center justify-between gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+            workoutTab === 'home'
+              ? 'bg-sky-500/15 text-sky-300 border border-sky-500/35 shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+          }`}
+        >
+          <span className="inline-flex items-center gap-2 min-w-0">
+            <Home className="w-4 h-4 shrink-0" />
+            <span className="truncate">Casa y Cardio</span>
+          </span>
+          <span className="inline-flex items-center gap-1 shrink-0">
+            {homeDaySessions.some((s) => s.status === 'completed') ? (
+              <CheckCircle2 className="w-3.5 h-3.5 text-sky-400" />
+            ) : scheduledHomeRoutine ? (
+              <span className="hidden sm:inline text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-950/70 text-zinc-300 max-w-[115px] truncate">
+                {scheduledHomeRoutine.name.replace(/^[^\p{L}\p{N}]+/u, '')}
+              </span>
+            ) : (
+              <span className="text-[11px] font-normal text-zinc-500">Libre</span>
+            )}
+          </span>
+        </button>
+      </div>
+
       {/* Multiple sessions switcher */}
-      {daySessions.length > 1 && (
+      {visibleDaySessions.length > 1 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {daySessions.map((s) => (
+          {visibleDaySessions.map((s) => (
             <button
               key={s.id}
               onClick={() => setActiveSessionId(s.id)}
@@ -354,7 +451,9 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Elegir otra rutina o entreno libre
+                {workoutTab === 'gym'
+                  ? 'Elegir otra rutina de gimnasio o entreno libre'
+                  : 'Elegir otra rutina de casa / cardio o entreno libre'}
               </h4>
               <button
                 onClick={handleStartFree}
@@ -364,37 +463,52 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                 Entreno libre
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {state.routines.map((rt) => {
-                const style = ROUTINE_COLOR_STYLES[rt.color];
-                return (
-                  <button
-                    key={rt.id}
-                    onClick={() => handleStartRoutine(rt.id)}
-                    className="group text-left p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 transition flex flex-col justify-between gap-3"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${style.badge}`}
-                        >
-                          {rt.exercises.length} ejercicios
-                        </span>
-                        <Play className="w-4 h-4 text-zinc-500 group-hover:text-emerald-400 transition" />
+            {filteredRoutines.length === 0 && workoutTab === 'home' ? (
+              <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/50 p-5 text-center space-y-2.5">
+                <p className="text-xs text-zinc-400">
+                  Aún no has cargado tus rutinas de <strong className="text-white">Casa y Cardio</strong> (Kettlebell 10 kg, Bici Zona 2 y Fútbol Sala).
+                </p>
+                <button
+                  onClick={() => applySchedulePreset(state.weeklySchedule, DEFAULT_HOME_SCHEDULE)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs transition cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Cargar rutinas de Casa y Cardio
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {filteredRoutines.map((rt) => {
+                  const style = ROUTINE_COLOR_STYLES[rt.color];
+                  return (
+                    <button
+                      key={rt.id}
+                      onClick={() => handleStartRoutine(rt.id)}
+                      className="group text-left p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 hover:bg-zinc-900 transition flex flex-col justify-between gap-3 cursor-pointer"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${style.badge}`}
+                          >
+                            {rt.exercises.length} ejercicios
+                          </span>
+                          <Play className="w-4 h-4 text-zinc-500 group-hover:text-emerald-400 transition" />
+                        </div>
+                        <h5 className="font-semibold text-white mt-2 group-hover:text-emerald-300 transition">
+                          {rt.name}
+                        </h5>
+                        {rt.description && (
+                          <p className="text-xs text-zinc-400 mt-0.5 line-clamp-1">
+                            {rt.description}
+                          </p>
+                        )}
                       </div>
-                      <h5 className="font-semibold text-white mt-2 group-hover:text-emerald-300 transition">
-                        {rt.name}
-                      </h5>
-                      {rt.description && (
-                        <p className="text-xs text-zinc-400 mt-0.5 line-clamp-1">
-                          {rt.description}
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       ) : (
