@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Dumbbell, Plus, Search, X } from 'lucide-react';
 import { useGym } from '../context/GymContext';
 import { MUSCLE_GROUPS, type Exercise, type MuscleGroup } from '../types/gym';
+import { ExerciseDemoModal, ExerciseThumb } from './ExerciseDemoModal';
 
 interface ExercisePickerModalProps {
   open: boolean;
@@ -25,6 +26,10 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
   const [newName, setNewName] = useState('');
   const [newMuscle, setNewMuscle] = useState<MuscleGroup>('Pecho');
   const [newEquipment, setNewEquipment] = useState('');
+  const [demoTarget, setDemoTarget] = useState<{
+    exerciseId: string;
+    exerciseName: string;
+  } | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -177,25 +182,42 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
             filtered.map((ex) => {
               const alreadyAdded = excludeIds.includes(ex.id);
               return (
-                <button
+                <div
                   key={ex.id}
                   onClick={() => {
                     onSelect(ex);
                     onClose();
                   }}
-                  className="w-full px-5 py-3 flex items-center justify-between hover:bg-zinc-800/60 text-left transition group"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelect(ex);
+                      onClose();
+                    }
+                  }}
+                  className="w-full px-5 py-3 flex items-center justify-between hover:bg-zinc-800/60 text-left transition group cursor-pointer gap-3"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-zinc-100 group-hover:text-emerald-300 transition">
-                      {ex.name}
-                    </p>
-                    <p className="text-xs text-zinc-500">
-                      {ex.muscleGroup}
-                      {ex.equipment ? ` · ${ex.equipment}` : ''}
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ExerciseThumb
+                      exerciseId={ex.id}
+                      exerciseName={ex.name}
+                      size="sm"
+                      onOpen={(id, name) => setDemoTarget({ exerciseId: id, exerciseName: name })}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-zinc-100 group-hover:text-emerald-300 transition truncate">
+                        {ex.name}
+                      </p>
+                      <p className="text-xs text-zinc-500">
+                        {ex.muscleGroup}
+                        {ex.equipment ? ` · ${ex.equipment}` : ''}
+                      </p>
+                    </div>
                   </div>
                   <span
-                    className={`text-xs font-medium px-2.5 py-1 rounded-lg ${
+                    className={`text-xs font-medium px-2.5 py-1 rounded-lg shrink-0 ${
                       alreadyAdded
                         ? 'bg-zinc-800 text-zinc-400'
                         : 'bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-zinc-950 transition'
@@ -203,12 +225,13 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                   >
                     {alreadyAdded ? 'Añadir otra vez' : '+ Elegir'}
                   </span>
-                </button>
+                </div>
               );
             })
           )}
         </div>
       </div>
+      <ExerciseDemoModal target={demoTarget} onClose={() => setDemoTarget(null)} />
     </div>
   );
 };

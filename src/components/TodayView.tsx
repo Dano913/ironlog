@@ -45,6 +45,7 @@ import {
   getWeekDates,
   toISODate,
 } from '../utils/calculations';
+import { ExerciseDemoModal, ExerciseThumb } from './ExerciseDemoModal';
 import { ExercisePickerModal } from './ExercisePickerModal';
 
 interface TodayViewProps {
@@ -133,6 +134,11 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
 
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [demoTarget, setDemoTarget] = useState<{
+    exerciseId: string;
+    exerciseName: string;
+    notes?: string;
+  } | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [openNotesMap, setOpenNotesMap] = useState<Record<string, boolean>>({});
   const [editingWorkoutMin, setEditingWorkoutMin] = useState<string | null>(null);
@@ -408,6 +414,14 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                       className="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-950/60 border border-zinc-800/70 text-sm gap-2"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
+                        <ExerciseThumb
+                          exerciseId={re.exerciseId}
+                          exerciseName={ex?.name ?? 'Ejercicio'}
+                          size="sm"
+                          onOpen={(id, name) =>
+                            setDemoTarget({ exerciseId: id, exerciseName: name, notes: re.notes })
+                          }
+                        />
                         <span className="text-xs font-bold text-zinc-500 w-4">{idx + 1}.</span>
                         <span className="text-zinc-200 font-medium truncate">
                           {ex?.name ?? 'Ejercicio'}
@@ -745,31 +759,41 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                     {/* Exercise Header */}
                     <div className="px-4 py-3.5 border-b border-zinc-800/80 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="font-semibold text-base text-white">{exName}</h4>
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300">
-                              {exInfo?.muscleGroup ?? 'General'}
-                            </span>
-                            {bestToday1RM > 0 && (
-                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 tabular-nums">
-                                1RM est. {bestToday1RM} {unit}
+                        <div className="flex items-start gap-3 min-w-0">
+                          <ExerciseThumb
+                            exerciseId={wEx.exerciseId}
+                            exerciseName={exName}
+                            size="md"
+                            onOpen={(id, name) =>
+                              setDemoTarget({ exerciseId: id, exerciseName: name, notes: wEx.notes })
+                            }
+                          />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="font-semibold text-base text-white">{exName}</h4>
+                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300">
+                                {exInfo?.muscleGroup ?? 'General'}
                               </span>
+                              {bestToday1RM > 0 && (
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 tabular-nums">
+                                  1RM est. {bestToday1RM} {unit}
+                                </span>
+                              )}
+                            </div>
+                            {lastPerf && (
+                              <p className="text-xs text-zinc-400 mt-1 flex items-center gap-1.5 flex-wrap">
+                                <span className="text-zinc-500">
+                                  Última vez ({formatShortDate(lastPerf.date)}):
+                                </span>
+                                <span className="tabular-nums text-zinc-300">
+                                  {lastPerf.sets
+                                    .slice(0, 4)
+                                    .map((s) => `${s.weight}×${s.reps}`)
+                                    .join(' · ')}
+                                </span>
+                              </p>
                             )}
                           </div>
-                          {lastPerf && (
-                            <p className="text-xs text-zinc-400 mt-1 flex items-center gap-1.5 flex-wrap">
-                              <span className="text-zinc-500">
-                                Última vez ({formatShortDate(lastPerf.date)}):
-                              </span>
-                              <span className="tabular-nums text-zinc-300">
-                                {lastPerf.sets
-                                  .slice(0, 4)
-                                  .map((s) => `${s.weight}×${s.reps}`)
-                                  .join(' · ')}
-                              </span>
-                            </p>
-                          )}
                         </div>
 
                         <div className="flex items-center gap-1 shrink-0">
@@ -1127,6 +1151,9 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
           }
         }}
       />
+
+      {/* Exercise Technique GIF/Video Modal */}
+      <ExerciseDemoModal target={demoTarget} onClose={() => setDemoTarget(null)} />
     </div>
   );
 };

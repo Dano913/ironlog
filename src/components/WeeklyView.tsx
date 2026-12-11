@@ -33,6 +33,7 @@ import {
   toISODate,
   uid,
 } from '../utils/calculations';
+import { ExerciseDemoModal, ExerciseThumb } from './ExerciseDemoModal';
 import { ExercisePickerModal } from './ExercisePickerModal';
 
 interface WeeklyViewProps {
@@ -99,6 +100,11 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
   // Routine editor state
   const [editingRoutine, setEditingRoutine] = useState<RoutineTemplate | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [demoTarget, setDemoTarget] = useState<{
+    exerciseId: string;
+    exerciseName: string;
+    notes?: string;
+  } | null>(null);
 
   const openNewRoutine = () => {
     setEditingRoutine({
@@ -478,7 +484,17 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                           key={re.id}
                           className="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-zinc-950/60 border border-zinc-800/60 gap-2"
                         >
-                          <span className="text-zinc-200 truncate">{ex?.name ?? 'Ejercicio'}</span>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <ExerciseThumb
+                              exerciseId={re.exerciseId}
+                              exerciseName={ex?.name ?? 'Ejercicio'}
+                              size="sm"
+                              onOpen={(id, name) =>
+                                setDemoTarget({ exerciseId: id, exerciseName: name, notes: re.notes })
+                              }
+                            />
+                            <span className="text-zinc-200 truncate">{ex?.name ?? 'Ejercicio'}</span>
+                          </div>
                           <div className="flex items-center gap-2 shrink-0 tabular-nums">
                             {displayWeight !== undefined && displayWeight > 0 ? (
                               <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">
@@ -744,6 +760,9 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
           );
         }}
       />
+
+      {/* Exercise Technique GIF/Video Modal */}
+      <ExerciseDemoModal target={demoTarget} onClose={() => setDemoTarget(null)} />
     </div>
   );
 };
