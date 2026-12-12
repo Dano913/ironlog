@@ -1,206 +1,83 @@
 [
-  {
-    "exerciseId": "ex_incline_machine",
-    "youtubeId": "orbJvHw77iY",
-    "source": "FitGeneration",
-    "title": "TOP 3 Variantes Press Inclinado"
-  },
-  {
-    "exerciseId": "ex_chest_press_machine",
-    "youtubeId": "oC8TtUq3CO4",
-    "source": "IRON Masters",
-    "title": "Press Banca en Smith / Máquina explicado (3 agarres)"
-  },
-  {
-    "exerciseId": "ex_chest_fly_cable",
-    "youtubeId": "BuSKYdK8HR8",
-    "source": "FitGeneration",
-    "title": "Cruces de Polea Perfectos (en 1 min)"
-  },
-  {
-    "exerciseId": "ex_lateral_cable",
-    "youtubeId": "94OEUvjkwEA",
-    "source": "FitGeneration",
-    "title": "Elevaciones Laterales en Polea"
-  },
-  {
-    "exerciseId": "ex_overhead_tricep",
-    "youtubeId": "hYCT9xbm9LY",
-    "source": "IRON Masters",
-    "title": "Extensión Tríceps en Polea de Espaldas (>90°)"
-  },
-  {
-    "exerciseId": "ex_katana_tricep",
-    "youtubeId": "vjLIns7LZOI",
-    "source": "FitGeneration",
-    "title": "Mejor agarre en Extensión de Tríceps Unilateral"
-  },
-  {
-    "exerciseId": "ex_tbar_row",
-    "youtubeId": "ySfgL31sMuQ",
-    "source": "FitGeneration",
-    "title": "Qué agarre usar en el Remo en T"
-  },
-  {
-    "exerciseId": "ex_lat_pulldown",
-    "youtubeId": "MmhzcwTBL4Q",
-    "source": "IRON Masters",
-    "title": "Todos los secretos de los Jalones en <1 min"
-  },
-  {
-    "exerciseId": "ex_seated_row",
-    "youtubeId": "66BRL6GmAPo",
-    "source": "IRON Masters",
-    "title": "Remo para dorsal: rotación interna sin sacar pecho"
-  },
-  {
-    "exerciseId": "ex_rear_delt_prone",
-    "youtubeId": "3nJGmTA9PsA",
-    "source": "IRON Masters",
-    "title": "Pájaro Tumbado Prono Top 1 a 90° (Deltoides Posterior)"
-  },
-  {
-    "exerciseId": "ex_preacher_curl",
-    "youtubeId": "XMv5bjIR1T4",
-    "source": "IRON Masters",
-    "title": "Predicador definitivo en polea baja (sin zona muerta)"
-  },
-  {
-    "exerciseId": "ex_barbell_curl",
-    "youtubeId": "gqgnbGXdol8",
-    "source": "IRON Masters",
-    "title": "Las 3 variantes articulares del Curl con Barra"
-  },
-  {
-    "exerciseId": "ex_cable_crunch",
-    "youtubeId": "ZWdh8rIbRSc",
-    "source": "IRON Masters",
-    "title": "Crunch en Polea Alta de Espaldas (carga real)"
-  },
-  {
-    "exerciseId": "ex_incline_db",
-    "youtubeId": "udjOAH7Iwac",
-    "source": "IRON Masters",
-    "title": "Rotación interna correcta en Press con Mancuernas"
-  },
-  {
-    "exerciseId": "ex_pullover_cable",
-    "youtubeId": "OvIbf-1verI",
-    "source": "IRON Masters",
-    "title": "Pullover en Polea Alta con Cuerda (carga y zona muerta)"
-  },
-  {
-    "exerciseId": "ex_shoulder_press_machine",
-    "youtubeId": "9NnmVOgKFZg",
-    "source": "IRON Masters",
-    "title": "Rango útil real del Deltoides en Press Vertical (0°-90°)"
-  },
-  {
-    "exerciseId": "ex_hammer_curl",
-    "youtubeId": "7ypwbHERcvw",
-    "source": "IRON Masters",
-    "title": "Diferencias reales entre Supino, Martillo y Prono"
-  },
-  {
-    "exerciseId": "ex_tricep_pushdown",
-    "youtubeId": "GM2whAbMdfM",
-    "source": "IRON Masters",
-    "title": "Las 9 claves de la Polea Alta para Tríceps"
-  },
-  {
-    "exerciseId": "ex_hanging_leg_raise",
-    "youtubeId": "DpF75k1wg1M",
-    "source": "IRON Masters",
-    "title": "Elevaciones Colgado Seguras (saltando el psoas >90°)"
-  },
-  {
-    "exerciseId": "ex_hack_squat",
-    "youtubeId": "z-b6-bRqteY",
-    "source": "FitGeneration",
-    "title": "El mejor truco para Sentadilla Hack"
-  },
-  {
-    "exerciseId": "ex_leg_ext",
-    "youtubeId": "6tA0Mo54r64",
-    "source": "FitGeneration",
-    "title": "Trucos para Extensiones de Cuádriceps"
-  },
-  {
-    "exerciseId": "ex_leg_curl",
-    "youtubeId": "wxtfjSYC9yY",
-    "source": "FitGeneration",
-    "title": "Curl Femoral: cuál y cómo hacerlo"
-  },
-  {
-    "exerciseId": "ex_bulgarian",
-    "youtubeId": "VXx-vfJ9XC8",
-    "source": "IRON Masters",
-    "title": "Por qué la Búlgara maximiza el Glúteo y progresión"
-  },
-  {
-    "exerciseId": "ex_hip_adductor",
-    "youtubeId": "_bUPlP2nUBk",
-    "source": "FitGeneration",
-    "title": "Top 3 Ejercicios para Aductores"
-  },
-  {
-    "exerciseId": "ex_calf_raise",
-    "youtubeId": "9TxHkdjS-mU",
-    "source": "IRON Masters",
-    "title": "Gemelo vs. Sóleo en 45 segundos"
-  },
-  {
-    "exerciseId": "ex_dead_hang",
-    "youtubeId": "YcqQ7flj_X8",
-    "source": "Trevor's Instinct",
-    "title": "Hang 60 Seconds A Day (Dead Hang)"
-  },
-  {
-    "exerciseId": "ex_goblet_pry",
-    "youtubeId": "PwYnHgZOWLc",
-    "source": "Trevor's Instinct",
-    "title": "Kettlebell Goblet Squat"
-  },
-  {
-    "exerciseId": "ex_kb_halos",
-    "youtubeId": "yS-IJ_owg08",
-    "source": "Trevor's Instinct",
-    "title": "Kettlebell Halo Mobility"
-  },
-  {
-    "exerciseId": "ex_kb_helicopters",
-    "youtubeId": "srj0ABpirwQ",
-    "source": "Trevor's Instinct",
-    "title": "How To Master The Helicopter (KB)"
-  },
-  {
-    "exerciseId": "ex_kb_bottoms_up",
-    "youtubeId": "zXG0BwEqNVs",
-    "source": "Trevor's Instinct",
-    "title": "How To Fix Your Kettlebell Press"
-  },
-  {
-    "exerciseId": "ex_kb_swings",
-    "youtubeId": "W2C3CN3AdG4",
-    "source": "Trevor's Instinct",
-    "title": "How To Swing A Kettlebell Like A Pro"
-  },
-  {
-    "exerciseId": "ex_kb_tgu",
-    "youtubeId": "GT_D4Zw9bfA",
-    "source": "Trevor's Instinct",
-    "title": "Turkish Get-Up Técnico"
-  },
-  {
-    "exerciseId": "ex_kb_suitcase",
-    "youtubeId": "6MUR2TGSYZo",
-    "source": "Trevor's Instinct",
-    "title": "Kettlebell Suitcase Carry"
-  },
-  {
-    "exerciseId": "ex_side_plank",
-    "youtubeId": "zA5pbG5O33A",
-    "source": "IRON Masters",
-    "title": "Plancha Falsa vs. Plancha Real en Crunch Invertido"
-  }
+  { "exerciseId": "ex_incline_machine", "youtubeId": "orbJvHw77iY", "source": "FitGeneration", "title": "TOP 3 Variantes Press Inclinado" },
+  { "exerciseId": "ex_incline_machine", "slug": "ex_incline_machine__2", "youtubeId": "r_NUdxC4Y70", "source": "IRON Masters", "title": "Por qué ≥45° en Press Inclinado (evitar press plano enmascarado)" },
+
+  { "exerciseId": "ex_chest_press_machine", "youtubeId": "oC8TtUq3CO4", "source": "IRON Masters", "title": "Press Banca en Smith / Máquina explicado (3 agarres)" },
+  { "exerciseId": "ex_chest_press_machine", "slug": "ex_chest_press_machine__2", "youtubeId": "JMSpLkWoNa8", "source": "FitGeneration", "title": "Técnica avanzada de Press Banca" },
+
+  { "exerciseId": "ex_chest_fly_cable", "youtubeId": "BuSKYdK8HR8", "source": "FitGeneration", "title": "Cruces de Polea Perfectos (en 1 min)" },
+  { "exerciseId": "ex_chest_fly_cable", "slug": "ex_chest_fly_cable__2", "youtubeId": "YtK55SwZKsE", "source": "IRON Masters", "title": "Peck Deck / Aperturas: rotación externa vs interna" },
+
+  { "exerciseId": "ex_lateral_cable", "youtubeId": "94OEUvjkwEA", "source": "FitGeneration", "title": "Elevaciones Laterales en Polea" },
+  { "exerciseId": "ex_lateral_cable", "slug": "ex_lateral_cable__2", "youtubeId": "WkDqJnNuhgM", "source": "IRON Masters", "title": "Elevaciones Laterales sin zona muerta (~60° útiles)" },
+
+  { "exerciseId": "ex_overhead_tricep", "youtubeId": "hYCT9xbm9LY", "source": "IRON Masters", "title": "Extensión Tríceps en Polea de Espaldas (>90°)" },
+  { "exerciseId": "ex_overhead_tricep", "slug": "ex_overhead_tricep__2", "youtubeId": "pZr6Fue1-PE", "source": "FitGeneration", "title": "Estiramiento y cabeza larga del Tríceps" },
+
+  { "exerciseId": "ex_katana_tricep", "youtubeId": "vjLIns7LZOI", "source": "FitGeneration", "title": "Mejor agarre en Extensión de Tríceps Unilateral" },
+
+  { "exerciseId": "ex_tbar_row", "youtubeId": "ySfgL31sMuQ", "source": "FitGeneration", "title": "Qué agarre usar en el Remo en T" },
+
+  { "exerciseId": "ex_lat_pulldown", "youtubeId": "MmhzcwTBL4Q", "source": "IRON Masters", "title": "Todos los secretos de los Jalones en <1 min" },
+  { "exerciseId": "ex_lat_pulldown", "slug": "ex_lat_pulldown__2", "youtubeId": "7WmFrYnV6nA", "source": "FitGeneration", "title": "Colocación perfecta en el Jalón al Pecho" },
+
+  { "exerciseId": "ex_seated_row", "youtubeId": "66BRL6GmAPo", "source": "IRON Masters", "title": "Remo para dorsal: rotación interna sin sacar pecho" },
+  { "exerciseId": "ex_seated_row", "slug": "ex_seated_row__2", "youtubeId": "-uC4PKegV0g", "source": "FitGeneration", "title": "Error común en Remo Gironda para dorsal" },
+
+  { "exerciseId": "ex_rear_delt_prone", "youtubeId": "3nJGmTA9PsA", "source": "IRON Masters", "title": "Pájaro Tumbado Prono Top 1 a 90° (Deltoides Posterior)" },
+  { "exerciseId": "ex_rear_delt_prone", "slug": "ex_rear_delt_prone__2", "youtubeId": "YzO8xFoxWU8", "source": "FitGeneration", "title": "Cómo entrenar el Deltoides Posterior" },
+
+  { "exerciseId": "ex_preacher_curl", "youtubeId": "XMv5bjIR1T4", "source": "IRON Masters", "title": "Predicador definitivo en polea baja (sin zona muerta)" },
+  { "exerciseId": "ex_preacher_curl", "slug": "ex_preacher_curl__2", "youtubeId": "VK-UNJSJKRg", "source": "FitGeneration", "title": "Error común en Curl Predicador" },
+
+  { "exerciseId": "ex_barbell_curl", "youtubeId": "gqgnbGXdol8", "source": "IRON Masters", "title": "Las 3 variantes articulares del Curl con Barra" },
+  { "exerciseId": "ex_barbell_curl", "slug": "ex_barbell_curl__2", "youtubeId": "-CUfbb0Y_ZI", "source": "FitGeneration", "title": "Errores comunes en Curl de Bíceps con Barra" },
+
+  { "exerciseId": "ex_cable_crunch", "youtubeId": "ZWdh8rIbRSc", "source": "IRON Masters", "title": "Crunch en Polea Alta de Espaldas (carga real)" },
+  { "exerciseId": "ex_cable_crunch", "slug": "ex_cable_crunch__2", "youtubeId": "p-kdPTKDgNs", "source": "FitGeneration", "title": "Cómo hacer Crunch en Polea correctamente" },
+
+  { "exerciseId": "ex_incline_db", "youtubeId": "udjOAH7Iwac", "source": "IRON Masters", "title": "Rotación interna correcta en Press con Mancuernas" },
+  { "exerciseId": "ex_incline_db", "slug": "ex_incline_db__2", "youtubeId": "J_x6MEFk3DM", "source": "FitGeneration", "title": "No hagas Press Inclinado así" },
+
+  { "exerciseId": "ex_pullover_cable", "youtubeId": "OvIbf-1verI", "source": "IRON Masters", "title": "Pullover en Polea Alta con Cuerda (carga y zona muerta)" },
+  { "exerciseId": "ex_pullover_cable", "slug": "ex_pullover_cable__2", "youtubeId": "FFKUdZqn98g", "source": "IRON Masters", "title": "Pullover: ajuste de codos para que no robe el Tríceps" },
+
+  { "exerciseId": "ex_shoulder_press_machine", "youtubeId": "9NnmVOgKFZg", "source": "IRON Masters", "title": "Rango útil real del Deltoides en Press Vertical (0°-90°)" },
+  { "exerciseId": "ex_shoulder_press_machine", "slug": "ex_shoulder_press_machine__2", "youtubeId": "7TE9QN-OEOo", "source": "FitGeneration", "title": "Cómo hacer Press Militar en 1 minuto" },
+
+  { "exerciseId": "ex_hammer_curl", "youtubeId": "7ypwbHERcvw", "source": "IRON Masters", "title": "Diferencias reales entre Supino, Martillo y Prono" },
+  { "exerciseId": "ex_hammer_curl", "slug": "ex_hammer_curl__2", "youtubeId": "phe5kP8FEts", "source": "FitGeneration", "title": "Claves sobre el Bíceps y Braquial" },
+
+  { "exerciseId": "ex_tricep_pushdown", "youtubeId": "GM2whAbMdfM", "source": "IRON Masters", "title": "Las 9 claves de la Polea Alta para Tríceps" },
+  { "exerciseId": "ex_tricep_pushdown", "slug": "ex_tricep_pushdown__2", "youtubeId": "QKhNDvYF0bY", "source": "FitGeneration", "title": "Errores típicos en Extensión de Tríceps en Polea" },
+
+  { "exerciseId": "ex_hanging_leg_raise", "youtubeId": "DpF75k1wg1M", "source": "IRON Masters", "title": "Elevaciones Colgado Seguras (saltando el psoas >90°)" },
+  { "exerciseId": "ex_hanging_leg_raise", "slug": "ex_hanging_leg_raise__2", "youtubeId": "SfBqfDXyYC0", "source": "IRON Masters", "title": "Esquivando al psoas en elevaciones de piernas" },
+
+  { "exerciseId": "ex_hack_squat", "youtubeId": "z-b6-bRqteY", "source": "FitGeneration", "title": "El mejor truco para Sentadilla Hack" },
+  { "exerciseId": "ex_hack_squat", "slug": "ex_hack_squat__2", "youtubeId": "0j_PCqn23Og", "source": "IRON Masters", "title": "Sentadilla segura para la espalda (anti-butt wink)" },
+
+  { "exerciseId": "ex_leg_ext", "youtubeId": "6tA0Mo54r64", "source": "FitGeneration", "title": "Trucos para Extensiones de Cuádriceps" },
+  { "exerciseId": "ex_leg_ext", "slug": "ex_leg_ext__2", "youtubeId": "36nvQw9X8MM", "source": "IRON Masters", "title": "Cómo trabajan las 4 porciones del Cuádriceps" },
+
+  { "exerciseId": "ex_leg_curl", "youtubeId": "wxtfjSYC9yY", "source": "FitGeneration", "title": "Curl Femoral: cuál y cómo hacerlo" },
+  { "exerciseId": "ex_leg_curl", "slug": "ex_leg_curl__2", "youtubeId": "SN5a-UTBQHU", "source": "IRON Masters", "title": "Repertorio técnico en máquina de Curl Femoral" },
+
+  { "exerciseId": "ex_bulgarian", "youtubeId": "VXx-vfJ9XC8", "source": "IRON Masters", "title": "Por qué la Búlgara maximiza el Glúteo y progresión" },
+  { "exerciseId": "ex_bulgarian", "slug": "ex_bulgarian__2", "youtubeId": "gxEtV8u9b9U", "source": "FitGeneration", "title": "Sentadilla Búlgara: Glúteo vs Cuádriceps" },
+
+  { "exerciseId": "ex_hip_adductor", "youtubeId": "_bUPlP2nUBk", "source": "FitGeneration", "title": "Top 3 Ejercicios para Aductores" },
+
+  { "exerciseId": "ex_calf_raise", "youtubeId": "9TxHkdjS-mU", "source": "IRON Masters", "title": "Gemelo vs. Sóleo en 45 segundos" },
+  { "exerciseId": "ex_calf_raise", "slug": "ex_calf_raise__2", "youtubeId": "DikDlk73zs4", "source": "FitGeneration", "title": "No entrenes Gemelos así" },
+
+  { "exerciseId": "ex_dead_hang", "youtubeId": "YcqQ7flj_X8", "source": "Trevor's Instinct", "title": "Hang 60 Seconds A Day (Dead Hang)" },
+  { "exerciseId": "ex_goblet_pry", "youtubeId": "PwYnHgZOWLc", "source": "Trevor's Instinct", "title": "Kettlebell Goblet Squat" },
+  { "exerciseId": "ex_kb_halos", "youtubeId": "yS-IJ_owg08", "source": "Trevor's Instinct", "title": "Kettlebell Halo Mobility" },
+  { "exerciseId": "ex_kb_helicopters", "youtubeId": "srj0ABpirwQ", "source": "Trevor's Instinct", "title": "How To Master The Helicopter (KB)" },
+  { "exerciseId": "ex_kb_bottoms_up", "youtubeId": "zXG0BwEqNVs", "source": "Trevor's Instinct", "title": "How To Fix Your Kettlebell Press" },
+  { "exerciseId": "ex_kb_swings", "youtubeId": "W2C3CN3AdG4", "source": "Trevor's Instinct", "title": "How To Swing A Kettlebell Like A Pro" },
+  { "exerciseId": "ex_kb_tgu", "youtubeId": "GT_D4Zw9bfA", "source": "Trevor's Instinct", "title": "Turkish Get-Up Técnico" },
+  { "exerciseId": "ex_kb_suitcase", "youtubeId": "6MUR2TGSYZo", "source": "Trevor's Instinct", "title": "Kettlebell Suitcase Carry" },
+  { "exerciseId": "ex_side_plank", "youtubeId": "zA5pbG5O33A", "source": "IRON Masters", "title": "Plancha Falsa vs. Plancha Real en Crunch Invertido" }
 ]

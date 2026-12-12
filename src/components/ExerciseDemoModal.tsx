@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ExternalLink, Film, Play, Volume2, X } from 'lucide-react';
 import { EXERCISE_MEDIA, type ExerciseMedia } from '../data/exerciseMedia';
 
@@ -8,8 +8,8 @@ function formatClipDuration(sec: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export function getExerciseMedia(exerciseId: string): ExerciseMedia | undefined {
-  return EXERCISE_MEDIA[exerciseId];
+export function getExerciseMediaList(exerciseId: string): ExerciseMedia[] {
+  return EXERCISE_MEDIA[exerciseId] ?? [];
 }
 
 interface ExerciseThumbProps {
@@ -25,10 +25,12 @@ export const ExerciseThumb: React.FC<ExerciseThumbProps> = ({
   size = 'md',
   onOpen,
 }) => {
-  const media = getExerciseMedia(exerciseId);
-  if (!media) return null;
+  const list = getExerciseMediaList(exerciseId);
+  const first = list[0];
+  if (!first) return null;
 
   const dim = size === 'sm' ? 'w-10 h-10 rounded-lg' : 'w-12 h-12 rounded-xl';
+  const count = list.length;
 
   return (
     <button
@@ -37,12 +39,16 @@ export const ExerciseThumb: React.FC<ExerciseThumbProps> = ({
         e.stopPropagation();
         onOpen(exerciseId, exerciseName);
       }}
-      title={`Ver vídeo técnico (${formatClipDuration(media.durationSec)}) · ${media.source}`}
+      title={
+        count > 1
+          ? `Ver ${count} vídeos técnicos (${list.map((v) => v.source).join(' + ')})`
+          : `Ver vídeo técnico (${formatClipDuration(first.durationSec)}) · ${first.source}`
+      }
       className={`group relative ${dim} overflow-hidden border border-zinc-700/80 hover:border-emerald-400/70 bg-zinc-950 shrink-0 transition cursor-pointer`}
     >
-      {media.poster ? (
+      {first.poster ? (
         <img
-          src={media.poster}
+          src={first.poster}
           alt={exerciseName}
           loading="lazy"
           className="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition duration-200"
@@ -57,9 +63,14 @@ export const ExerciseThumb: React.FC<ExerciseThumbProps> = ({
           <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
         </span>
       </span>
-      {media.durationSec > 0 && size === 'md' && (
+      {count > 1 ? (
+        <span className="absolute top-0.5 right-0.5 px-1 py-px rounded bg-emerald-500 text-[9px] font-extrabold text-zinc-950 tabular-nums leading-none shadow">
+          {count}
+        </span>
+      ) : null}
+      {first.durationSec > 0 && size === 'md' && (
         <span className="absolute bottom-0.5 right-0.5 px-1 py-px rounded bg-black/80 text-[9px] font-bold text-white tabular-nums leading-none">
-          {formatClipDuration(media.durationSec)}
+          {formatClipDuration(first.durationSec)}
         </span>
       )}
     </button>
@@ -72,9 +83,16 @@ interface ExerciseDemoModalProps {
 }
 
 export const ExerciseDemoModal: React.FC<ExerciseDemoModalProps> = ({ target, onClose }) => {
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [target?.exerciseId]);
+
   if (!target) return null;
-  const media = getExerciseMedia(target.exerciseId);
-  if (!media) return null;
+  const list = getExerciseMediaList(target.exerciseId);
+  if (list.length === 0) return null;
+  const media = list[Math.min(activeIdx, list.length - 1)];
 
   return (
     <div
@@ -98,6 +116,11 @@ export const ExerciseDemoModal: React.FC<ExerciseDemoModalProps> = ({ target, on
                   {formatClipDuration(media.durationSec)}
                 </span>
               )}
+              {list.length > 1 && (
+                <span className="text-[11px] text-zinc-500">
+                  Vídeo {Math.min(activeIdx, list.length - 1) + 1}/{list.length}
+                </span>
+              )}
             </div>
             <h3 className="text-base font-bold text-white truncate mt-1">
               {target.exerciseName}
@@ -113,6 +136,33 @@ export const ExerciseDemoModal: React.FC<ExerciseDemoModalProps> = ({ target, on
           </button>
         </div>
 
+        {/* Multi-video switcher tabs */}
+        {list.length > 1 && (
+          <div className="px-3 py-2 bg-zinc-950/90 border-b border-zinc-800 flex items-center gap-1.5 overflow-x-auto">
+            {list.map((v, idx) => {
+              const isActive = idx === Math.min(activeIdx, list.length - 1);
+              return (
+                <button
+                  key={v.clip}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  className={`flex-1 min-w-0 px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                    isActive
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
+                  }`}
+                >
+                  <span>{idx + 1}.</span>
+                  <span className="truncate">{v.source}</span>
+                  <span className="text-[10px] opacity-75 tabular-nums">
+                    ({formatClipDuration(v.durationSec)})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Full Video Player with Audio & Controls */}
         <div className="bg-black flex items-center justify-center">
           <video
@@ -123,7 +173,7 @@ export const ExerciseDemoModal: React.FC<ExerciseDemoModalProps> = ({ target, on
             autoPlay
             playsInline
             preload="metadata"
-            className="w-full max-h-[62vh] object-contain"
+            className="w-full max-h-[60vh] object-contain"
           />
         </div>
 
