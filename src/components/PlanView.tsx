@@ -102,12 +102,12 @@ const MEAL_STYLES: Record<
 };
 
 const DAY_HEADERS: { idx: 0 | 1 | 2 | 3 | 4 | 5 | 6; short: string; sub: string; full: string }[] = [
-  { idx: 0, short: 'L', sub: '⚽ 22h', full: 'Lunes' },
-  { idx: 1, short: 'M', sub: 'Pecho', full: 'Martes' },
-  { idx: 2, short: 'X', sub: '⚽ 22h', full: 'Miércoles' },
-  { idx: 3, short: 'J', sub: 'Espalda', full: 'Jueves' },
-  { idx: 4, short: 'V', sub: 'P. Ant+V', full: 'Viernes' },
-  { idx: 5, short: 'S', sub: 'P. Post', full: 'Sábado' },
+  { idx: 0, short: 'L', sub: 'Pecho+⚽', full: 'Lunes' },
+  { idx: 1, short: 'M', sub: 'Espalda', full: 'Martes' },
+  { idx: 2, short: 'X', sub: 'Torso+⚽', full: 'Miércoles' },
+  { idx: 3, short: 'J', sub: '🏠 KB', full: 'Jueves' },
+  { idx: 4, short: 'V', sub: 'Pierna', full: 'Viernes' },
+  { idx: 5, short: 'S', sub: '🚴 Bici', full: 'Sábado' },
   { idx: 6, short: 'D', sub: '🏠 KB', full: 'Domingo' },
 ];
 
@@ -137,10 +137,10 @@ export const PlanView: React.FC = () => {
     const s = state.weeklySchedule;
     const h = state.homeSchedule;
     const gymOk =
-      s[1] === 'rt_hib_pecho' &&
-      s[3] === 'rt_hib_espalda' &&
-      s[4] === 'rt_hib_pierna_ant' &&
-      s[5] === 'rt_hib_pierna_post';
+      s[0] === 'rt_hib_pecho' &&
+      s[1] === 'rt_hib_espalda' &&
+      s[2] === 'rt_hib_pierna_ant' &&
+      s[4] === 'rt_hib_pierna_post';
     const homeOk =
       Boolean(h) &&
       h?.[0] === 'rt_home_futsal' &&
@@ -240,9 +240,9 @@ export const PlanView: React.FC = () => {
             76 kg → ~70–71 kg (11–13 % graso)
           </h2>
           <p className="text-xs text-zinc-400 mt-1">
-            Déficit constante <strong className="text-zinc-200">-300 kcal/día</strong> ·{' '}
-            <strong className="text-zinc-200">2.230 kcal</strong> comida · Gym{' '}
-            <strong className="text-zinc-200">M·J·V·S</strong> · Fútbol Sala{' '}
+            Déficit medio <strong className="text-zinc-200">-299 kcal/día</strong> ·{' '}
+            <strong className="text-zinc-200">2.230 kcal</strong> comida fija · Gym{' '}
+            <strong className="text-zinc-200">L·M·X·V</strong> · Fútbol Sala{' '}
             <strong className="text-zinc-200">L·X 22:00</strong>
           </p>
         </div>
@@ -271,7 +271,7 @@ export const PlanView: React.FC = () => {
 
       {presetToast && (
         <div className="bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 rounded-xl px-4 py-2.5 text-xs font-semibold">
-          ¡Listo! Se han cargado tus 4 rutinas de Gimnasio (M·J·V·S) y tus 3 rutinas de Casa y Cardio (KB 10 kg, Bici Z2 y Fútbol Sala) en «Hoy» y «Semana» sin borrar tu historial.
+          ¡Listo! Se han actualizado tus 4 rutinas de Gimnasio (L·M·X·V · FitGeneration + IRON Masters) y tus 3 rutinas de Casa y Cardio en «Hoy» y «Semana» sin borrar tu historial.
         </div>
       )}
 
@@ -323,9 +323,9 @@ export const PlanView: React.FC = () => {
               <div className="text-xs text-zinc-500">1.720 basal + 220 despierto</div>
             </div>
             <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5">
-              <div className="text-xs text-zinc-400">Gasto diario clavado</div>
-              <div className="text-lg font-extrabold text-emerald-400 mt-0.5">2.530 kcal</div>
-              <div className="text-xs text-zinc-500">Base + 590 (ejerc. + pasos)</div>
+              <div className="text-xs text-zinc-400">Gasto medio semanal</div>
+              <div className="text-lg font-extrabold text-emerald-400 mt-0.5">2.529 kcal</div>
+              <div className="text-xs text-zinc-500">Equilibrado andando menos J·S·D</div>
             </div>
             <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5">
               <div className="text-xs text-zinc-400">Comida fija (7 días)</div>
@@ -333,9 +333,9 @@ export const PlanView: React.FC = () => {
               <div className="text-xs text-zinc-500">5 comidas reales · ~165 g prot</div>
             </div>
             <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5">
-              <div className="text-xs text-zinc-400">Déficit diario exacto</div>
-              <div className="text-lg font-extrabold text-rose-400 mt-0.5">-300 kcal</div>
-              <div className="text-xs text-zinc-500">~-300 g/sem · 0 músculo perdido</div>
+              <div className="text-xs text-zinc-400">Déficit medio exacto</div>
+              <div className="text-lg font-extrabold text-rose-400 mt-0.5">-299 kcal</div>
+              <div className="text-xs text-zinc-500">-2.090 kcal/sem · ~-300 g/sem</div>
             </div>
           </div>
 

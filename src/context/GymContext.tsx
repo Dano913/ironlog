@@ -1088,16 +1088,25 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ? Object.values(homeSchedule).filter((id): id is string => Boolean(id))
             : []),
         ]);
+        const defaultMap = new Map(DEFAULT_ROUTINES.map((r) => [r.id, r]));
         const existingRoutineIds = new Set(prev.routines.map((r) => r.id));
+        const updatedExisting = prev.routines.map((r) => {
+          if (neededRoutineIds.has(r.id) && (r.id.startsWith('rt_hib_') || r.id.startsWith('rt_home_'))) {
+            return defaultMap.get(r.id) ?? r;
+          }
+          return r;
+        });
         const routinesToAdd = DEFAULT_ROUTINES.filter(
           (r) => neededRoutineIds.has(r.id) && !existingRoutineIds.has(r.id)
         );
         const nextRoutines = routinesToAdd.length
-          ? [...routinesToAdd, ...prev.routines]
-          : prev.routines;
+          ? [...routinesToAdd, ...updatedExisting]
+          : updatedExisting;
 
         const neededExIds = new Set<string>();
-        routinesToAdd.forEach((r) => r.exercises.forEach((ex) => neededExIds.add(ex.exerciseId)));
+        DEFAULT_ROUTINES.filter((r) => neededRoutineIds.has(r.id)).forEach((r) =>
+          r.exercises.forEach((ex) => neededExIds.add(ex.exerciseId))
+        );
         const existingExIds = new Set(prev.exercises.map((e) => e.id));
         const exercisesToAdd = DEFAULT_EXERCISES.filter(
           (e) => neededExIds.has(e.id) && !existingExIds.has(e.id)

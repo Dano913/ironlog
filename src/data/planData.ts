@@ -26,17 +26,17 @@ export const WEEKLY_ENERGY_PLAN: DayEnergyPlan[] = [
     morning: null,
     morningKcal: 0,
     morningType: 'rest',
-    gym: null,
-    gymKcal: 0,
-    gymRoutineId: null,
+    gym: 'Pecho + Tríceps + Lateral',
+    gymKcal: 280,
+    gymRoutineId: 'rt_hib_pecho',
     night: 'Fútbol Sala (22:00)',
     nightKcal: 550,
-    exerciseKcal: 550,
+    exerciseKcal: 830,
     stepsTarget: 1000,
     stepsKcal: 40,
-    totalBurn: 2530,
+    totalBurn: 2810,
     foodKcal: 2230,
-    deficitKcal: -300,
+    deficitKcal: -580,
   },
   {
     dayIndex: 1,
@@ -45,17 +45,17 @@ export const WEEKLY_ENERGY_PLAN: DayEnergyPlan[] = [
     morning: 'Bici Zona 2 (30 min)',
     morningKcal: 210,
     morningType: 'bike',
-    gym: 'Pecho + Tríceps + Lateral',
-    gymKcal: 280,
-    gymRoutineId: 'rt_hib_pecho',
+    gym: 'Espalda + Bíceps + Post. + Abs',
+    gymKcal: 300,
+    gymRoutineId: 'rt_hib_espalda',
     night: null,
     nightKcal: 0,
-    exerciseKcal: 490,
-    stepsTarget: 2500,
-    stepsKcal: 100,
-    totalBurn: 2530,
+    exerciseKcal: 510,
+    stepsTarget: 1000,
+    stepsKcal: 40,
+    totalBurn: 2490,
     foodKcal: 2230,
-    deficitKcal: -300,
+    deficitKcal: -260,
   },
   {
     dayIndex: 2,
@@ -64,17 +64,17 @@ export const WEEKLY_ENERGY_PLAN: DayEnergyPlan[] = [
     morning: null,
     morningKcal: 0,
     morningType: 'rest',
-    gym: null,
-    gymKcal: 0,
-    gymRoutineId: null,
+    gym: 'Torso F2 + Hombro/Brazo + Abs',
+    gymKcal: 280,
+    gymRoutineId: 'rt_hib_pierna_ant',
     night: 'Fútbol Sala (22:00)',
     nightKcal: 550,
-    exerciseKcal: 550,
+    exerciseKcal: 830,
     stepsTarget: 1000,
     stepsKcal: 40,
-    totalBurn: 2530,
+    totalBurn: 2810,
     foodKcal: 2230,
-    deficitKcal: -300,
+    deficitKcal: -580,
   },
   {
     dayIndex: 3,
@@ -83,17 +83,17 @@ export const WEEKLY_ENERGY_PLAN: DayEnergyPlan[] = [
     morning: 'KB 10 kg + Movilidad (30 min)',
     morningKcal: 160,
     morningType: 'kb',
-    gym: 'Espalda + Bíceps + Post. + Abs',
-    gymKcal: 300,
-    gymRoutineId: 'rt_hib_espalda',
+    gym: null,
+    gymKcal: 0,
+    gymRoutineId: null,
     night: null,
     nightKcal: 0,
-    exerciseKcal: 460,
-    stepsTarget: 3250,
-    stepsKcal: 130,
-    totalBurn: 2530,
+    exerciseKcal: 160,
+    stepsTarget: 6000,
+    stepsKcal: 240,
+    totalBurn: 2340,
     foodKcal: 2230,
-    deficitKcal: -300,
+    deficitKcal: -110,
   },
   {
     dayIndex: 4,
@@ -102,17 +102,17 @@ export const WEEKLY_ENERGY_PLAN: DayEnergyPlan[] = [
     morning: 'KB 10 kg + Movilidad (30 min)',
     morningKcal: 160,
     morningType: 'kb',
-    gym: 'Pierna Ant. + Torso «V»',
+    gym: 'Pierna Completa + Prev. ⚽',
     gymKcal: 340,
-    gymRoutineId: 'rt_hib_pierna_ant',
+    gymRoutineId: 'rt_hib_pierna_post',
     night: null,
     nightKcal: 0,
     exerciseKcal: 500,
-    stepsTarget: 2250,
-    stepsKcal: 90,
-    totalBurn: 2530,
+    stepsTarget: 1000,
+    stepsKcal: 40,
+    totalBurn: 2480,
     foodKcal: 2230,
-    deficitKcal: -300,
+    deficitKcal: -250,
   },
   {
     dayIndex: 5,
@@ -121,17 +121,17 @@ export const WEEKLY_ENERGY_PLAN: DayEnergyPlan[] = [
     morning: 'Bici Zona 2 (30 min)',
     morningKcal: 210,
     morningType: 'bike',
-    gym: 'Pierna Post. + Brazo + Abs',
-    gymKcal: 320,
-    gymRoutineId: 'rt_hib_pierna_post',
+    gym: null,
+    gymKcal: 0,
+    gymRoutineId: null,
     night: null,
     nightKcal: 0,
-    exerciseKcal: 530,
-    stepsTarget: 1500,
-    stepsKcal: 60,
-    totalBurn: 2530,
+    exerciseKcal: 210,
+    stepsTarget: 5000,
+    stepsKcal: 200,
+    totalBurn: 2350,
     foodKcal: 2230,
-    deficitKcal: -300,
+    deficitKcal: -120,
   },
   {
     dayIndex: 6,
@@ -146,11 +146,11 @@ export const WEEKLY_ENERGY_PLAN: DayEnergyPlan[] = [
     night: null,
     nightKcal: 0,
     exerciseKcal: 160,
-    stepsTarget: 10500,
-    stepsKcal: 430,
-    totalBurn: 2530,
+    stepsTarget: 8000,
+    stepsKcal: 320,
+    totalBurn: 2420,
     foodKcal: 2230,
-    deficitKcal: -300,
+    deficitKcal: -190,
   },
 ];
 
@@ -174,7 +174,7 @@ export interface MuscleHeatmapRow {
 }
 
 export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
-  // Pecho (M y V)
+  // Pecho (L y X)
   {
     id: 'm_pecho_sup',
     group: 'torso',
@@ -183,8 +183,8 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Superior (clavicular)',
     total: '6',
     cells: {
-      1: { type: 'direct', label: '3', info: 'Martes 19:00 · Press inclinado Multipower/máquina (3×6-10, RIR 1-2)' },
-      4: { type: 'direct', label: '3', info: 'Viernes 19:00 · Press inclinado mancuernas/máquina (3×8-10, RIR 1-2)' },
+      0: { type: 'direct', label: '3', info: 'Lunes 19:00 · Press inclinado Multipower ≥45° (3×6-10, RIR 1-2)' },
+      2: { type: 'direct', label: '3', info: 'Miércoles 19:00 · Press inclinado mancuernas giro neutro→prono (3×8-10, RIR 1-2)' },
     },
   },
   {
@@ -195,11 +195,11 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Medio / Inferior',
     total: '5',
     cells: {
-      1: { type: 'direct', label: '5', info: 'Martes 19:00 · Press plano máquina/manc. (3×6-10) + Cruces sentado (2×10-12)' },
-      4: { type: 'indirect', label: 'ind', info: 'Viernes 19:00 · Trabajo indirecto en Press inclinado (3 series)' },
+      0: { type: 'direct', label: '5', info: 'Lunes 19:00 · Press plano máquina/Smith (3×6-10) + Cruces sentado (2×10-12)' },
+      2: { type: 'indirect', label: 'ind', info: 'Miércoles 19:00 · Trabajo indirecto en Press inclinado (3 series)' },
     },
   },
-  // Espalda (J y V)
+  // Espalda (M y X)
   {
     id: 'm_esp_alta',
     group: 'torso',
@@ -208,7 +208,7 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Espalda alta (trap. med/inf, romb.)',
     total: '3',
     cells: {
-      3: { type: 'direct', label: '3', info: 'Jueves 19:00 · Remo en T pecho apoyado agarre abierto prono (3×6-10, RIR 1-2)' },
+      1: { type: 'direct', label: '3', info: 'Martes 19:00 · Remo en T pecho apoyado agarre abierto prono (3×6-10, RIR 1-2)' },
     },
   },
   {
@@ -219,19 +219,8 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Dorsal ancho',
     total: '8',
     cells: {
-      3: { type: 'direct', label: '6', info: 'Jueves 19:00 · Jalón unilateral neutro (3×8-12) + Remo unilateral polea (3×8-12)' },
-      4: { type: 'direct', label: '2', info: 'Viernes 19:00 · Pullover unilateral en polea (2×10-12, RIR 1)' },
-    },
-  },
-  {
-    id: 'm_erectores',
-    group: 'torso',
-    color: 'espalda',
-    muscle: 'Espalda',
-    head: 'Erectores (lumbar)',
-    total: '2',
-    cells: {
-      5: { type: 'direct', label: '2', info: 'Sábado · Peso muerto rumano (2×6-8, RIR 1-2)' },
+      1: { type: 'direct', label: '6', info: 'Martes 19:00 · Jalón vertical estricto (3×8-12) + Remo Gironda estrecho (3×8-12)' },
+      2: { type: 'direct', label: '2', info: 'Miércoles 19:00 · Pullover polea alta cuerda bilateral (2×10-12, RIR 1)' },
     },
   },
   // Hombro
@@ -243,9 +232,8 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Deltoides anterior',
     total: '2',
     cells: {
-      1: { type: 'indirect', label: 'ind', info: 'Martes 19:00 · Indirecto en Press inclinado y Press plano (6 series)' },
-      4: { type: 'indirect', label: 'ind', info: 'Viernes 19:00 · Indirecto en Press inclinado (3 series)' },
-      5: { type: 'direct', label: '2', info: 'Sábado · Press vertical máquina convergente 60-75° (2×8-10, RIR 1-2)' },
+      0: { type: 'indirect', label: 'ind', info: 'Lunes 19:00 · Indirecto en Press inclinado y Press plano (6 series)' },
+      2: { type: 'direct', label: '2', info: 'Miércoles 19:00 · Press vertical profundo 0°-90°, pies atrás (2×8-10, RIR 1-2)' },
     },
   },
   {
@@ -256,8 +244,8 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Deltoides lateral (medio)',
     total: '5',
     cells: {
-      1: { type: 'direct', label: '3', info: 'Martes 19:00 · Elevaciones laterales polea altura muslo (3×10-15, RIR 0-1)' },
-      4: { type: 'direct', label: '2', info: 'Viernes 19:00 · Elevaciones laterales máquina/polea (2×12-15, RIR 0-1)' },
+      0: { type: 'direct', label: '3', info: 'Lunes 19:00 · Elevaciones laterales polea altura muslo (3×10-15, RIR 0-1)' },
+      2: { type: 'direct', label: '2', info: 'Miércoles 19:00 · Elevaciones laterales polea/máquina (2×12-15, RIR 0-1)' },
     },
   },
   {
@@ -268,30 +256,19 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Deltoides posterior',
     total: '2',
     cells: {
-      3: { type: 'direct', label: '2', info: 'Jueves 19:00 · Pájaros unilaterales en polea fija escápula (2×12-15, RIR 0-1)' },
+      1: { type: 'direct', label: '2', info: 'Martes 19:00 · Pájaro tumbado prono en banco a 90° sin rotación externa (2×12-15)' },
     },
   },
   // Brazos
   {
-    id: 'm_bic_larga',
+    id: 'm_bic_sup',
     group: 'brazos',
     color: 'brazos',
     muscle: 'Bíceps',
-    head: 'Cabeza larga (estiramiento)',
-    total: '2',
+    head: 'Supino (estiramiento 0°–50°)',
+    total: '4',
     cells: {
-      3: { type: 'direct', label: '2', info: 'Jueves 19:00 · Curl Bayesian en polea hombro extendido (2×8-12, RIR 0-1)' },
-    },
-  },
-  {
-    id: 'm_bic_corta',
-    group: 'brazos',
-    color: 'brazos',
-    muscle: 'Bíceps',
-    head: 'Cabeza corta + Braquial',
-    total: '2',
-    cells: {
-      3: { type: 'direct', label: '2', info: 'Jueves 19:00 · Curl Scott en máquina o polea unilateral (2×8-12, RIR 0-1)' },
+      1: { type: 'direct', label: '4', info: 'Martes 19:00 · Curl Scott polea baja (2×8-12) + Curl barra Z / manc. supino (2×8-12)' },
     },
   },
   {
@@ -302,8 +279,8 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Braquial + Braquiorradial',
     total: '2',
     cells: {
-      3: { type: 'indirect', label: 'ind', info: 'Jueves 19:00 · Trabajo indirecto en tracciones de espalda' },
-      5: { type: 'direct', label: '2', info: 'Sábado · Curl martillo en superserie (2×10-12, RIR 0-1)' },
+      1: { type: 'indirect', label: 'ind', info: 'Martes 19:00 · Trabajo indirecto en tracciones de espalda' },
+      2: { type: 'direct', label: '2', info: 'Miércoles 19:00 · Curl martillo en superserie (2×10-12, RIR 0-1)' },
     },
   },
   {
@@ -311,10 +288,10 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     group: 'brazos',
     color: 'brazos',
     muscle: 'Tríceps',
-    head: 'Cabeza larga (overhead)',
+    head: 'Cabeza larga (overhead >90°)',
     total: '3',
     cells: {
-      1: { type: 'direct', label: '3', info: 'Martes 19:00 · Extensión tríceps katana unilateral polea baja (3×10-12, RIR 0-1)' },
+      0: { type: 'direct', label: '3', info: 'Lunes 19:00 · Extensión tríceps sobre cabeza en polea de espaldas (3×10-12, RIR 0-1)' },
     },
   },
   {
@@ -325,12 +302,11 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Cabezas lateral y medial',
     total: '2',
     cells: {
-      1: { type: 'indirect', label: 'ind', info: 'Martes 19:00 · Indirecto en presses de pecho' },
-      4: { type: 'indirect', label: 'ind', info: 'Viernes 19:00 · Indirecto en Press inclinado' },
-      5: { type: 'direct', label: '2', info: 'Sábado · Extensión tríceps polea con barra (2×10-12, RIR 0-1)' },
+      0: { type: 'indirect', label: 'ind', info: 'Lunes 19:00 · Indirecto en presses de pecho' },
+      2: { type: 'direct', label: '2', info: 'Miércoles 19:00 · Polea alta barra (retroversión, codos adelantados, ROM >90°, 2×10-12)' },
     },
   },
-  // Pierna (V Anterior, S Posterior, L/X Fútbol Sala)
+  // Pierna (Viernes Completa + L/X Fútbol Sala)
   {
     id: 'm_cuad_vastos',
     group: 'pierna',
@@ -341,7 +317,7 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     cells: {
       0: { type: 'extra', label: '⚽', info: 'Lunes 22:00 · Fútbol Sala (sprints, aceleraciones y frenadas)' },
       2: { type: 'extra', label: '⚽', info: 'Miércoles 22:00 · Fútbol Sala (sprints y cambios de dirección)' },
-      4: { type: 'direct', label: '6', info: 'Viernes 19:00 · Hack/Prensa (3×6-8) + Extensión cuádriceps (3×10-12)' },
+      4: { type: 'direct', label: '6', info: 'Viernes 19:00 · Hack Squat (3×6-8) + Extensión cuádriceps reclinada (3×10-12)' },
     },
   },
   {
@@ -360,23 +336,12 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     group: 'pierna',
     color: 'pierna',
     muscle: 'Isquios',
-    head: 'Flexión rodilla (cab. corta/semi)',
+    head: 'Flexión rodilla (todas las cabezas)',
     total: '3',
     cells: {
       0: { type: 'extra', label: '⚽', info: 'Lunes 22:00 · Fútbol Sala (frenadas excéntricas)' },
       2: { type: 'extra', label: '⚽', info: 'Miércoles 22:00 · Fútbol Sala (frenadas excéntricas)' },
-      5: { type: 'direct', label: '3', info: 'Sábado · Curl femoral sentado (3×8-12, RIR 0-1 · preventivo isquios/LCA)' },
-    },
-  },
-  {
-    id: 'm_isq_cadera',
-    group: 'pierna',
-    color: 'pierna',
-    muscle: 'Isquios',
-    head: 'Extensión cadera (cab. larga)',
-    total: '2',
-    cells: {
-      5: { type: 'direct', label: '2', info: 'Sábado · Peso muerto rumano (2×6-8, RIR 1-2)' },
+      4: { type: 'direct', label: '3', info: 'Viernes 19:00 · Curl femoral tumbado/sentado (3×8-12 · preventivo isquios/LCA)' },
     },
   },
   {
@@ -384,11 +349,10 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     group: 'pierna',
     color: 'pierna',
     muscle: 'Glúteo / Cadera',
-    head: 'Glúteo mayor',
+    head: 'Glúteo mayor + medio (unilateral)',
     total: '2',
     cells: {
-      4: { type: 'indirect', label: 'ind', info: 'Viernes 19:00 · Indirecto en Hack/Prensa profunda (3 series)' },
-      5: { type: 'direct', label: '2', info: 'Sábado · Peso muerto rumano o Hip Thrust (2×6-8, RIR 1-2)' },
+      4: { type: 'direct', label: '2', info: 'Viernes 19:00 · Búlgara con agarre lateral, torso vertical, paso largo (2×8-10)' },
     },
   },
   {
@@ -401,7 +365,7 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     cells: {
       0: { type: 'extra', label: '⚽', info: 'Lunes 22:00 · Fútbol Sala (cambios de dirección y golpeo)' },
       2: { type: 'extra', label: '⚽', info: 'Miércoles 22:00 · Fútbol Sala (cambios de dirección y golpeo)' },
-      5: { type: 'direct', label: '3', info: 'Sábado · Aductor en máquina (3×10-15, RIR 0-1 · preventivo pubis/ingles)' },
+      4: { type: 'direct', label: '3', info: 'Viernes 19:00 · Aductor en máquina (3×10-15 · preventivo pubis/ingles)' },
     },
   },
   {
@@ -414,10 +378,10 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     cells: {
       0: { type: 'extra', label: '⚽', info: 'Lunes 22:00 · Fútbol Sala (impacto y reactividad de tobillo)' },
       2: { type: 'extra', label: '⚽', info: 'Miércoles 22:00 · Fútbol Sala (impacto y reactividad de tobillo)' },
-      4: { type: 'direct', label: '3', info: 'Viernes 19:00 · Gemelo de pie/prensa con pausa 1-2 s abajo (3×10-15, RIR 0-1)' },
+      4: { type: 'direct', label: '3', info: 'Viernes 19:00 · Gemelo de pie/prensa con pausa 2 s abajo (3×10-15)' },
     },
   },
-  // Core (J y S gym, J/V/D casa)
+  // Core (M y X gym, J/V/D casa)
   {
     id: 'm_abs_recto',
     group: 'core',
@@ -426,8 +390,8 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Recto abdominal (carga)',
     total: '6',
     cells: {
-      3: { type: 'direct', label: '3', info: 'Jueves 19:00 · Crunch en polea (3×10-15, RIR 0-1)' },
-      5: { type: 'direct', label: '3', info: 'Sábado · Elevaciones de piernas colgado o rueda abdominal (3×10-15, RIR 0-1)' },
+      1: { type: 'direct', label: '3', info: 'Martes 19:00 · Crunch en polea alta con carga real (3×10-15, RIR 0-1)' },
+      2: { type: 'direct', label: '3', info: 'Miércoles 19:00 · Crunch invertido colgado >90° saltando psoas (3×10-15)' },
     },
   },
   {

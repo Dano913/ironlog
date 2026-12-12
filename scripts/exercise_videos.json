@@ -7,9 +7,9 @@
   },
   {
     "exerciseId": "ex_chest_press_machine",
-    "youtubeId": "pfGdB_CqGxU",
-    "source": "FitGeneration",
-    "title": "Press Banca Mancuernas vs Barra (variante cercana)"
+    "youtubeId": "oC8TtUq3CO4",
+    "source": "IRON Masters",
+    "title": "Press Banca en Smith / Máquina explicado (3 agarres)"
   },
   {
     "exerciseId": "ex_chest_fly_cable",
@@ -24,6 +24,12 @@
     "title": "Elevaciones Laterales en Polea"
   },
   {
+    "exerciseId": "ex_overhead_tricep",
+    "youtubeId": "hYCT9xbm9LY",
+    "source": "IRON Masters",
+    "title": "Extensión Tríceps en Polea de Espaldas (>90°)"
+  },
+  {
     "exerciseId": "ex_katana_tricep",
     "youtubeId": "vjLIns7LZOI",
     "source": "FitGeneration",
@@ -36,40 +42,76 @@
     "title": "Qué agarre usar en el Remo en T"
   },
   {
-    "exerciseId": "ex_lat_pulldown_uni",
-    "youtubeId": "y72B5Ywg_Dk",
-    "source": "Izan Simón",
-    "title": "Cómo hacer bien el jalón al pecho"
+    "exerciseId": "ex_lat_pulldown",
+    "youtubeId": "MmhzcwTBL4Q",
+    "source": "IRON Masters",
+    "title": "Todos los secretos de los Jalones en <1 min"
   },
   {
-    "exerciseId": "ex_cable_row_uni",
-    "youtubeId": "-uC4PKegV0g",
-    "source": "FitGeneration",
-    "title": "Error común en Remo Gironda en polea (variante cercana)"
+    "exerciseId": "ex_seated_row",
+    "youtubeId": "66BRL6GmAPo",
+    "source": "IRON Masters",
+    "title": "Remo para dorsal: rotación interna sin sacar pecho"
   },
   {
-    "exerciseId": "ex_rear_delt_cable",
-    "youtubeId": "vfwSqbvHpCs",
-    "source": "FitGeneration",
-    "title": "Cómo usar las poleas para Deltoides Posterior"
-  },
-  {
-    "exerciseId": "ex_bayesian_curl",
-    "youtubeId": "kxpTVuO-zt4",
-    "source": "FitGeneration",
-    "title": "Cuál es el mejor curl para bíceps (variante cercana)"
+    "exerciseId": "ex_rear_delt_prone",
+    "youtubeId": "3nJGmTA9PsA",
+    "source": "IRON Masters",
+    "title": "Pájaro Tumbado Prono Top 1 a 90° (Deltoides Posterior)"
   },
   {
     "exerciseId": "ex_preacher_curl",
-    "youtubeId": "VK-UNJSJKRg",
-    "source": "FitGeneration",
-    "title": "Error común en Curl Predicador"
+    "youtubeId": "XMv5bjIR1T4",
+    "source": "IRON Masters",
+    "title": "Predicador definitivo en polea baja (sin zona muerta)"
+  },
+  {
+    "exerciseId": "ex_barbell_curl",
+    "youtubeId": "gqgnbGXdol8",
+    "source": "IRON Masters",
+    "title": "Las 3 variantes articulares del Curl con Barra"
   },
   {
     "exerciseId": "ex_cable_crunch",
-    "youtubeId": "p-kdPTKDgNs",
-    "source": "FitGeneration",
-    "title": "Cómo hacer Crunch en Polea correctamente"
+    "youtubeId": "ZWdh8rIbRSc",
+    "source": "IRON Masters",
+    "title": "Crunch en Polea Alta de Espaldas (carga real)"
+  },
+  {
+    "exerciseId": "ex_incline_db",
+    "youtubeId": "udjOAH7Iwac",
+    "source": "IRON Masters",
+    "title": "Rotación interna correcta en Press con Mancuernas"
+  },
+  {
+    "exerciseId": "ex_pullover_cable",
+    "youtubeId": "OvIbf-1verI",
+    "source": "IRON Masters",
+    "title": "Pullover en Polea Alta con Cuerda (carga y zona muerta)"
+  },
+  {
+    "exerciseId": "ex_shoulder_press_machine",
+    "youtubeId": "9NnmVOgKFZg",
+    "source": "IRON Masters",
+    "title": "Rango útil real del Deltoides en Press Vertical (0°-90°)"
+  },
+  {
+    "exerciseId": "ex_hammer_curl",
+    "youtubeId": "7ypwbHERcvw",
+    "source": "IRON Masters",
+    "title": "Diferencias reales entre Supino, Martillo y Prono"
+  },
+  {
+    "exerciseId": "ex_tricep_pushdown",
+    "youtubeId": "GM2whAbMdfM",
+    "source": "IRON Masters",
+    "title": "Las 9 claves de la Polea Alta para Tríceps"
+  },
+  {
+    "exerciseId": "ex_hanging_leg_raise",
+    "youtubeId": "DpF75k1wg1M",
+    "source": "IRON Masters",
+    "title": "Elevaciones Colgado Seguras (saltando el psoas >90°)"
   },
   {
     "exerciseId": "ex_hack_squat",
@@ -84,22 +126,16 @@
     "title": "Trucos para Extensiones de Cuádriceps"
   },
   {
-    "exerciseId": "ex_calf_raise",
-    "youtubeId": "DikDlk73zs4",
+    "exerciseId": "ex_leg_curl",
+    "youtubeId": "wxtfjSYC9yY",
     "source": "FitGeneration",
-    "title": "Cómo entrenar Gemelos correctamente"
+    "title": "Curl Femoral: cuál y cómo hacerlo"
   },
   {
-    "exerciseId": "ex_incline_db",
-    "youtubeId": "J_x6MEFk3DM",
-    "source": "FitGeneration",
-    "title": "Técnica Press Banca Inclinado"
-  },
-  {
-    "exerciseId": "ex_pullover_cable",
-    "youtubeId": "DkB2_9snpyo",
-    "source": "Izan Simón",
-    "title": "Técnica Pullover para Dorsal"
+    "exerciseId": "ex_bulgarian",
+    "youtubeId": "VXx-vfJ9XC8",
+    "source": "IRON Masters",
+    "title": "Por qué la Búlgara maximiza el Glúteo y progresión"
   },
   {
     "exerciseId": "ex_hip_adductor",
@@ -108,40 +144,10 @@
     "title": "Top 3 Ejercicios para Aductores"
   },
   {
-    "exerciseId": "ex_leg_curl",
-    "youtubeId": "wxtfjSYC9yY",
-    "source": "FitGeneration",
-    "title": "Curl Femoral: cuál y cómo hacerlo"
-  },
-  {
-    "exerciseId": "ex_rdl",
-    "youtubeId": "KMmLy14OZmY",
-    "source": "FitGeneration",
-    "title": "Hasta dónde bajar en Peso Muerto Rumano"
-  },
-  {
-    "exerciseId": "ex_shoulder_press_machine",
-    "youtubeId": "7TE9QN-OEOo",
-    "source": "FitGeneration",
-    "title": "Cómo hacer Press Militar en 1 minuto"
-  },
-  {
-    "exerciseId": "ex_hammer_curl",
-    "youtubeId": "e35-d8pLT2w",
-    "source": "Izan Simón",
-    "title": "Técnica Curl Martillo"
-  },
-  {
-    "exerciseId": "ex_tricep_pushdown",
-    "youtubeId": "QKhNDvYF0bY",
-    "source": "FitGeneration",
-    "title": "Extensión de Tríceps en Polea"
-  },
-  {
-    "exerciseId": "ex_hanging_leg_raise",
-    "youtubeId": "pg5Npcn9lGM",
-    "source": "FitGeneration",
-    "title": "Top 3 Ejercicios de Abdomen (variante cercana)"
+    "exerciseId": "ex_calf_raise",
+    "youtubeId": "9TxHkdjS-mU",
+    "source": "IRON Masters",
+    "title": "Gemelo vs. Sóleo en 45 segundos"
   },
   {
     "exerciseId": "ex_dead_hang",
@@ -153,7 +159,7 @@
     "exerciseId": "ex_goblet_pry",
     "youtubeId": "PwYnHgZOWLc",
     "source": "Trevor's Instinct",
-    "title": "Kettlebell Goblet Squat (variante cercana)"
+    "title": "Kettlebell Goblet Squat"
   },
   {
     "exerciseId": "ex_kb_halos",
@@ -171,7 +177,7 @@
     "exerciseId": "ex_kb_bottoms_up",
     "youtubeId": "zXG0BwEqNVs",
     "source": "Trevor's Instinct",
-    "title": "How To Fix Your Kettlebell Press (variante cercana)"
+    "title": "How To Fix Your Kettlebell Press"
   },
   {
     "exerciseId": "ex_kb_swings",
@@ -193,8 +199,8 @@
   },
   {
     "exerciseId": "ex_side_plank",
-    "youtubeId": "H0BB_1lv7nE",
-    "source": "FitGeneration",
-    "title": "Activación del Core en Plancha (variante cercana)"
+    "youtubeId": "zA5pbG5O33A",
+    "source": "IRON Masters",
+    "title": "Plancha Falsa vs. Plancha Real en Crunch Invertido"
   }
 ]
