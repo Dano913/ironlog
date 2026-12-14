@@ -183,7 +183,7 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Superior (clavicular)',
     total: '6',
     cells: {
-      0: { type: 'direct', label: '3', info: 'Lunes 19:00 · Press inclinado Multipower ≥45° (3×6-10, RIR 1-2)' },
+      0: { type: 'direct', label: '3', info: 'Lunes 19:00 · Press inclinado en máquina (3×6-10, RIR 1-2)' },
       2: { type: 'direct', label: '3', info: 'Miércoles 19:00 · Press inclinado mancuernas giro neutro→prono (3×8-10, RIR 1-2)' },
     },
   },
@@ -195,7 +195,7 @@ export const MUSCLE_HEATMAP_ROWS: MuscleHeatmapRow[] = [
     head: 'Medio / Inferior',
     total: '5',
     cells: {
-      0: { type: 'direct', label: '5', info: 'Lunes 19:00 · Press plano máquina/Smith (3×6-10) + Cruces sentado (2×10-12)' },
+      0: { type: 'direct', label: '5', info: 'Lunes 19:00 · Press Multipower 15° (3×6-10) + Cruces sentado (2×10-12)' },
       2: { type: 'indirect', label: 'ind', info: 'Miércoles 19:00 · Trabajo indirecto en Press inclinado (3 series)' },
     },
   },

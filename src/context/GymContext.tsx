@@ -1107,13 +1107,20 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         DEFAULT_ROUTINES.filter((r) => neededRoutineIds.has(r.id)).forEach((r) =>
           r.exercises.forEach((ex) => neededExIds.add(ex.exerciseId))
         );
+        const defaultExMap = new Map(DEFAULT_EXERCISES.map((e) => [e.id, e]));
         const existingExIds = new Set(prev.exercises.map((e) => e.id));
+        const updatedExistingEx = prev.exercises.map((e) => {
+          if (!e.custom && neededExIds.has(e.id)) {
+            return defaultExMap.get(e.id) ?? e;
+          }
+          return e;
+        });
         const exercisesToAdd = DEFAULT_EXERCISES.filter(
           (e) => neededExIds.has(e.id) && !existingExIds.has(e.id)
         );
         const nextExercises = exercisesToAdd.length
-          ? [...prev.exercises, ...exercisesToAdd]
-          : prev.exercises;
+          ? [...updatedExistingEx, ...exercisesToAdd]
+          : updatedExistingEx;
 
         return {
           ...prev,

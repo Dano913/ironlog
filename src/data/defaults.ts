@@ -60,12 +60,12 @@ export const ROUTINE_COLOR_STYLES: Record<
 export const DEFAULT_EXERCISES: Exercise[] = [
   // Pecho
   { id: 'ex_bench_barbell', name: 'Press Banca con Barra', muscleGroup: 'Pecho', equipment: 'Barra' },
-  { id: 'ex_incline_machine', name: 'Press Inclinado (Multipower / Máquina)', muscleGroup: 'Pecho', equipment: 'Máquina' },
+  { id: 'ex_incline_machine', name: 'Press Inclinado en Máquina', muscleGroup: 'Pecho', equipment: 'Máquina' },
   { id: 'ex_incline_db', name: 'Press Inclinado con Mancuernas', muscleGroup: 'Pecho', equipment: 'Mancuernas' },
   { id: 'ex_peck_deck', name: 'Peck Deck (Aperturas en Máquina)', muscleGroup: 'Pecho', equipment: 'Máquina' },
   { id: 'ex_chest_fly_cable', name: 'Cruces en Polea Sentado en Banco', muscleGroup: 'Pecho', equipment: 'Polea' },
   { id: 'ex_dips', name: 'Fondos en Paralelas', muscleGroup: 'Pecho', equipment: 'Peso corporal' },
-  { id: 'ex_chest_press_machine', name: 'Press Plano en Máquina de Palancas', muscleGroup: 'Pecho', equipment: 'Máquina' },
+  { id: 'ex_chest_press_machine', name: 'Press en Multipower (15°)', muscleGroup: 'Pecho', equipment: 'Multipower' },
   // Espalda
   { id: 'ex_pullups', name: 'Dominadas', muscleGroup: 'Espalda', equipment: 'Peso corporal' },
   { id: 'ex_tbar_row', name: 'Remo en T Pecho Apoyado (Agarre Abierto)', muscleGroup: 'Espalda', equipment: 'Máquina' },
@@ -138,8 +138,8 @@ export const DEFAULT_ROUTINES: RoutineTemplate[] = [
     description: 'Lunes 19:00 · 14 series · Piernas frescas para fútbol sala 22:00 · Foco clavicular, lateral y cabeza larga',
     color: 'rose',
     exercises: [
-      { id: 're_hp1', exerciseId: 'ex_incline_machine', targetSets: 3, targetReps: '6-10', defaultRestSec: 180, notes: 'RIR 1-2 · Banco ≥45° para foco clavicular real, ROM completo' },
-      { id: 're_hp2', exerciseId: 'ex_chest_press_machine', targetSets: 3, targetReps: '6-10', defaultRestSec: 180, notes: 'RIR 1-2 · Codos ~80-85°, sin arco exagerado, escápulas naturales arriba' },
+      { id: 're_hp1', exerciseId: 'ex_incline_machine', targetSets: 3, targetReps: '6-10', defaultRestSec: 180, notes: 'RIR 1-2 · Máquina inclinada, foco clavicular real y ROM completo' },
+      { id: 're_hp2', exerciseId: 'ex_chest_press_machine', targetSets: 3, targetReps: '6-10', defaultRestSec: 180, notes: 'RIR 1-2 · Multipower a 15° (compensa arco natural, pecho medio), codos ~80-85°' },
       { id: 're_hp3', exerciseId: 'ex_chest_fly_cable', targetSets: 2, targetReps: '10-12', defaultRestSec: 120, notes: 'RIR 0-1 · Cables alineados en el plano muñeca-codo-hombro' },
       { id: 're_hp4', exerciseId: 'ex_lateral_cable', targetSets: 3, targetReps: '10-15', defaultRestSec: 90, notes: 'RIR 0-1 · Hasta 90°, ligera rotación externa (fascículo 3)' },
       { id: 're_hp5', exerciseId: 'ex_overhead_tricep', targetSets: 3, targetReps: '10-12', defaultRestSec: 90, notes: 'RIR 0-1 · Polea de espaldas con cuerda (>90-150°), codos cerrados' },
