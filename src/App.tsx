@@ -89,7 +89,7 @@ const IronLogShell: React.FC = () => {
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-zinc-800/80 bg-zinc-950/95 px-4 py-6 z-30">
         <div className="flex items-center gap-3 px-2 mb-8">
           <img
-            src="./icon.svg"
+            src="./icon.svg?v=2"
             alt="Kova"
             className="w-10 h-10 rounded-xl shadow-lg shadow-orange-500/20"
           />
@@ -174,7 +174,7 @@ const IronLogShell: React.FC = () => {
         {/* Mobile Top Bar */}
         <header className="md:hidden sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/80 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <img src="./icon.svg" alt="Kova" className="w-8 h-8 rounded-lg" />
+            <img src="./icon.svg?v=2" alt="Kova" className="w-8 h-8 rounded-lg" />
             <span className="font-extrabold text-base tracking-tight text-white">Kova</span>
             {hasCloudSync && (
               <Cloud
