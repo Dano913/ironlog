@@ -1,20 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#18181b"/>
-      <stop offset="100%" stop-color="#09090b"/>
+      <stop offset="0%" stop-color="#171018"/>
+      <stop offset="100%" stop-color="#09090d"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#34d399"/>
-      <stop offset="100%" stop-color="#10b981"/>
+    <radialGradient id="glow" cx="50%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#fb7185" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#09090d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pillar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.28"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <g fill="url(#accent)">
-    <rect x="136" y="236" width="240" height="40" rx="12"/>
-    <rect x="92" y="156" width="44" height="200" rx="16"/>
-    <rect x="376" y="156" width="44" height="200" rx="16"/>
-    <rect x="44" y="192" width="36" height="128" rx="14"/>
-    <rect x="432" y="192" width="36" height="128" rx="14"/>
-  </g>
+
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="url(#border)" stroke-width="4"/>
+
+  <!-- Geometric Kova 'K' kinetic emblem -->
+  <rect x="132" y="120" width="66" height="272" rx="22" fill="url(#pillar)"/>
+  <path d="M222 256 L332 130 C340 121 352 118 364 122 L384 129 C395 133 398 147 390 156 L296 256 L390 356 C398 365 395 379 384 383 L364 390 C352 394 340 391 332 382 Z" fill="url(#bolt)"/>
 </svg>

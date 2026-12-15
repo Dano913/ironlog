@@ -105,7 +105,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
       const code = await encodeSyncCode(state);
       if (navigator.share) {
         await navigator.share({
-          title: 'Respaldo IronLog',
+          title: 'Respaldo Kova',
           text: code,
         });
         setFeedback({ type: 'ok', msg: 'Código compartido.' });
@@ -159,7 +159,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
           Ajustes, Móvil y Sincronización
         </h2>
         <p className="text-xs text-zinc-400 mt-0.5">
-          Instala IronLog en tu teléfono y mantén tus entrenos sincronizados entre móvil y PC.
+          Instala Kova en tu teléfono y mantén tus entrenos sincronizados entre móvil y PC.
         </p>
       </div>
 
