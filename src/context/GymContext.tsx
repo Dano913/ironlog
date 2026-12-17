@@ -166,11 +166,23 @@ function normalizeState(
   preserveSyncSettings?: UserSettings
 ): GymAppState {
   const base = createInitialState(false);
+  // Merge routines: keep updated defaults (so definitive plan applies), preserve custom user routines.
+  const defaultIds = new Set(base.routines.map((r) => r.id));
+  const parsedRoutines = Array.isArray(parsed.routines) ? parsed.routines : null;
+  const customRoutines = parsedRoutines ? parsedRoutines.filter((r) => !defaultIds.has(r.id)) : [];
+  const routines = parsedRoutines ? [...base.routines, ...customRoutines] : base.routines;
+
+  // Merge exercises: keep defaults + any custom exercises.
+  const defaultExIds = new Set(base.exercises.map((e) => e.id));
+  const parsedExercises = Array.isArray(parsed.exercises) ? parsed.exercises : null;
+  const customExercises = parsedExercises ? parsedExercises.filter((e) => !defaultExIds.has(e.id)) : [];
+  const exercises = parsedExercises ? [...base.exercises, ...customExercises] : base.exercises;
+
   return {
     version: parsed.version ?? 2,
     updatedAt: parsed.updatedAt ?? Date.now(),
-    exercises: Array.isArray(parsed.exercises) ? parsed.exercises : base.exercises,
-    routines: Array.isArray(parsed.routines) ? parsed.routines : base.routines,
+    exercises,
+    routines,
     weeklySchedule: parsed.weeklySchedule ?? base.weeklySchedule,
     sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
     bodyLogs: Array.isArray(parsed.bodyLogs) ? parsed.bodyLogs : [],
