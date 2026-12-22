@@ -20,6 +20,27 @@ function corsHeaders(req: Request): Record<string, string> {
   };
 }
 
+function isEncryptedEnvelope(value: Record<string, unknown>): boolean {
+  if (
+    value.format !== 'pos-sync' ||
+    value.v !== 1 ||
+    value.alg !== 'AES-GCM' ||
+    typeof value.iv !== 'string' ||
+    typeof value.data !== 'string' ||
+    !value.kdf ||
+    typeof value.kdf !== 'object'
+  ) {
+    return false;
+  }
+  const kdf = value.kdf as Record<string, unknown>;
+  return (
+    kdf.name === 'PBKDF2' &&
+    kdf.hash === 'SHA-256' &&
+    typeof kdf.iterations === 'number' &&
+    typeof kdf.salt === 'string'
+  );
+}
+
 export default async function handler(req: Request, _context: Context): Promise<Response> {
   const cors = corsHeaders(req);
 
@@ -56,9 +77,11 @@ export default async function handler(req: Request, _context: Context): Promise<
       return Response.json({ error: 'Payload too large or empty' }, { status: 413, headers: cors });
     }
     try {
-      const parsed = JSON.parse(text) as { exercises?: unknown; routines?: unknown };
-      if (!parsed || !Array.isArray(parsed.exercises) || !Array.isArray(parsed.routines)) {
-        return Response.json({ error: 'Invalid IronLog state' }, { status: 400, headers: cors });
+      const parsed = JSON.parse(text) as Record<string, unknown>;
+      const legacyState =
+        Array.isArray(parsed.exercises) && Array.isArray(parsed.routines);
+      if (!parsed || typeof parsed !== 'object' || (!isEncryptedEnvelope(parsed) && !legacyState)) {
+        return Response.json({ error: 'Invalid IronLog payload' }, { status: 400, headers: cors });
       }
     } catch {
       return Response.json({ error: 'Malformed JSON' }, { status: 400, headers: cors });

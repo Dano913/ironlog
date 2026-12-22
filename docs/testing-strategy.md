@@ -17,12 +17,12 @@
 
 ## 3. Test levels
 
-- **Unit tests**: no existen actualmente; lógica pura candidata en
-  `src/utils/calculations.ts` y `src/utils/sync.ts`.
+- **Unit tests (sync/cifrado)**: `npm test` (`src/utils/syncCrypto.test.ts`, runner nativo de Node 24, 11 tests): pairing v2, prefijos, legacy, rechazos, AES-GCM ida/vuelta, sal/IV únicos, frase incorrecta/manipulación, sobre/legacy y `schemaVersion`. Resultado 2026-12-22: **11 passed (~1.0 s)**.
+- **Unit tests (lógica de app)**: pendientes de añadir; candidatos `src/utils/calculations.ts` y funciones de `src/utils/sync.ts` (codificación de códigos, hash y validación con fetch simulado).
 - **Lint**: `oxlint` (`npm run lint`) — exit 0 con 3 warnings React
   (fast-refresh/set-state-in-effect) el 2026-12-22.
 - **Build**: `tsc -b && vite build` (`npm run build`) — OK el 2026-12-22
-  (534 ms); aviso de chunk >500 kB (897,83 kB / 248,43 kB gzip).
+  (497 ms); aviso de chunk >500 kB (901,59 kB / 249,65 kB gzip).
 - **E2E/manual**: sin automatizar; validación manual de vistas pendiente.
 
 ## 4. Quality gates
@@ -33,7 +33,8 @@ Configurados en `.pos-quality.json` y ejecutables con
 | Gate | Command | Evidence 2026-12-22 |
 |---|---|---|
 | lint | `npm run lint` | exit 0, 3 warnings |
-| build | `npm run build` | exit 0, 534 ms |
+| test | `npm test` | 11 passed, ~1.0 s |
+| build | `npm run build` | exit 0, 497 ms |
 
 Comprobaciones del framework: proyecto registrado, Git, secretos, `.env` no
 trackeado, `git diff --check`, documentación mínima.
@@ -43,6 +44,7 @@ trackeado, `git diff --check`, documentación mínima.
 ```bash
 cd ~/Documentos/GitHub/ironlog
 npm run lint
+npm test
 npm run build
 cd ~/personal-os-engineering
 ./pos project verify ironlog
@@ -64,7 +66,7 @@ cd ~/personal-os-engineering
 - **Priority**: bloqueante si rompe build o pérdida de datos; alta si altera
   cálculos PR/1RM; media si UI/avisos de lint.
 - **Pending coverage**:
-  - Tests unitarios de `utils/calculations.ts` y `utils/sync.ts`.
+  - Tests unitarios de `utils/calculations.ts` y de `utils/sync.ts` (códigos/hash; pairing/cifrado ya cubiertos en `syncCrypto.test.ts`).
   - Tests de import/export/migración de estado.
-  - Prueba controlada de sync Netlify Blobs tras revisión de seguridad.
+  - Prueba manual controlada de migración de un blob legacy y descarga cifrada en Netlify.
   - Validación manual UI y CI futuro.

@@ -1,6 +1,7 @@
 {
   "gates": {
     "lint": "npm run lint",
+    "test": "npm test",
     "build": "npm run build"
   },
   "timeout_seconds": 300

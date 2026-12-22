@@ -52,7 +52,7 @@
 |---|---|---|---|
 | NFR-001 | Maintainability | Lint y build sin errores | `npm run lint`, `npm run build` |
 | NFR-002 | Reliability | Datos locales persistentes y exportables | Prueba manual/import-export; tests pendientes |
-| NFR-003 | Security | Sin secretos en Git; sync revisada antes de uso sensible | `pos project verify ironlog`; revisión de amenaza pendiente |
+| NFR-003 | Security | Sin secretos en Git; sync cifrada AES-GCM; clave solo en sesión; sin clave en export/código | `pos project verify ironlog`; tests `syncCrypto` |
 | NFR-004 | Usability | Uso cómodo en móvil y escritorio | Validación manual pendiente |
 
 ## 6. Data requirements

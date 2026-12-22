@@ -28,8 +28,10 @@ import type {
 } from '../types/gym';
 import { getLastExercisePerformance, playTimerBeep, uid } from '../utils/calculations';
 import { pullCloudSync, pushCloudSync } from '../utils/sync';
+import { readSessionValue, writeSessionValue } from '../utils/syncCrypto';
 
 const STORAGE_KEY = 'ironlog_gym_tracker_v2';
+const SYNC_KEY_SESSION = 'pos_kova_sync_key';
 const DEFAULT_WORKOUT_SEC = 90 * 60; // 90 min
 const DEFAULT_EXERCISE_SEC = 15 * 60; // 15 min
 
@@ -200,17 +202,25 @@ function normalizeState(
   };
 }
 
+function applySessionSecrets(state: GymAppState): GymAppState {
+  const sessionKey = readSessionValue(SYNC_KEY_SESSION);
+  const legacyKey = state.settings.syncKey?.trim();
+  const syncKey = sessionKey || legacyKey || '';
+  if (syncKey && !sessionKey) writeSessionValue(SYNC_KEY_SESSION, syncKey);
+  return { ...state, settings: { ...state.settings, syncKey } };
+}
+
 function loadState(): GymAppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialState(false);
+    if (!raw) return applySessionSecrets(createInitialState(false));
     const parsed = JSON.parse(raw) as Partial<GymAppState>;
     if (!parsed || !Array.isArray(parsed.exercises) || !Array.isArray(parsed.routines)) {
-      return createInitialState(false);
+      return applySessionSecrets(createInitialState(false));
     }
-    return normalizeState(parsed);
+    return applySessionSecrets(normalizeState(parsed));
   } catch {
-    return createInitialState(false);
+    return applySessionSecrets(createInitialState(false));
   }
 }
 
@@ -273,10 +283,15 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     exerciseTimerRef.current = exerciseTimer;
   }, [exerciseTimer]);
 
-  // Persist locally
+  // Persist locally (la clave de sync solo vive en la sesión de la pestaña)
   useEffect(() => {
+    writeSessionValue(SYNC_KEY_SESSION, state.settings.syncKey?.trim() ?? '');
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const persisted = {
+        ...state,
+        settings: { ...state.settings, syncKey: undefined },
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
     } catch {
       // Ignore quota errors
     }
@@ -448,8 +463,13 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setStateRaw(normalizeState(pulled.state, current.settings));
         setCloudSyncStatus('synced');
         setLastSyncedAt(Date.now());
-        setCloudSyncMessage('Actualizado desde la nube');
-        return { ok: true, msg: 'Datos descargados y sincronizados desde la nube.' };
+        setCloudSyncMessage(pulled.legacyPlaintext ? 'Actualizado (se migrará a cifrado al subir)' : 'Actualizado desde la nube');
+        return {
+          ok: true,
+          msg: pulled.legacyPlaintext
+            ? 'Datos descargados; pulsa Subir para migrarlos a formato cifrado.'
+            : 'Datos descargados y sincronizados desde la nube.',
+        };
       }
 
       if (mode === 'auto' && localUpdated > remoteUpdated) {
@@ -1607,7 +1627,8 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const exportBackupJSON = useCallback(() => {
-    return JSON.stringify(state, null, 2);
+    const safe = { ...state, settings: { ...state.settings, syncKey: undefined } };
+    return JSON.stringify(safe, null, 2);
   }, [state]);
 
   const applyImportedState = useCallback(

@@ -249,7 +249,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
         <p className="text-xs text-zinc-400">
           Elige una <strong className="text-zinc-200">clave secreta personal</strong> (la misma en
           tu móvil y en tu PC) para sincronizar automáticamente entrenamientos, rutinas y medidas
-          corporales sin necesidad de crear cuentas.
+          corporales sin necesidad de crear cuentas. Los datos se guardan <strong>cifrados (AES-GCM)</strong> en Netlify Blobs y la clave solo se conserva en esta pestaña (sessionStorage), no en localStorage; al cerrarla tendrás que introducirla de nuevo.
         </p>
 
         <div className="space-y-3">
@@ -258,7 +258,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
               type="password"
               value={state.settings.syncKey ?? ''}
               onChange={(e) => updateSettings({ syncKey: e.target.value })}
-              placeholder="Tu clave personal (ej. dano-gym-2026)"
+              placeholder="Clave personal de cifrado (solo en esta pestaña)"
               className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500/60"
             />
             <button

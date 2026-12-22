@@ -38,14 +38,10 @@
 
 ## 4. Data and security
 
-- Datos de entrenamiento locales en navegador; export JSON manual.
-- Sync nube: el `syncKey` se elimina del payload, pero el hash SHA-256 de la
-  frase actúa como identificador; el contenido no se cifra en reposo. Cualquiera
-  con la frase puede leer/escribir el blob.
-- Sin secretos en Git; `localStorage` y Netlify Blobs no entran en
-  `backup-nucleo` (respaldo = export JSON/GitHub).
-- Sin autenticación fuerte, versionado de esquema ni control de concurrencia
-  en la función de sync.
+- Datos de entrenamiento locales en navegador; export JSON manual (sin `syncKey`).
+- **Sync nube cifrado (Fase 1 ADR-007, 2026-12-22)**: el payload se cifra en cliente con AES-GCM 256 + PBKDF2-SHA256 (210.000 iteraciones, sobre `pos-sync` v1 con `schemaVersion: 1`) usando la frase normalizada (trim + minúsculas); el servidor solo ve el hash SHA-256 como identificador y el sobre cifrado. `pullCloudSync` acepta blobs legacy en claro y el siguiente push los cifra.
+- La clave de sync (`syncKey`) sale de `localStorage` y pasa a `sessionStorage` (`pos_kova_sync_key`), migrando valores previos; tampoco se incluye en el código de sincronización instantánea ni en el export JSON. Al cerrar la pestaña hay que reintroducirla.
+- La función Netlify valida sobre cifrado (`pos-sync`) o estado legacy (compatibilidad temporal); sigue sin rate limit/auth fuerte ni control de concurrencia (pendiente de backend Personal OS, Fase 2).
 
 ## 5. Quality attributes
 
