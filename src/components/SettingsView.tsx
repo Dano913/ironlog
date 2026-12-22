@@ -354,6 +354,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
           </div>
         </div>
 
+        {feedback && (
+          <p className={`text-xs ${feedback.type === 'ok' ? 'text-emerald-300' : 'text-rose-300'}`}>
+            {feedback.msg}
+          </p>
+        )}
+
         {/* Instant Sync Code (offline/direct) */}
         <div className="pt-3 border-t border-zinc-800/80 space-y-2.5">
           <p className="text-xs font-semibold text-zinc-300">
