@@ -20,6 +20,7 @@ import { WeeklyView } from './components/WeeklyView';
 import { GymProvider, useGym } from './context/GymContext';
 import type { ActiveTab } from './types/gym';
 import { formatDuration, toISODate } from './utils/calculations';
+import { SESSION_KEYS, readSessionValue } from './utils/syncCrypto';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -77,7 +78,9 @@ const IronLogShell: React.FC = () => {
   };
 
   const hasCloudSync = Boolean(
-    state.settings.autoCloudSync && (state.settings.syncKey?.trim().length ?? 0) >= 6
+    state.settings.autoCloudSync &&
+      (state.settings.syncKey?.trim().length ?? 0) >= 6 &&
+      readSessionValue(SESSION_KEYS.syncToken).trim()
   );
 
   const liveWorkout = getLiveWorkoutTimer();

@@ -3,13 +3,15 @@ import {
   SYNC_SCHEMA_VERSION,
   assertSupportedSchemaVersion,
   decryptRemoteJson,
-  serializeEncryptedJson,
+  encryptPayload,
+  syncApiGet,
+  syncApiPut,
 } from './syncCrypto';
 
 const SYNC_PREFIX = 'IRONLOG1:';
-const REMOTE_SYNC_URL = 'https://ironlog-dano.netlify.app/api/sync';
+export const SYNC_APP_ID = 'ironlog';
 
-/** Normaliza la frase para hash y cifrado (el hash existente ya era case-insensitive). */
+/** Normaliza la frase para cifrado (mantiene la frase insensible a mayúsculas/espacios extremos). */
 export function normalizeSyncPassphrase(syncKey: string): string {
   return syncKey.trim().toLowerCase();
 }
@@ -20,13 +22,6 @@ function sanitizeState(state: GymAppState): GymAppState & { schemaVersion: numbe
     schemaVersion: SYNC_SCHEMA_VERSION,
     settings: { ...state.settings, syncKey: undefined },
   };
-}
-
-function getSyncEndpoint(): string {
-  if (typeof window !== 'undefined' && window.location.hostname.endsWith('netlify.app')) {
-    return '/api/sync';
-  }
-  return REMOTE_SYNC_URL;
 }
 
 /**
@@ -98,38 +93,35 @@ export async function decodeSyncCode(raw: string): Promise<GymAppState> {
   return parsed;
 }
 
-/** Computes a SHA-256 hex key from the user's personal sync phrase */
-export async function hashSyncKey(syncKey: string): Promise<string> {
-  const normalized = normalizeSyncPassphrase(syncKey);
-  const data = new TextEncoder().encode(`ironlog-v2:${normalized}`);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(hashBuffer))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
 export interface CloudSyncResult {
   ok: boolean;
   state?: GymAppState;
+  version?: number;
   notFound?: boolean;
-  unavailable?: boolean;
   legacyPlaintext?: boolean;
+  conflict?: boolean;
+  currentVersion?: number;
   error?: string;
 }
 
-export async function pushCloudSync(syncKey: string, state: GymAppState): Promise<CloudSyncResult> {
+export async function pushCloudSync(
+  token: string,
+  syncKey: string,
+  state: GymAppState,
+  baseVersion?: number
+): Promise<CloudSyncResult> {
   if (syncKey.trim().length < 6) {
     return { ok: false, error: 'Usa una clave personal de al menos 6 caracteres.' };
   }
   const passphrase = normalizeSyncPassphrase(syncKey);
-  const payload: GymAppState = {
+  const payload: GymAppState & { schemaVersion: number } = {
     ...sanitizeState(state),
     updatedAt: state.updatedAt ?? Date.now(),
   };
 
-  let body: string;
+  let envelope: unknown;
   try {
-    body = await serializeEncryptedJson(payload, passphrase);
+    envelope = await encryptPayload(payload, passphrase);
   } catch (err) {
     return {
       ok: false,
@@ -137,71 +129,38 @@ export async function pushCloudSync(syncKey: string, state: GymAppState): Promis
     };
   }
 
-  try {
-    const hash = await hashSyncKey(syncKey);
-    const res = await fetch(getSyncEndpoint(), {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Sync-Hash': hash,
-      },
-      body,
-    });
-
-    if (res.status === 404) {
-      return {
-        ok: false,
-        unavailable: true,
-        error: 'La nube automática funciona al desplegar la app en Netlify.',
-      };
-    }
-    if (!res.ok) {
-      const txt = await res.text().catch(() => '');
-      return { ok: false, error: txt || `Error de servidor (${res.status})` };
-    }
-    return { ok: true };
-  } catch {
-    return { ok: false, unavailable: true, error: 'Sin conexión con el servidor de sincronización.' };
+  const res = await syncApiPut(token, SYNC_APP_ID, SYNC_SCHEMA_VERSION, envelope, baseVersion);
+  if (!res.ok) {
+    return {
+      ok: false,
+      conflict: res.conflict,
+      currentVersion: res.currentVersion,
+      error: res.error,
+    };
   }
+  return { ok: true, version: res.version };
 }
 
-export async function pullCloudSync(syncKey: string): Promise<CloudSyncResult> {
+export async function pullCloudSync(
+  token: string,
+  syncKey: string
+): Promise<CloudSyncResult> {
   if (syncKey.trim().length < 6) {
     return { ok: false, error: 'Usa una clave personal de al menos 6 caracteres.' };
   }
   const passphrase = normalizeSyncPassphrase(syncKey);
 
-  let res: Response;
-  try {
-    const hash = await hashSyncKey(syncKey);
-    res = await fetch(getSyncEndpoint(), {
-      method: 'GET',
-      headers: { 'X-Sync-Hash': hash },
-    });
-  } catch {
-    return { ok: false, unavailable: true, error: 'Sin conexión con el servidor de sincronización.' };
-  }
+  const res = await syncApiGet(token, SYNC_APP_ID);
+  if (!res.ok) return { ok: false, error: res.error };
+  if (res.notFound) return { ok: true, notFound: true, version: 0 };
 
-  if (res.status === 404) {
-    const contentType = res.headers.get('content-type') ?? '';
-    if (contentType.includes('application/json')) {
-      return { ok: true, notFound: true };
-    }
-    return {
-      ok: false,
-      unavailable: true,
-      error: 'La nube automática funciona al desplegar la app en Netlify.',
-    };
-  }
-  if (!res.ok) {
-    return { ok: false, error: `Error al descargar (${res.status})` };
-  }
-
-  const raw = await res.text();
   let remote: GymAppState;
   let legacyPlaintext = false;
   try {
-    const parsed = await decryptRemoteJson<GymAppState>(raw, passphrase);
+    const parsed = await decryptRemoteJson<GymAppState>(
+      JSON.stringify(res.payload),
+      passphrase
+    );
     assertSupportedSchemaVersion(parsed.data);
     remote = parsed.data;
     legacyPlaintext = parsed.legacyPlaintext;
@@ -214,5 +173,5 @@ export async function pullCloudSync(syncKey: string): Promise<CloudSyncResult> {
   if (!remote || !Array.isArray(remote.exercises) || !Array.isArray(remote.routines)) {
     return { ok: false, error: 'Los datos remotos no tienen formato válido.' };
   }
-  return { ok: true, state: remote, legacyPlaintext };
+  return { ok: true, state: remote, version: res.version, legacyPlaintext };
 }

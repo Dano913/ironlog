@@ -21,8 +21,7 @@
   `src/data/{defaults,planData,exerciseMedia}.ts`.
 - **Sincronización**: código gzip+base64 en cliente y función serverless
   `netlify/functions/sync.mts` con `@netlify/blobs` (clave `user_<sha256>`).
-- **Despliegue**: Netlify (`netlify.toml`) y `publicar.sh` a `gh-pages`
-  (usa `git push --force`; solo con aprobación).
+- **Despliegue**: GitHub Pages (`publicar.sh` a `gh-pages` con `git push --force`; solo con aprobación); `netlify.toml` queda solo como configuración estática sin función de sync.
 - **PWA**: service worker retirado en `ad7ddf2`; `vite-plugin-pwa` sigue en
   dependencias (limpieza pendiente).
 
@@ -38,10 +37,10 @@
 
 ## 4. Data and security
 
-- Datos de entrenamiento locales en navegador; export JSON manual (sin `syncKey`).
-- **Sync nube cifrado (Fase 1 ADR-007, 2026-12-22)**: el payload se cifra en cliente con AES-GCM 256 + PBKDF2-SHA256 (210.000 iteraciones, sobre `pos-sync` v1 con `schemaVersion: 1`) usando la frase normalizada (trim + minúsculas); el servidor solo ve el hash SHA-256 como identificador y el sobre cifrado. `pullCloudSync` acepta blobs legacy en claro y el siguiente push los cifra.
-- La clave de sync (`syncKey`) sale de `localStorage` y pasa a `sessionStorage` (`pos_kova_sync_key`), migrando valores previos; tampoco se incluye en el código de sincronización instantánea ni en el export JSON. Al cerrar la pestaña hay que reintroducirla.
-- La función Netlify valida sobre cifrado (`pos-sync`) o estado legacy (compatibilidad temporal); sigue sin rate limit/auth fuerte ni control de concurrencia (pendiente de backend Personal OS, Fase 2).
+- Persistencia local en navegador; export/import JSON manual; PWA offline.
+- **Sync Personal OS (Fase 2 ADR-007/ADR-008)**: `POST /auth/pair` con código de un solo uso generado en el PC (`pos sync pair --device "..." --scope ironlog`) → token de dispositivo con scopes guardado solo en `sessionStorage`; `GET/PUT /sync/ironlog` versionado (`baseVersion` → 409) con payload cifrado AES-GCM 256 + PBKDF2-SHA256 (sobre `pos-sync` v1, `schemaVersion: 1`) y frase de cifrado en `sessionStorage` (misma en Leson/Cesto/Velt para compartir datos). La app ya no usa GitHub Gist ni Netlify Blobs/función serverless ni tokens de terceros.
+- Servicio backend: `https://cachyos-dano.taildff672.ts.net:11443` (Tailscale, solo tailnet), auth central mínima, tokens revocables y auditoría (ver `docs/architecture/sync-service.md` del framework).
+- Riesgos residuales: token/frase en `sessionStorage` (se pierden al cerrar la pestaña; exposición ante XSS mientras siga abierta); n/a (sin IA) a IA de terceros solo con opt-in; sin OIDC/MFA ni PostgreSQL todavía (evolución Fase 3/4).
 
 ## 5. Quality attributes
 
@@ -57,7 +56,7 @@
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Sin tests de cálculos/sync | Medio | Añadir Vitest/Node tests en próxima tarea |
-| Sync cloud sin cifrado ni auth fuerte | Alto | Rediseño de sync/decidir backend |
+| Sync cloud sin auth fuerte | Medio | Backend Personal OS con pairing/tokens/auditoría |
 | Monolitos (`GymContext`, vistas) | Medio | Refactor incremental con tests |
 | `publicar.sh` hace force push | Medio | Ejecutar solo con aprobación y verificar remoto |
 | Dependencia PWA sin uso | Bajo | Limpiar en mantenimiento |

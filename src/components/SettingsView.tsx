@@ -23,7 +23,13 @@ import {
 import { useGym } from '../context/GymContext';
 import { MUSCLE_GROUPS, type MuscleGroup } from '../types/gym';
 import { toISODate } from '../utils/calculations';
-import { decodeSyncCode, encodeSyncCode } from '../utils/sync';
+import { decodeSyncCode, encodeSyncCode, SYNC_APP_ID } from '../utils/sync';
+import {
+  SESSION_KEYS,
+  pairSyncDevice,
+  readSessionValue,
+  writeSessionValue,
+} from '../utils/syncCrypto';
 
 interface SettingsViewProps {
   canInstallPWA: boolean;
@@ -53,6 +59,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
   const [newExEquip, setNewExEquip] = useState('');
   const [confirmReset, setConfirmReset] = useState<'none' | 'history'>('none');
   const [pasteCode, setPasteCode] = useState('');
+  const [pairCodeInput, setPairCodeInput] = useState('');
+  const [paired, setPaired] = useState(Boolean(readSessionValue(SESSION_KEYS.syncToken).trim()));
   const [copiedCode, setCopiedCode] = useState(false);
 
   const customExercises = state.exercises.filter((e) => e.custom);
@@ -142,6 +150,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
     setFeedback({ type: res.ok ? 'ok' : 'err', msg: res.msg });
   };
 
+  const handleApplyPair = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pairCodeInput.trim()) return;
+    const result = await pairSyncDevice(pairCodeInput.trim());
+    if (!result.ok || !result.token) {
+      setFeedback({ type: 'err', msg: result.error ?? 'No se pudo emparejar el dispositivo.' });
+      return;
+    }
+    writeSessionValue(SESSION_KEYS.syncToken, result.token);
+    updateSettings({ autoCloudSync: true });
+    setPaired(true);
+    setPairCodeInput('');
+    const scopes = result.scopes?.length ? result.scopes.join(', ') : 'sin alcances';
+    setFeedback({
+      type: 'ok',
+      msg: `Dispositivo emparejado (${scopes}). Configura la clave de cifrado y pulsa Sincronizar.`,
+    });
+  };
+
   const handleAddExercise = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newExName.trim()) return;
@@ -229,7 +256,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
             <Cloud className="w-4 h-4 text-sky-400" />
-            Sincronización Automática (Móvil ↔ PC)
+            Sincronización Personal OS (Móvil ↔ PC)
           </h3>
           {cloudSyncMessage && (
             <span
@@ -247,12 +274,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
         </div>
 
         <p className="text-xs text-zinc-400">
-          Elige una <strong className="text-zinc-200">clave secreta personal</strong> (la misma en
-          tu móvil y en tu PC) para sincronizar automáticamente entrenamientos, rutinas y medidas
-          corporales sin necesidad de crear cuentas. Los datos se guardan <strong>cifrados (AES-GCM)</strong> en Netlify Blobs y la clave solo se conserva en esta pestaña (sessionStorage), no en localStorage; al cerrarla tendrás que introducirla de nuevo.
+          Sincroniza con el <strong>servicio propio de Personal OS</strong> (HTTPS por Tailscale, app <code>{SYNC_APP_ID}</code>).
+          Empareja este dispositivo con un código de un solo uso generado en el PC:
+          <code> pos sync pair --device "..." --scope ironlog</code>. Elige una
+          <strong className="text-zinc-200">clave personal de cifrado</strong> (la misma en tu móvil y en tu PC);
+          los datos se cifran AES-GCM en cliente. Tanto el token de dispositivo como la clave viven solo en esta
+          pestaña (sessionStorage); al cerrarla tendrás que introducirlos de nuevo.
         </p>
 
         <div className="space-y-3">
+          <form onSubmit={(e) => void handleApplyPair(e)} className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="password"
+              value={pairCodeInput}
+              onChange={(e) => setPairCodeInput(e.target.value)}
+              placeholder={paired ? 'Dispositivo emparejado (nuevo código opcional)' : 'Código de emparejamiento XXXX-XXXX-XXXX'}
+              className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500/60"
+            />
+            <button
+              type="submit"
+              className="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-zinc-100 transition cursor-pointer shrink-0"
+            >
+              Emparejar
+            </button>
+          </form>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="password"

@@ -28,7 +28,7 @@ import type {
 } from '../types/gym';
 import { getLastExercisePerformance, playTimerBeep, uid } from '../utils/calculations';
 import { pullCloudSync, pushCloudSync } from '../utils/sync';
-import { readSessionValue, writeSessionValue } from '../utils/syncCrypto';
+import { SESSION_KEYS, readSessionValue, writeSessionValue } from '../utils/syncCrypto';
 
 const STORAGE_KEY = 'ironlog_gym_tracker_v2';
 const SYNC_KEY_SESSION = 'pos_kova_sync_key';
@@ -230,6 +230,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [cloudSyncMessage, setCloudSyncMessage] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const skipNextAutoPushRef = useRef(true);
+  const syncVersionRef = useRef<number | null>(null);
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
@@ -407,6 +408,13 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (mode: 'push' | 'pull' | 'auto'): Promise<{ ok: boolean; msg: string }> => {
       const current = stateRef.current;
       const key = current.settings.syncKey?.trim() ?? '';
+      const token = readSessionValue(SESSION_KEYS.syncToken).trim();
+      if (!token) {
+        const msg = 'Empareja este dispositivo en Ajustes con un código de un solo uso.';
+        setCloudSyncStatus('error');
+        setCloudSyncMessage(msg);
+        return { ok: false, msg };
+      }
       if (key.length < 6) {
         const msg = 'Introduce una clave de sincronización (mín. 6 caracteres).';
         setCloudSyncStatus('error');
@@ -418,33 +426,35 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCloudSyncMessage('Sincronizando...');
 
       if (mode === 'push') {
-        const res = await pushCloudSync(key, current);
+        const res = await pushCloudSync(token, key, current, syncVersionRef.current ?? 0);
         if (res.ok) {
+          syncVersionRef.current = res.version ?? syncVersionRef.current;
           setCloudSyncStatus('synced');
           setLastSyncedAt(Date.now());
-          setCloudSyncMessage('Subido a la nube');
-          return { ok: true, msg: 'Datos subidos a la nube correctamente.' };
+          setCloudSyncMessage('Subido a Personal OS');
+          return { ok: true, msg: 'Datos subidos a Personal OS correctamente.' };
         }
         setCloudSyncStatus('error');
         setCloudSyncMessage(res.error ?? 'Error al subir');
-        return { ok: false, msg: res.error ?? 'No se pudo subir a la nube.' };
+        return { ok: false, msg: res.error ?? 'No se pudo subir a Personal OS.' };
       }
 
-      const pulled = await pullCloudSync(key);
+      const pulled = await pullCloudSync(token, key);
       if (!pulled.ok) {
         setCloudSyncStatus('error');
         setCloudSyncMessage(pulled.error ?? 'Error de conexión');
-        return { ok: false, msg: pulled.error ?? 'Error al conectar con la nube.' };
+        return { ok: false, msg: pulled.error ?? 'Error al conectar con Personal OS.' };
       }
 
       if (pulled.notFound || !pulled.state) {
         if (mode === 'auto') {
-          const pushed = await pushCloudSync(key, current);
+          const pushed = await pushCloudSync(token, key, current, 0);
           if (pushed.ok) {
+            syncVersionRef.current = pushed.version ?? null;
             setCloudSyncStatus('synced');
             setLastSyncedAt(Date.now());
             setCloudSyncMessage('Primera copia subida');
-            return { ok: true, msg: 'Primera copia subida a la nube.' };
+            return { ok: true, msg: 'Primera copia subida a Personal OS.' };
           }
           setCloudSyncStatus('error');
           setCloudSyncMessage(pushed.error ?? 'Error al subir');
@@ -452,7 +462,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
         setCloudSyncStatus('idle');
         setCloudSyncMessage('No hay datos guardados aún con esta clave');
-        return { ok: false, msg: 'No existen datos en la nube con esa clave todavía.' };
+        return { ok: false, msg: 'No existen datos en Personal OS con esa clave todavía.' };
       }
 
       const remoteUpdated = pulled.state.updatedAt ?? 0;
@@ -460,28 +470,35 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       if (mode === 'pull' || remoteUpdated > localUpdated) {
         skipNextAutoPushRef.current = true;
+        syncVersionRef.current = pulled.version ?? null;
         setStateRaw(normalizeState(pulled.state, current.settings));
         setCloudSyncStatus('synced');
         setLastSyncedAt(Date.now());
-        setCloudSyncMessage(pulled.legacyPlaintext ? 'Actualizado (se migrará a cifrado al subir)' : 'Actualizado desde la nube');
+        setCloudSyncMessage(pulled.legacyPlaintext ? 'Actualizado (se migrará a cifrado al subir)' : 'Actualizado desde Personal OS');
         return {
           ok: true,
           msg: pulled.legacyPlaintext
             ? 'Datos descargados; pulsa Subir para migrarlos a formato cifrado.'
-            : 'Datos descargados y sincronizados desde la nube.',
+            : 'Datos descargados y sincronizados desde Personal OS.',
         };
       }
 
       if (mode === 'auto' && localUpdated > remoteUpdated) {
-        const pushed = await pushCloudSync(key, current);
+        const pushed = await pushCloudSync(token, key, current, pulled.version ?? 0);
         if (pushed.ok) {
+          syncVersionRef.current = pushed.version ?? syncVersionRef.current;
           setCloudSyncStatus('synced');
           setLastSyncedAt(Date.now());
           setCloudSyncMessage('Sincronizado');
-          return { ok: true, msg: 'Sincronizado con la nube.' };
+          return { ok: true, msg: 'Sincronizado con Personal OS.' };
         }
+        setCloudSyncStatus('error');
+        setCloudSyncMessage(pushed.error ?? 'Error al subir');
+        return { ok: false, msg: pushed.error ?? 'Error al subir.' };
       }
 
+      syncVersionRef.current = pulled.version ?? syncVersionRef.current;
+      skipNextAutoPushRef.current = true;
       setCloudSyncStatus('synced');
       setLastSyncedAt(Date.now());
       setCloudSyncMessage('Al día');
@@ -493,7 +510,8 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     if (
       stateRef.current.settings.autoCloudSync &&
-      (stateRef.current.settings.syncKey?.trim().length ?? 0) >= 6
+      (stateRef.current.settings.syncKey?.trim().length ?? 0) >= 6 &&
+      readSessionValue(SESSION_KEYS.syncToken).trim()
     ) {
       void syncCloud('auto');
     }
@@ -504,7 +522,11 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       skipNextAutoPushRef.current = false;
       return;
     }
-    if (!state.settings.autoCloudSync || (state.settings.syncKey?.trim().length ?? 0) < 6) {
+    if (
+      !state.settings.autoCloudSync ||
+      (state.settings.syncKey?.trim().length ?? 0) < 6 ||
+      !readSessionValue(SESSION_KEYS.syncToken).trim()
+    ) {
       return;
     }
     const timer = window.setTimeout(() => {
