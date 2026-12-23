@@ -13,11 +13,11 @@ import {
   Play,
   Plus,
   RotateCcw,
-  Timer,
   X,
 } from 'lucide-react';
 import { useTimers } from '../context/useTimers';
 import { formatDuration } from '../utils/calculations';
+import { computeClampedExerciseDelta } from '../utils/timers';
 
 function formatCountdown(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -49,7 +49,8 @@ export const DualTimerBar: React.FC = () => {
     adjustExerciseRemainingSec,
   } = useTimers();
 
-  const [collapsed, setCollapsed] = useState(false);
+  // Compacta (1 línea) por defecto; expandible para editar tiempos y reiniciar
+  const [expanded, setExpanded] = useState(false);
   const [editingWorkout, setEditingWorkout] = useState(false);
   const [workoutMinInput, setWorkoutMinInput] = useState('90');
   const [editingExercise, setEditingExercise] = useState(false);
@@ -60,25 +61,16 @@ export const DualTimerBar: React.FC = () => {
 
   const wLive = getLiveWorkoutTimer();
   const wPct =
-    wLive.targetSec > 0 ? Math.min(100, Math.max(0, (wLive.remainingSec / wLive.targetSec) * 100)) : 0;
-
-  const exDelta =
-    exerciseTimer.running && exerciseTimer.startedAtMs
-      ? Math.max(0, Math.floor((timerNowMs - exerciseTimer.startedAtMs) / 1000))
+    wLive.targetSec > 0
+      ? Math.min(100, Math.max(0, (wLive.remainingSec / wLive.targetSec) * 100))
       : 0;
-  const exRawSpent = exerciseTimer.setAccumulatedSec + exerciseTimer.restAccumulatedSec + exDelta;
-  const exClampedDelta =
-    exRawSpent > exerciseTimer.targetSec
-      ? Math.max(0, exDelta - (exRawSpent - exerciseTimer.targetSec))
-      : exDelta;
-  const exSetSec =
-    exerciseTimer.setAccumulatedSec + (exerciseTimer.phase === 'set' ? exClampedDelta : 0);
-  const exRestSec =
-    exerciseTimer.restAccumulatedSec + (exerciseTimer.phase === 'rest' ? exClampedDelta : 0);
-  const exSpentSec = exSetSec + exRestSec;
-  const exRemainingSec = Math.max(0, exerciseTimer.targetSec - exSpentSec);
-  const exLapSec = exerciseTimer.lapAccumulatedSec + exClampedDelta;
-  const exDone = exRemainingSec <= 0;
+
+  const exSnap = computeClampedExerciseDelta(exerciseTimer, timerNowMs);
+  const exSetSec = exSnap.nextSet;
+  const exRestSec = exSnap.nextRest;
+  const exRemainingSec = exSnap.remaining;
+  const exLapSec = exSnap.nextLap;
+  const exDone = exSnap.isDone;
   const exPct =
     exerciseTimer.targetSec > 0
       ? Math.min(100, Math.max(0, (exRemainingSec / exerciseTimer.targetSec) * 100))
@@ -90,6 +82,7 @@ export const DualTimerBar: React.FC = () => {
   const openWorkoutEdit = () => {
     setWorkoutMinInput(String(Math.max(1, Math.round(wLive.remainingSec / 60))));
     setEditingWorkout(true);
+    setExpanded(true);
   };
 
   const submitWorkoutEdit = (e: React.FormEvent) => {
@@ -105,6 +98,7 @@ export const DualTimerBar: React.FC = () => {
     setExMinInput(String(mins));
     setExSecInput(String(secs).padStart(2, '0'));
     setEditingExercise(true);
+    setExpanded(true);
   };
 
   const submitExerciseEdit = (e: React.FormEvent) => {
@@ -116,372 +110,381 @@ export const DualTimerBar: React.FC = () => {
     setEditingExercise(false);
   };
 
-  if (collapsed) {
-    return (
-      <div className="fixed bottom-20 md:bottom-5 right-3 md:right-6 z-40">
-        <button
-          onClick={() => setCollapsed(false)}
-          className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-zinc-900/95 border border-zinc-700/80 shadow-2xl backdrop-blur-xl text-xs cursor-pointer hover:border-emerald-500/50 transition"
-        >
-          <span className="flex items-center gap-1.5 font-bold tabular-nums text-white">
-            <Clock
-              className={`w-3.5 h-3.5 ${
-                wLive.isDone
-                  ? 'text-amber-400 animate-pulse'
-                  : workoutTimer.running
-                  ? 'text-emerald-400 animate-pulse'
-                  : 'text-zinc-400'
-              }`}
-            />
-            {formatCountdown(wLive.remainingSec)}
-          </span>
-          <span className="h-3.5 w-px bg-zinc-700" />
-          <span className="flex items-center gap-1.5 font-bold tabular-nums text-zinc-200">
-            <Timer
-              className={`w-3.5 h-3.5 ${
-                exDone
-                  ? 'text-amber-400 animate-pulse'
-                  : exerciseTimer.running
-                  ? isSetPhase
-                    ? 'text-emerald-400 animate-pulse'
-                    : 'text-sky-400 animate-pulse'
-                  : 'text-zinc-400'
-              }`}
-            />
-            {formatCountdown(exRemainingSec)}
-          </span>
-          <ChevronUp className="w-4 h-4 text-zinc-400" />
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.25rem)] max-w-2xl">
-      <div className="rounded-2xl border border-zinc-700/80 bg-zinc-900/95 shadow-2xl shadow-black/75 backdrop-blur-xl overflow-hidden">
-        {/* Top bar controls */}
-        <div className="px-3.5 py-1.5 bg-zinc-950/70 border-b border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-400">
-          <span className="font-semibold uppercase tracking-wider text-zinc-400">
-            Temporizadores (cuenta atrás)
-          </span>
-          <div className="flex items-center gap-1">
+    <div className="fixed bottom-[4.5rem] md:bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.25rem)] max-w-2xl">
+      <div
+        className="rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)] overflow-hidden"
+        style={{ boxShadow: 'var(--shadow-float)' }}
+      >
+        {/* Fila compacta principal (siempre visible, 1 línea limpia) */}
+        <div className="px-3 py-2 flex items-center justify-between gap-2">
+          {/* Bloque compacto Entreno */}
+          <div className="flex items-center gap-2 min-w-0">
             <button
-              onClick={() => setCollapsed(true)}
-              className="p-1 rounded-md hover:bg-zinc-800 text-zinc-400 hover:text-white transition"
-              title="Minimizar"
+              type="button"
+              onClick={() => toggleWorkoutTimer()}
+              aria-label={workoutTimer.running ? 'Pausar entreno' : 'Iniciar entreno'}
+              title={workoutTimer.running ? 'Pausar entreno' : 'Iniciar / reanudar entreno'}
+              className={`w-8 h-8 rounded-[var(--radius-sm)] inline-flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${
+                workoutTimer.running
+                  ? 'bg-[var(--active)] border-[var(--active-border)] text-[var(--accent-text)]'
+                  : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] border-transparent text-[var(--on-accent)]'
+              }`}
             >
-              <ChevronDown className="w-3.5 h-3.5" />
+              {workoutTimer.running ? (
+                <Pause className="w-3.5 h-3.5" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current" />
+              )}
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: wLive.isDone
+                      ? 'var(--warning)'
+                      : workoutTimer.running
+                      ? 'var(--accent)'
+                      : 'var(--border-strong)',
+                  }}
+                />
+                <span className="text-[10px] uppercase tracking-wider text-[var(--text-dim)] hidden sm:inline">
+                  Entreno
+                </span>
+              </div>
+              <span
+                className="text-sm sm:text-base font-bold tabular-nums leading-tight block"
+                style={{ color: wLive.isDone ? 'var(--warning)' : 'var(--text)' }}
+              >
+                {wLive.isDone ? '00:00' : formatCountdown(wLive.remainingSec)}
+              </span>
+            </div>
+          </div>
+
+          <span className="h-6 w-px bg-[var(--border)] shrink-0" />
+
+          {/* Bloque compacto Ejercicio + cambio de fase */}
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={toggleExerciseTimerPause}
+              aria-label={exerciseTimer.running ? 'Pausar ejercicio' : 'Iniciar ejercicio'}
+              title={exerciseTimer.running ? 'Pausar ejercicio' : 'Iniciar / reanudar ejercicio'}
+              className={`w-8 h-8 rounded-[var(--radius-sm)] inline-flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${
+                exerciseTimer.running
+                  ? 'bg-[var(--active)] border-[var(--active-border)] text-[var(--accent-text)]'
+                  : 'bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border-[var(--border)] text-[var(--text)]'
+              }`}
+            >
+              {exerciseTimer.running ? (
+                <Pause className="w-3.5 h-3.5" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current" />
+              )}
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] uppercase tracking-wider text-[var(--text-dim)] truncate max-w-[90px] sm:max-w-[150px]">
+                  {exerciseTimer.phase === 'idle'
+                    ? exerciseTimer.exerciseName
+                    : isSetPhase
+                    ? `Serie · ${formatDuration(exLapSec)}`
+                    : `Desc. · ${formatDuration(exLapSec)}`}
+                </span>
+              </div>
+              <span
+                className="text-sm sm:text-base font-bold tabular-nums leading-tight block"
+                style={{ color: exDone ? 'var(--warning)' : 'var(--text)' }}
+              >
+                {exDone ? '00:00' : formatCountdown(exRemainingSec)}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={switchExercisePhase}
+              title={
+                exerciseTimer.phase === 'idle'
+                  ? 'Empezar serie'
+                  : isSetPhase
+                  ? 'Cambiar a descanso'
+                  : 'Cambiar a serie'
+              }
+              className="ml-auto inline-flex items-center gap-1 px-2.5 h-8 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[11px] font-semibold text-[var(--text)] transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeftRight className="w-3 h-3 text-[var(--accent-text)]" />
+              <span className="hidden xs:inline sm:inline">
+                {exerciseTimer.phase === 'idle'
+                  ? 'Serie'
+                  : isSetPhase
+                  ? 'Descanso'
+                  : 'Serie'}
+              </span>
+            </button>
+          </div>
+
+          {/* Expandir / Cerrar */}
+          <div className="flex items-center gap-1 shrink-0 pl-1 border-l border-[var(--border)]">
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((v) => !v)}
+              title={expanded ? 'Compactar temporizadores' : 'Expandir controles y edición'}
+              className="w-8 h-8 rounded-[var(--radius-sm)] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+            >
+              {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
             </button>
             <button
+              type="button"
               onClick={() => setTimerBarOpen(false)}
-              className="p-1 rounded-md hover:bg-zinc-800 text-zinc-400 hover:text-white transition"
-              title="Ocultar panel"
+              title="Ocultar barra de temporizadores"
+              aria-label="Ocultar barra de temporizadores"
+              className="w-8 h-8 rounded-[var(--radius-sm)] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Two Editable Countdown Timers */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-zinc-800">
-          {/* TIMER 1: Full Workout Countdown */}
-          <div className="flex flex-col justify-between">
-            <div className="h-1 w-full bg-zinc-800">
-              <div
-                className={`h-full transition-all duration-500 ${
-                  wLive.isDone ? 'bg-amber-400' : 'bg-emerald-500'
-                }`}
-                style={{ width: `${wLive.isDone ? 100 : wPct}%` }}
-              />
-            </div>
+        {/* Panel expandido para editar tiempos y reiniciar */}
+        {expanded && (
+          <div className="border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] bg-[var(--surface-2)]">
+            {/* Panel Entreno */}
+            <div className="flex flex-col justify-between">
+              <div className="h-0.5 w-full bg-[var(--border)]">
+                <div
+                  className="h-full transition-all duration-300"
+                  style={{
+                    width: `${wLive.isDone ? 100 : wPct}%`,
+                    backgroundColor: wLive.isDone ? 'var(--warning)' : 'var(--accent)',
+                  }}
+                />
+              </div>
 
-            <div className="px-3.5 py-2.5 space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    {wLive.isDone ? (
-                      <BellRing className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
+              <div className="px-3.5 py-3 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-dim)]">
+                      {wLive.isDone ? (
+                        <BellRing className="w-3.5 h-3.5" style={{ color: 'var(--warning)' }} />
+                      ) : (
+                        <Clock className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+                      )}
+                      <span>Entreno total</span>
+                    </div>
+
+                    {editingWorkout ? (
+                      <form onSubmit={submitWorkoutEdit} className="flex items-center gap-1.5 mt-1.5">
+                        <input
+                          type="number"
+                          min={1}
+                          max={300}
+                          value={workoutMinInput}
+                          onChange={(e) => setWorkoutMinInput(e.target.value)}
+                          className="w-16 bg-[var(--surface)] border border-[var(--active-border)] rounded-[var(--radius-sm)] px-2 py-1 text-sm font-bold text-[var(--text)] text-center tabular-nums"
+                          autoFocus
+                        />
+                        <span className="text-xs text-[var(--text-muted)]">min</span>
+                        <button
+                          type="submit"
+                          title="Guardar"
+                          className="p-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] text-[var(--on-accent)] cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingWorkout(false)}
+                          title="Cancelar"
+                          className="p-1.5 rounded-[var(--radius-sm)] bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </form>
                     ) : (
-                      <Clock
-                        className={`w-3.5 h-3.5 shrink-0 ${
-                          workoutTimer.running ? 'text-emerald-400' : 'text-zinc-500'
-                        }`}
-                      />
-                    )}
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                      Entreno total
-                    </span>
-                  </div>
-
-                  {editingWorkout ? (
-                    <form onSubmit={submitWorkoutEdit} className="flex items-center gap-1.5 mt-1">
-                      <input
-                        type="number"
-                        min={1}
-                        max={300}
-                        value={workoutMinInput}
-                        onChange={(e) => setWorkoutMinInput(e.target.value)}
-                        className="w-16 bg-zinc-950 border border-emerald-500/60 rounded-lg px-2 py-1 text-sm font-bold text-white text-center tabular-nums focus:outline-none"
-                        autoFocus
-                      />
-                      <span className="text-xs text-zinc-400">min</span>
-                      <button
-                        type="submit"
-                        className="p-1.5 rounded-lg bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
-                        title="Guardar"
-                      >
-                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                      </button>
                       <button
                         type="button"
-                        onClick={() => setEditingWorkout(false)}
-                        className="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white"
+                        onClick={openWorkoutEdit}
+                        className="group flex items-center gap-1.5 mt-1 cursor-pointer text-left"
+                        title="Editar duración restante del entreno"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <span
+                          className="text-xl font-bold tabular-nums leading-tight"
+                          style={{ color: wLive.isDone ? 'var(--warning)' : 'var(--text)' }}
+                        >
+                          {wLive.isDone ? '¡Tiempo!' : formatCountdown(wLive.remainingSec)}
+                        </span>
+                        <Edit2 className="w-3.5 h-3.5 text-[var(--text-dim)] group-hover:text-[var(--accent-text)] transition-colors" />
                       </button>
-                    </form>
-                  ) : (
-                    <button
-                      onClick={openWorkoutEdit}
-                      className="group flex items-center gap-1.5 mt-0.5 cursor-pointer text-left"
-                      title="Pulsa para editar el tiempo del entreno"
-                    >
-                      <span
-                        className={`text-2xl font-extrabold tabular-nums leading-tight ${
-                          wLive.isDone ? 'text-amber-400' : 'text-white group-hover:text-emerald-300'
-                        }`}
-                      >
-                        {wLive.isDone ? '¡Tiempo!' : formatCountdown(wLive.remainingSec)}
-                      </span>
-                      <Edit2 className="w-3.5 h-3.5 text-zinc-500 group-hover:text-emerald-400 transition" />
-                    </button>
-                  )}
-
-                  <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
-                    Transcurrido {formatCountdown(wLive.elapsedSec)}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    onClick={() => toggleWorkoutTimer()}
-                    className={`p-2 rounded-xl transition cursor-pointer ${
-                      workoutTimer.running
-                        ? 'bg-zinc-800 hover:bg-zinc-700 text-white'
-                        : 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950'
-                    }`}
-                    title={workoutTimer.running ? 'Pausar entreno' : 'Iniciar / reanudar entreno'}
-                  >
-                    {workoutTimer.running ? (
-                      <Pause className="w-4 h-4" />
-                    ) : (
-                      <Play className="w-4 h-4 fill-current" />
                     )}
-                  </button>
+
+                    <p className="text-[11px] text-[var(--text-dim)] tabular-nums mt-0.5">
+                      Transcurrido {formatCountdown(wLive.elapsedSec)}
+                    </p>
+                  </div>
+
                   <button
+                    type="button"
                     onClick={() => resetWorkoutTimer()}
-                    className="p-2 rounded-xl bg-zinc-800/70 hover:bg-zinc-700 text-zinc-400 hover:text-white transition"
                     title="Reiniciar temporizador del entreno"
+                    className="p-2 rounded-[var(--radius-sm)] bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              </div>
 
-              {/* Quick +/- adjust buttons */}
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => adjustWorkoutRemainingSec(-300)}
-                  className="flex-1 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-300 flex items-center justify-center gap-0.5 transition cursor-pointer"
-                >
-                  <Minus className="w-3 h-3" />
-                  5 min
-                </button>
-                <button
-                  onClick={() => adjustWorkoutRemainingSec(300)}
-                  className="flex-1 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-300 flex items-center justify-center gap-0.5 transition cursor-pointer"
-                >
-                  <Plus className="w-3 h-3" />
-                  5 min
-                </button>
-                <button
-                  onClick={openWorkoutEdit}
-                  className="px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-[11px] font-semibold text-emerald-300 transition cursor-pointer"
-                >
-                  Editar
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => adjustWorkoutRemainingSec(-300)}
+                    className="flex-1 py-1.5 rounded-[var(--radius-sm)] bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center gap-0.5 transition-colors cursor-pointer"
+                  >
+                    <Minus className="w-3 h-3" />
+                    5 min
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => adjustWorkoutRemainingSec(300)}
+                    className="flex-1 py-1.5 rounded-[var(--radius-sm)] bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] inline-flex items-center justify-center gap-0.5 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    5 min
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openWorkoutEdit}
+                    className="px-2.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-[11px] font-semibold text-[var(--accent-text)] transition-colors cursor-pointer"
+                  >
+                    Editar
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* TIMER 2: Current Exercise Countdown (Sets + Rest) */}
-          <div className="flex flex-col justify-between">
-            <div className="h-1 w-full bg-zinc-800">
-              <div
-                className={`h-full transition-all duration-500 ${
-                  exDone ? 'bg-amber-400' : isRestPhase ? 'bg-sky-400' : 'bg-emerald-500'
-                }`}
-                style={{ width: `${exDone ? 100 : exPct}%` }}
-              />
-            </div>
+            {/* Panel Ejercicio */}
+            <div className="flex flex-col justify-between">
+              <div className="h-0.5 w-full bg-[var(--border)]">
+                <div
+                  className="h-full transition-all duration-300"
+                  style={{
+                    width: `${exDone ? 100 : exPct}%`,
+                    backgroundColor: exDone
+                      ? 'var(--warning)'
+                      : isRestPhase
+                      ? 'var(--info)'
+                      : 'var(--accent)',
+                  }}
+                />
+              </div>
 
-            <div className="px-3.5 py-2.5 space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    {exDone ? (
-                      <BellRing className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
+              <div className="px-3.5 py-3 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                      {exDone ? (
+                        <BellRing className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--warning)' }} />
+                      ) : (
+                        <Dumbbell className="w-3.5 h-3.5 shrink-0 text-[var(--accent-text)]" />
+                      )}
+                      <span className="truncate">{exerciseTimer.exerciseName}</span>
+                    </div>
+
+                    {editingExercise ? (
+                      <form onSubmit={submitExerciseEdit} className="flex items-center gap-1 mt-1.5">
+                        <input
+                          type="number"
+                          min={0}
+                          max={180}
+                          value={exMinInput}
+                          onChange={(e) => setExMinInput(e.target.value)}
+                          className="w-12 bg-[var(--surface)] border border-[var(--active-border)] rounded-[var(--radius-sm)] px-1.5 py-1 text-sm font-bold text-[var(--text)] text-center tabular-nums"
+                          autoFocus
+                        />
+                        <span className="text-[var(--text-muted)] font-bold">:</span>
+                        <input
+                          type="number"
+                          min={0}
+                          max={59}
+                          value={exSecInput}
+                          onChange={(e) => setExSecInput(e.target.value)}
+                          className="w-12 bg-[var(--surface)] border border-[var(--active-border)] rounded-[var(--radius-sm)] px-1.5 py-1 text-sm font-bold text-[var(--text)] text-center tabular-nums"
+                        />
+                        <button
+                          type="submit"
+                          title="Guardar"
+                          className="p-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] text-[var(--on-accent)] cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingExercise(false)}
+                          title="Cancelar"
+                          className="p-1.5 rounded-[var(--radius-sm)] bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </form>
                     ) : (
-                      <Dumbbell
-                        className={`w-3.5 h-3.5 shrink-0 ${
-                          exerciseTimer.running
-                            ? isSetPhase
-                              ? 'text-emerald-400'
-                              : 'text-sky-400'
-                            : 'text-zinc-500'
-                        }`}
-                      />
-                    )}
-                    <span className="text-[11px] font-semibold text-zinc-300 truncate">
-                      {exerciseTimer.exerciseName}
-                    </span>
-                  </div>
-
-                  {editingExercise ? (
-                    <form onSubmit={submitExerciseEdit} className="flex items-center gap-1 mt-1">
-                      <input
-                        type="number"
-                        min={0}
-                        max={180}
-                        value={exMinInput}
-                        onChange={(e) => setExMinInput(e.target.value)}
-                        className="w-12 bg-zinc-950 border border-sky-500/60 rounded-lg px-1.5 py-1 text-sm font-bold text-white text-center tabular-nums focus:outline-none"
-                        autoFocus
-                      />
-                      <span className="text-zinc-400 font-bold">:</span>
-                      <input
-                        type="number"
-                        min={0}
-                        max={59}
-                        value={exSecInput}
-                        onChange={(e) => setExSecInput(e.target.value)}
-                        className="w-12 bg-zinc-950 border border-sky-500/60 rounded-lg px-1.5 py-1 text-sm font-bold text-white text-center tabular-nums focus:outline-none"
-                      />
-                      <button
-                        type="submit"
-                        className="p-1.5 rounded-lg bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
-                        title="Guardar"
-                      >
-                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                      </button>
                       <button
                         type="button"
-                        onClick={() => setEditingExercise(false)}
-                        className="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
-                      <button
                         onClick={openExerciseEdit}
-                        className="group flex items-center gap-1.5 cursor-pointer text-left"
-                        title="Pulsa para editar el tiempo del ejercicio"
+                        className="group flex items-center gap-1.5 mt-1 cursor-pointer text-left"
+                        title="Editar duración restante del ejercicio"
                       >
                         <span
-                          className={`text-2xl font-extrabold tabular-nums leading-tight ${
-                            exDone ? 'text-amber-400' : 'text-white group-hover:text-sky-300'
-                          }`}
+                          className="text-xl font-bold tabular-nums leading-tight"
+                          style={{ color: exDone ? 'var(--warning)' : 'var(--text)' }}
                         >
                           {exDone ? '¡Tiempo!' : formatCountdown(exRemainingSec)}
                         </span>
-                        <Edit2 className="w-3.5 h-3.5 text-zinc-500 group-hover:text-sky-400 transition" />
+                        <Edit2 className="w-3.5 h-3.5 text-[var(--text-dim)] group-hover:text-[var(--accent-text)] transition-colors" />
                       </button>
-                      {exerciseTimer.phase !== 'idle' && !exDone && (
-                        <span
-                          className={`text-[11px] font-bold px-1.5 py-0.5 rounded tabular-nums ${
-                            isSetPhase
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-sky-500/20 text-sky-300'
-                          }`}
-                        >
-                          {isSetPhase ? 'Serie' : 'Desc.'} {formatDuration(exLapSec)}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5">
-                    Series {formatDuration(exSetSec)} · Desc. {formatDuration(exRestSec)}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    onClick={toggleExerciseTimerPause}
-                    className={`p-2 rounded-xl transition cursor-pointer ${
-                      exerciseTimer.running
-                        ? 'bg-zinc-800 hover:bg-zinc-700 text-white'
-                        : 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950'
-                    }`}
-                    title={
-                      exerciseTimer.running ? 'Pausar ejercicio' : 'Iniciar / reanudar ejercicio'
-                    }
-                  >
-                    {exerciseTimer.running ? (
-                      <Pause className="w-4 h-4" />
-                    ) : (
-                      <Play className="w-4 h-4 fill-current" />
                     )}
-                  </button>
+
+                    <p className="text-[11px] text-[var(--text-dim)] tabular-nums mt-0.5">
+                      Series {formatDuration(exSetSec)} · Desc. {formatDuration(exRestSec)}
+                    </p>
+                  </div>
+
                   <button
+                    type="button"
                     onClick={resetExerciseTimer}
-                    className="p-2 rounded-xl bg-zinc-800/70 hover:bg-zinc-700 text-zinc-400 hover:text-white transition"
                     title="Reiniciar tiempo del ejercicio"
+                    className="p-2 rounded-[var(--radius-sm)] bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              </div>
 
-              {/* Phase Toggle + Quick +/- adjust */}
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={switchExercisePhase}
-                  className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
-                    isSetPhase && exerciseTimer.running
-                      ? 'bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40'
-                      : isRestPhase && exerciseTimer.running
-                      ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700'
-                  }`}
-                >
-                  <ArrowLeftRight className="w-3 h-3" />
-                  {exerciseTimer.phase === 'idle'
-                    ? 'Empezar serie'
-                    : isSetPhase
-                    ? 'A descanso'
-                    : 'A serie'}
-                </button>
-                <button
-                  onClick={() => adjustExerciseRemainingSec(-60)}
-                  className="px-2 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-300 transition cursor-pointer"
-                  title="Restar 1 minuto"
-                >
-                  -1m
-                </button>
-                <button
-                  onClick={() => adjustExerciseRemainingSec(60)}
-                  className="px-2 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-300 transition cursor-pointer"
-                  title="Sumar 1 minuto"
-                >
-                  +1m
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => adjustExerciseRemainingSec(-60)}
+                    className="flex-1 py-1.5 rounded-[var(--radius-sm)] bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+                  >
+                    -1 min
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => adjustExerciseRemainingSec(60)}
+                    className="flex-1 py-1.5 rounded-[var(--radius-sm)] bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+                  >
+                    +1 min
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openExerciseEdit}
+                    className="px-2.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-[11px] font-semibold text-[var(--accent-text)] transition-colors cursor-pointer"
+                  >
+                    Editar
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

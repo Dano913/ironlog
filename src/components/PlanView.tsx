@@ -111,9 +111,15 @@ const DAY_HEADERS: { idx: 0 | 1 | 2 | 3 | 4 | 5 | 6; short: string; sub: string;
   { idx: 6, short: 'D', sub: '🏠 KB', full: 'Domingo' },
 ];
 
-export const PlanView: React.FC = () => {
+interface PlanViewProps {
+  controlledSubTab?: PlanSubTab;
+}
+
+export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
   const { state, applySchedulePreset } = useGym();
-  const [subTab, setSubTab] = useState<PlanSubTab>('energy');
+  const [internalSubTab, setInternalSubTab] = useState<PlanSubTab>('energy');
+  const subTab = controlledSubTab ?? internalSubTab;
+  const setSubTab = setInternalSubTab;
 
   // Muscle map state
   const [muscleFilter, setMuscleFilter] = useState<MuscleFilter>('all');
@@ -275,8 +281,9 @@ export const PlanView: React.FC = () => {
         </div>
       )}
 
-      {/* Sub-tabs */}
-      <div className="grid grid-cols-3 gap-2 bg-zinc-900/90 border border-zinc-800 p-1.5 rounded-2xl">
+      {/* Sub-tabs (solo si no está controlado por PlanHubView) */}
+      {!controlledSubTab && (
+        <div className="grid grid-cols-3 gap-2 bg-zinc-900/90 border border-zinc-800 p-1.5 rounded-2xl">
         <button
           onClick={() => setSubTab('energy')}
           className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
@@ -311,6 +318,7 @@ export const PlanView: React.FC = () => {
           <span>Alimentación</span>
         </button>
       </div>
+      )}
 
       {/* ================= SUB-TAB 1: SEMANA & GASTO ================= */}
       {subTab === 'energy' && (

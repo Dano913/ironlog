@@ -4,32 +4,28 @@ import {
   Cloud,
   Download,
   Dumbbell,
-  Flame,
-  Scale,
+  Moon,
   Settings,
+  Sun,
   Timer,
   TrendingUp,
 } from 'lucide-react';
 import { DualTimerBar } from './components/DualTimerBar';
 import { TodayView } from './components/TodayView';
 import { GymProvider } from './context/GymContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { useGym } from './context/useGym';
+import { useTheme } from './context/useTheme';
 import { useTimers } from './context/useTimers';
 import type { ActiveTab } from './types/gym';
 import { formatDuration, toISODate } from './utils/calculations';
 import { SESSION_KEYS, readSessionValue } from './utils/syncCrypto';
 
-const WeeklyView = lazy(() =>
-  import('./components/WeeklyView').then((m) => ({ default: m.WeeklyView }))
+const PlanHubView = lazy(() =>
+  import('./components/PlanHubView').then((m) => ({ default: m.PlanHubView }))
 );
-const PlanView = lazy(() =>
-  import('./components/PlanView').then((m) => ({ default: m.PlanView }))
-);
-const ProgressView = lazy(() =>
-  import('./components/ProgressView').then((m) => ({ default: m.ProgressView }))
-);
-const BodyView = lazy(() =>
-  import('./components/BodyView').then((m) => ({ default: m.BodyView }))
+const ProgressHubView = lazy(() =>
+  import('./components/ProgressHubView').then((m) => ({ default: m.ProgressHubView }))
 );
 const SettingsView = lazy(() =>
   import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
@@ -46,15 +42,14 @@ const NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: 'today', label: 'Hoy', icon: Dumbbell },
-  { id: 'week', label: 'Semana', icon: CalendarDays },
-  { id: 'plan', label: 'Plan', icon: Flame },
+  { id: 'plan', label: 'Plan', icon: CalendarDays },
   { id: 'progress', label: 'Progreso', icon: TrendingUp },
-  { id: 'body', label: 'Cuerpo', icon: Scale },
   { id: 'settings', label: 'Ajustes', icon: Settings },
 ];
 
 const IronLogShell: React.FC = () => {
   const { state, cloudSyncStatus } = useGym();
+  const { theme, toggleTheme } = useTheme();
   const {
     timerBarOpen,
     setTimerBarOpen,
@@ -97,80 +92,111 @@ const IronLogShell: React.FC = () => {
 
   const liveWorkout = getLiveWorkoutTimer();
   const anyRunning = workoutTimer.running || exerciseTimer.running;
+  const isLight = theme === 'light';
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-zinc-800/80 bg-zinc-950/95 px-4 py-6 z-30">
-        <div className="flex items-center gap-3 px-2 mb-8">
+      <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 border-r border-[var(--border)] bg-[var(--surface)] px-3.5 py-5 z-30">
+        <div className="flex items-center gap-2.5 px-2 mb-7">
           <img
             src="./icon-192.png?v=4"
             alt="Kova"
-            className="w-10 h-10 rounded-xl shadow-lg shadow-orange-500/20"
+            className="w-9 h-9 rounded-[var(--radius-sm)] border border-[var(--border)]"
           />
-          <div>
-            <h1 className="font-extrabold text-lg tracking-tight text-white leading-none">
+          <div className="min-w-0">
+            <h1 className="font-bold text-base tracking-tight text-[var(--text)] leading-none">
               Kova
             </h1>
-            <p className="text-[11px] text-zinc-500 mt-0.5">Entrenamiento &amp; Progreso</p>
+            <p className="text-[11px] text-[var(--text-dim)] mt-1">Entrenamiento &amp; Progreso</p>
           </div>
         </div>
 
-        <nav className="space-y-1 flex-1">
+        <nav aria-label="Navegación principal" className="space-y-1 flex-1">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const active = tab === id;
             return (
               <button
                 key={id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => setTab(id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--radius-sm)] text-sm font-medium border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    : 'text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent'
+                    ? 'bg-[var(--active)] text-[var(--accent-text)] border-[var(--active-border)] font-semibold'
+                    : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] border-transparent'
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                {label}
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="pt-4 border-t border-zinc-800/80 space-y-2">
+        <div className="pt-3.5 border-t border-[var(--border)] space-y-2">
           {installPrompt && (
             <button
+              type="button"
               onClick={handleInstallPWA}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-[var(--radius-sm)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold transition-colors cursor-pointer"
             >
-              <Download className="w-4 h-4" />
-              Instalar App
+              <Download className="w-3.5 h-3.5" />
+              <span>Instalar App</span>
             </button>
           )}
+
           <button
+            type="button"
+            aria-pressed={timerBarOpen}
             onClick={() => setTimerBarOpen(!timerBarOpen)}
-            className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold tabular-nums transition cursor-pointer ${
-              anyRunning
-                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-800 text-zinc-200'
+            className={`w-full flex items-center justify-between gap-2 py-2 px-3 rounded-[var(--radius-sm)] border text-xs font-medium tabular-nums transition-colors cursor-pointer ${
+              anyRunning || timerBarOpen
+                ? 'bg-[var(--active)] border-[var(--active-border)] text-[var(--accent-text)] font-semibold'
+                : 'bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border-[var(--border)] text-[var(--text)]'
             }`}
           >
-            <Timer
-              className={`w-4 h-4 ${anyRunning ? 'text-emerald-400 animate-pulse' : 'text-emerald-400'}`}
-            />
-            {anyRunning
-              ? `Temporizadores · ${formatDuration(liveWorkout.remainingSec)}`
-              : 'Temporizadores (2)'}
+            <span className="inline-flex items-center gap-2">
+              <Timer className="w-3.5 h-3.5 shrink-0" />
+              <span>{anyRunning ? 'En marcha' : 'Temporizadores'}</span>
+            </span>
+            {anyRunning && <span>{formatDuration(liveWorkout.remainingSec)}</span>}
           </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-pressed={isLight}
+            title={isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro beige'}
+            className="w-full flex items-center justify-between gap-2 py-2 px-3 rounded-[var(--radius-sm)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2">
+              {isLight ? (
+                <Moon className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{isLight ? 'Tema oscuro' : 'Tema claro beige'}</span>
+            </span>
+            <span className="text-[10px] uppercase tracking-wider text-[var(--text-dim)]">
+              {isLight ? 'Claro' : 'Oscuro'}
+            </span>
+          </button>
+
           {hasCloudSync && (
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500 pt-1">
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--text-dim)] pt-1">
               <Cloud
-                className={`w-3.5 h-3.5 ${
-                  cloudSyncStatus === 'synced'
-                    ? 'text-emerald-400'
-                    : cloudSyncStatus === 'syncing'
-                    ? 'text-sky-400 animate-pulse'
-                    : 'text-zinc-500'
-                }`}
+                className="w-3.5 h-3.5 shrink-0"
+                style={{
+                  color:
+                    cloudSyncStatus === 'synced'
+                      ? 'var(--success)'
+                      : cloudSyncStatus === 'syncing'
+                      ? 'var(--accent-text)'
+                      : cloudSyncStatus === 'error'
+                      ? 'var(--danger)'
+                      : 'var(--text-dim)',
+                }}
               />
               <span>
                 {cloudSyncStatus === 'syncing'
@@ -185,46 +211,65 @@ const IronLogShell: React.FC = () => {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 md:pl-64 flex flex-col min-w-0">
+      <div className="flex-1 md:pl-60 flex flex-col min-w-0">
         {/* Mobile Top Bar */}
-        <header className="md:hidden sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-lg border-b border-zinc-800/80 px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <img src="./icon-192.png?v=4" alt="Kova" className="w-8 h-8 rounded-lg" />
-            <span className="font-extrabold text-base tracking-tight text-white">Kova</span>
+        <header className="md:hidden sticky top-0 z-30 bg-[var(--surface)] border-b border-[var(--border)] px-4 h-14 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src="./icon-192.png?v=4"
+              alt="Kova"
+              className="w-7 h-7 rounded-[var(--radius-sm)] border border-[var(--border)] shrink-0"
+            />
+            <span className="font-bold text-base tracking-tight text-[var(--text)] truncate">
+              Kova
+            </span>
             {hasCloudSync && (
               <Cloud
-                className={`w-3.5 h-3.5 ${
-                  cloudSyncStatus === 'synced'
-                    ? 'text-emerald-400'
-                    : cloudSyncStatus === 'syncing'
-                    ? 'text-sky-400 animate-pulse'
-                    : 'text-zinc-500'
-                }`}
+                className="w-3.5 h-3.5 shrink-0"
+                style={{
+                  color:
+                    cloudSyncStatus === 'synced'
+                      ? 'var(--success)'
+                      : cloudSyncStatus === 'syncing'
+                      ? 'var(--accent-text)'
+                      : 'var(--text-dim)',
+                }}
               />
             )}
           </div>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-1.5 shrink-0">
             {installPrompt && (
               <button
+                type="button"
                 onClick={handleInstallPWA}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 text-xs font-bold"
+                className="inline-flex items-center gap-1 px-2.5 h-9 rounded-[var(--radius-sm)] bg-[var(--accent)] text-[var(--on-accent)] text-xs font-semibold cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                Instalar
+                <span>Instalar</span>
               </button>
             )}
             <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isLight ? 'Activar tema oscuro' : 'Activar tema claro beige'}
+              title={isLight ? 'Tema oscuro' : 'Tema claro beige'}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+            >
+              {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              aria-pressed={timerBarOpen}
               onClick={() => setTimerBarOpen(!timerBarOpen)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold tabular-nums ${
-                anyRunning
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-200'
+              className={`inline-flex items-center gap-1.5 px-2.5 h-9 rounded-[var(--radius-sm)] border text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                anyRunning || timerBarOpen
+                  ? 'bg-[var(--active)] border-[var(--active-border)] text-[var(--accent-text)]'
+                  : 'bg-[var(--surface-2)] border-[var(--border)] text-[var(--text)]'
               }`}
             >
-              <Timer
-                className={`w-3.5 h-3.5 ${anyRunning ? 'text-emerald-400 animate-pulse' : 'text-emerald-400'}`}
-              />
-              {anyRunning ? formatDuration(liveWorkout.remainingSec) : 'Timers'}
+              <Timer className="w-3.5 h-3.5 shrink-0" />
+              <span>{anyRunning ? formatDuration(liveWorkout.remainingSec) : 'Timers'}</span>
             </button>
           </div>
         </header>
@@ -235,13 +280,13 @@ const IronLogShell: React.FC = () => {
           )}
           <Suspense
             fallback={
-              <div className="py-12 text-center text-xs text-zinc-500">Cargando vista...</div>
+              <div className="py-12 text-center text-xs text-[var(--text-dim)]">
+                Cargando vista...
+              </div>
             }
           >
-            {tab === 'week' && <WeeklyView onOpenDay={openDayInToday} />}
-            {tab === 'plan' && <PlanView />}
-            {tab === 'progress' && <ProgressView onOpenDay={openDayInToday} />}
-            {tab === 'body' && <BodyView />}
+            {tab === 'plan' && <PlanHubView onOpenDay={openDayInToday} />}
+            {tab === 'progress' && <ProgressHubView onOpenDay={openDayInToday} />}
             {tab === 'settings' && (
               <SettingsView
                 canInstallPWA={Boolean(installPrompt)}
@@ -255,21 +300,28 @@ const IronLogShell: React.FC = () => {
       {/* Floating Dual Timers Bar */}
       <DualTimerBar />
 
-      {/* Mobile Bottom Tab Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur-xl border-t border-zinc-800/90 px-2 pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-6 h-16">
+      {/* Mobile Bottom Tab Bar (4 áreas principales) */}
+      <nav
+        aria-label="Navegación móvil"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)] border-t border-[var(--border)] px-2 pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-4 h-16">
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
             const active = tab === id;
             return (
               <button
                 key={id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => setTab(id)}
-                className={`flex flex-col items-center justify-center gap-1 transition ${
-                  active ? 'text-emerald-400' : 'text-zinc-500 hover:text-zinc-300'
+                className={`flex flex-col items-center justify-center gap-1 min-h-[44px] transition-colors cursor-pointer ${
+                  active
+                    ? 'text-[var(--accent-text)] font-semibold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${active ? 'stroke-[2.3]' : ''}`} />
-                <span className="text-[10px] font-semibold">{label}</span>
+                <Icon className={`w-5 h-5 ${active ? 'stroke-[2.2]' : 'stroke-[1.75]'}`} />
+                <span className="text-[11px] leading-none">{label}</span>
               </button>
             );
           })}
@@ -281,9 +333,11 @@ const IronLogShell: React.FC = () => {
 
 export function App() {
   return (
-    <GymProvider>
-      <IronLogShell />
-    </GymProvider>
+    <ThemeProvider>
+      <GymProvider>
+        <IronLogShell />
+      </GymProvider>
+    </ThemeProvider>
   );
 }
 
