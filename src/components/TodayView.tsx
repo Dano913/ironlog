@@ -99,7 +99,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
   const [sessionMenuOpen, setSessionMenuOpen] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [sessionNotesOpen, setSessionNotesOpen] = useState(false);
-  const [collapsedExercises, setCollapsedExercises] = useState<Record<string, boolean>>({});
+  const [expandedExercises, setExpandedExercises] = useState<Record<string, boolean>>({});
   const [autoRest, setAutoRest] = useState<boolean>(readAutoRestPref);
 
   const todayISO = toISODate();
@@ -240,16 +240,17 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
       ? Math.min(100, Math.round((sessionStats.completedSets / sessionStats.totalWorkingSets) * 100))
       : 0;
 
-  const allCompletedCollapsed =
-    sessionStats.completedExerciseIds.length > 0 &&
-    sessionStats.completedExerciseIds.every((id) => Boolean(collapsedExercises[id]));
+  const allExpanded =
+    Boolean(currentSession && currentSession.exercises.length > 0) &&
+    (currentSession?.exercises.every((ex) => Boolean(expandedExercises[ex.id])) ?? false);
 
-  const handleToggleCollapseCompleted = () => {
-    const nextState = !allCompletedCollapsed;
-    setCollapsedExercises((prev) => {
+  const handleToggleExpandAll = () => {
+    if (!currentSession) return;
+    const nextState = !allExpanded;
+    setExpandedExercises((prev) => {
       const copy = { ...prev };
-      for (const id of sessionStats.completedExerciseIds) {
-        copy[id] = nextState;
+      for (const ex of currentSession.exercises) {
+        copy[ex.id] = nextState;
       }
       return copy;
     });
@@ -429,21 +430,21 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
 
                 {sessionMenuOpen && (
                   <div className="absolute right-0 top-11 z-20 w-52 rounded-[var(--radius)] border border-[var(--border-strong)] bg-[var(--surface)] py-1">
-                    {sessionStats.completedExerciseIds.length > 0 && (
+                    {currentSession.exercises.length > 0 && (
                       <button
                         type="button"
                         onClick={() => {
-                          handleToggleCollapseCompleted();
+                          handleToggleExpandAll();
                           setSessionMenuOpen(false);
                         }}
                         className="w-full px-3 py-2 text-left text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer"
                       >
-                        {allCompletedCollapsed ? (
-                          <ChevronsUpDown className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                        ) : (
+                        {allExpanded ? (
                           <ChevronsDownUp className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                        ) : (
+                          <ChevronsUpDown className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                         )}
-                        {allCompletedCollapsed ? 'Expandir completados' : 'Plegar completados'}
+                        {allExpanded ? 'Plegar todos' : 'Expandir todos'}
                       </button>
                     )}
 
@@ -536,21 +537,21 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                   </div>
                 </div>
 
-                {sessionStats.completedExerciseIds.length > 0 && (
+                {currentSession.exercises.length > 0 && (
                   <button
                     type="button"
-                    onClick={handleToggleCollapseCompleted}
+                    onClick={handleToggleExpandAll}
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
                   >
-                    {allCompletedCollapsed ? (
+                    {allExpanded ? (
                       <>
-                        <ChevronsUpDown className="w-3.5 h-3.5" />
-                        Expandir hechos
+                        <ChevronsDownUp className="w-3.5 h-3.5" />
+                        Plegar todos
                       </>
                     ) : (
                       <>
-                        <ChevronsDownUp className="w-3.5 h-3.5" />
-                        Plegar hechos ({sessionStats.completedExerciseIds.length})
+                        <ChevronsUpDown className="w-3.5 h-3.5" />
+                        Expandir todos
                       </>
                     )}
                   </button>
@@ -600,9 +601,9 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                     sessions={state.sessions}
                     unit={unit}
                     autoRest={autoRest}
-                    collapsed={Boolean(collapsedExercises[wEx.id])}
+                    collapsed={!expandedExercises[wEx.id]}
                     onToggleCollapse={() =>
-                      setCollapsedExercises((prev) => ({
+                      setExpandedExercises((prev) => ({
                         ...prev,
                         [wEx.id]: !prev[wEx.id],
                       }))
