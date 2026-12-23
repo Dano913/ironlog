@@ -231,9 +231,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
               <Smartphone className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Acceso directo en tu Móvil</h3>
+              <h3 className="text-sm font-bold text-white">Instalar como App en tu Móvil</h3>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Añade Kova a tu pantalla de inicio con su propio icono. Los datos se guardan en local en tu navegador (sin service worker offline).
+                Instala Kova en tu pantalla de inicio en modo app independiente con su propio icono y respaldo local.
               </p>
             </div>
           </div>
