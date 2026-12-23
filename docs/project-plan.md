@@ -16,9 +16,9 @@
 - **Funcionalidad**: rutinas/plan (gimnasio y casa), sesiones, PR/1RM, medidas corporales,
   temporizadores, import/export, transferencia por código y sync cloud cifrado (E2EE) vía
   **Personal OS Sync Service**.
-- **Calidad**: `npm run lint` (oxlint, exit 0 con 3 warnings React),
-  `npm test` (48 tests: `syncCrypto` 12, `sync` 13, `calculations` 19, `state` 4) y
-  `npm run build` (OK). Gates en `.pos-quality.json` (lint + test + build).
+- **Calidad**: `npm run lint` (oxlint, exit 0 con 0 warnings),
+  `npm test` (52 tests: `syncCrypto` 9, `sync` 14, `calculations` 19, `state` 4, `timers` 6) y
+  `npm run build` (OK, 0 avisos de chunk >500 kB). Gates en `.pos-quality.json` (lint + test + build) y `.github/workflows/ci.yml`.
 - **Documentación**: `docs/{requirements,project-plan,architecture,testing-strategy}.md`
   y `README.md` alineados al estado real (TASK-061).
 - **Prototipo**: `~/.gemini/antigravity/scratch/gym-tracker` (antiguo) pendiente de
@@ -36,21 +36,22 @@
 - [x] Tests unitarios de `calculations`, `sync` y normalización (TASK-062, 48 tests).
 - [ ] Archivar prototipo `scratch/gym-tracker` (con aprobación).
 
-### Fase B — Evolución (siguiente)
+### Fase B — Evolución (completada 2026-12-23)
 
-- Refactor incremental de `GymContext`/vistas con tests previos (P2).
-- Endurecer UX/seguridad del sync: desvinculación, `VITE_SYNC_API_BASE` (P1).
-- Limpiar dependencias huérfanas (`@netlify/*`, `vite-plugin-pwa`), nombre `ironlog` en
-  `package.json` y restos de plantilla/PWA (P1).
-- CI GitHub Actions + endurecer `publicar.sh` (P1).
-- Validación manual completa de la UI.
+- [x] Limpiar dependencias huérfanas (`@netlify/*`, `vite-plugin-pwa`), nombre `ironlog` en
+  `package.json` y restos de plantilla/PWA (P1 #4).
+- [x] Endurecer UX/seguridad del sync: botón Desvincular, `VITE_SYNC_API_BASE`,
+  `assertSupportedSchemaVersion` y 0 warnings de oxlint (P1 #5).
+- [x] CI GitHub Actions (`.github/workflows/ci.yml`) + endurecer `publicar.sh` (P1 #6).
+- [x] Refactor de `GymContext` (<600 líneas) y aislamiento de `TimerContext` con tests (P2 #7).
+- [x] Code-splitting de vistas pesadas (`recharts`) <500 kB y limpieza de Gist legacy (P2 #8).
+- [ ] Validación manual completa de la UI.
 
 ## 4. Próximos pasos
 
-1. Limpieza de deps huérfanas, nombre `package.json` y restos de plantilla/PWA (P1).
-2. Endurecer seguridad/UX del sync y 0 warnings de oxlint (P1).
-3. CI + endurecer `publicar.sh` (P1).
-4. Decidir archivo/eliminación del prototipo `scratch/gym-tracker`.
+1. Revisión y merge de rama `task/060-cleanup-identity` en `main` (y push con aprobación).
+2. Validación manual completa de la UI en navegador/móvil.
+3. Decidir archivo/eliminación del prototipo `scratch/gym-tracker`.
 
 ## 5. Trazabilidad
 

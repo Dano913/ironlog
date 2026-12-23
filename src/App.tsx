@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   CalendarDays,
   Cloud,
@@ -10,19 +10,30 @@ import {
   Timer,
   TrendingUp,
 } from 'lucide-react';
-import { BodyView } from './components/BodyView';
 import { DualTimerBar } from './components/DualTimerBar';
-import { PlanView } from './components/PlanView';
-import { ProgressView } from './components/ProgressView';
-import { SettingsView } from './components/SettingsView';
 import { TodayView } from './components/TodayView';
-import { WeeklyView } from './components/WeeklyView';
 import { GymProvider } from './context/GymContext';
 import { useGym } from './context/useGym';
 import { useTimers } from './context/useTimers';
 import type { ActiveTab } from './types/gym';
 import { formatDuration, toISODate } from './utils/calculations';
 import { SESSION_KEYS, readSessionValue } from './utils/syncCrypto';
+
+const WeeklyView = lazy(() =>
+  import('./components/WeeklyView').then((m) => ({ default: m.WeeklyView }))
+);
+const PlanView = lazy(() =>
+  import('./components/PlanView').then((m) => ({ default: m.PlanView }))
+);
+const ProgressView = lazy(() =>
+  import('./components/ProgressView').then((m) => ({ default: m.ProgressView }))
+);
+const BodyView = lazy(() =>
+  import('./components/BodyView').then((m) => ({ default: m.BodyView }))
+);
+const SettingsView = lazy(() =>
+  import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -222,13 +233,22 @@ const IronLogShell: React.FC = () => {
           {tab === 'today' && (
             <TodayView selectedDate={selectedDate} onChangeDate={setSelectedDate} />
           )}
-          {tab === 'week' && <WeeklyView onOpenDay={openDayInToday} />}
-          {tab === 'plan' && <PlanView />}
-          {tab === 'progress' && <ProgressView onOpenDay={openDayInToday} />}
-          {tab === 'body' && <BodyView />}
-          {tab === 'settings' && (
-            <SettingsView canInstallPWA={Boolean(installPrompt)} onInstallPWA={handleInstallPWA} />
-          )}
+          <Suspense
+            fallback={
+              <div className="py-12 text-center text-xs text-zinc-500">Cargando vista...</div>
+            }
+          >
+            {tab === 'week' && <WeeklyView onOpenDay={openDayInToday} />}
+            {tab === 'plan' && <PlanView />}
+            {tab === 'progress' && <ProgressView onOpenDay={openDayInToday} />}
+            {tab === 'body' && <BodyView />}
+            {tab === 'settings' && (
+              <SettingsView
+                canInstallPWA={Boolean(installPrompt)}
+                onInstallPWA={handleInstallPWA}
+              />
+            )}
+          </Suspense>
         </main>
       </div>
 

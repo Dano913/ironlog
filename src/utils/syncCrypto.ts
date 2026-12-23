@@ -4,14 +4,7 @@
 export const SYNC_SCHEMA_VERSION = 1;
 export const SYNC_ENVELOPE_FORMAT = 'pos-sync';
 export const SYNC_ENVELOPE_VERSION = 1;
-export const PAIR_CODE_VERSION = 2;
 export const PBKDF2_ITERATIONS = 210_000;
-
-export const ALL_PAIR_PREFIXES = [
-  'SHIFTLOGPAIR:',
-  'TICKETLOGPAIR:',
-  'CASHLOGPAIR:',
-] as const;
 
 export const DEFAULT_SYNC_API_BASE = 'https://cachyos-dano.taildff672.ts.net:11443';
 
@@ -32,13 +25,6 @@ export const SESSION_KEYS = {
   syncToken: 'pos_sync_token',
   syncPassphrase: 'pos_sync_passphrase',
 } as const;
-
-export interface DecodedPairingCode {
-  gistId: string;
-  /** Solo presente al aceptar códigos legacy (v1); deben migrarse/rotarse. */
-  legacyToken?: string;
-  isLegacy: boolean;
-}
 
 export interface SyncEnvelope {
   format: typeof SYNC_ENVELOPE_FORMAT;
@@ -73,50 +59,6 @@ export function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(buffer);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
-}
-
-export function encodePairingCodeV2(prefix: string, gistId: string): string {
-  const g = gistId.trim();
-  if (!g) throw new Error('Falta el Gist ID para generar el código.');
-  if (!prefix.endsWith(':')) throw new Error('Prefijo de emparejamiento inválido.');
-  return `${prefix}${btoa(JSON.stringify({ v: PAIR_CODE_VERSION, g }))}`;
-}
-
-export function decodePairingCodeAny(raw: string): DecodedPairingCode {
-  const trimmed = raw.trim();
-  const prefix = ALL_PAIR_PREFIXES.find((p) => trimmed.startsWith(p));
-  if (!prefix) {
-    throw new Error(
-      'Pega un código SHIFTLOGPAIR:..., TICKETLOGPAIR:... o CASHLOGPAIR:...'
-    );
-  }
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(atob(trimmed.slice(prefix.length)));
-  } catch {
-    throw new Error('Código de emparejamiento ilegible.');
-  }
-  if (!parsed || typeof parsed !== 'object') {
-    throw new Error('Código de emparejamiento incompleto.');
-  }
-  const obj = parsed as Record<string, unknown>;
-  if (
-    obj.v === PAIR_CODE_VERSION &&
-    typeof obj.g === 'string' &&
-    obj.g.trim()
-  ) {
-    return { gistId: obj.g.trim(), isLegacy: false };
-  }
-  // Compatibilidad temporal con códigos v1 que incluían token + gistId.
-  if (
-    typeof obj.t === 'string' &&
-    obj.t.trim() &&
-    typeof obj.g === 'string' &&
-    obj.g.trim()
-  ) {
-    return { gistId: obj.g.trim(), legacyToken: obj.t.trim(), isLegacy: true };
-  }
-  throw new Error('Código de emparejamiento incompleto o no válido.');
 }
 
 function assertPassphrase(passphrase: string): void {
@@ -255,7 +197,7 @@ export async function decryptRemoteJson<T>(
   }
   if (isSyncEnvelope(parsed)) {
     if (!passphrase || !passphrase.trim()) {
-      throw new Error('Falta la frase de cifrado para descifrar el Gist.');
+      throw new Error('Falta la frase de cifrado para descifrar los datos remotos.');
     }
     const data = await decryptEnvelope<T>(parsed, passphrase);
     return { data, encrypted: true, legacyPlaintext: false };
