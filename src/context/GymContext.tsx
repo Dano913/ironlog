@@ -1,5 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createInitialState, DEFAULT_HOME_SCHEDULE } from '../data/defaults';
+import {
+  DEFAULT_HOME_SCHEDULE,
+  createDemoBodyLogs,
+  createDemoSessions,
+  createInitialState,
+} from '../data/defaults';
 import type {
   BodyMeasurement,
   DayOfWeek,
@@ -502,6 +507,30 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [setState]
   );
 
+  const loadDemoData = useCallback(() => {
+    setState((prev) => {
+      const existingSessionIds = new Set(prev.sessions.map((s) => s.id));
+      const existingBodyIds = new Set(prev.bodyLogs.map((b) => b.id));
+      const demoSessions = createDemoSessions().filter((s) => !existingSessionIds.has(s.id));
+      const demoBody = createDemoBodyLogs().filter((b) => !existingBodyIds.has(b.id));
+      return {
+        ...prev,
+        sessions: [...prev.sessions, ...demoSessions],
+        bodyLogs: [...prev.bodyLogs, ...demoBody],
+        settings: { ...prev.settings, showDemoBanner: true },
+      };
+    });
+  }, [setState]);
+
+  const clearDemoData = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      sessions: prev.sessions.filter((s) => !s.id.startsWith('demo_')),
+      bodyLogs: prev.bodyLogs.filter((b) => !b.id.startsWith('demo_')),
+      settings: { ...prev.settings, showDemoBanner: false },
+    }));
+  }, [setState]);
+
   const clearDemoHistoryOnly = useCallback(
     () =>
       setState((prev) => ({
@@ -563,6 +592,8 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     exportBackupJSON,
     importBackupJSON,
     applyImportedState,
+    loadDemoData,
+    clearDemoData,
     clearDemoHistoryOnly,
     resetAllData,
   };

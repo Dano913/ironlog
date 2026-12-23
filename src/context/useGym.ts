@@ -61,6 +61,8 @@ export interface GymContextValue {
   exportBackupJSON: () => string;
   importBackupJSON: (raw: string) => { ok: boolean; error?: string };
   applyImportedState: (parsed: Partial<GymAppState>) => void;
+  loadDemoData: () => void;
+  clearDemoData: () => void;
   clearDemoHistoryOnly: () => void;
   resetAllData: (withDemo: boolean) => void;
 }
