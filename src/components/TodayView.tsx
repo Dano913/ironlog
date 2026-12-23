@@ -203,12 +203,12 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
       <div className="bg-zinc-900/80 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-emerald-400" />
+            <Calendar className="w-4 h-4 text-[var(--accent-text)]" />
             <h2 className="text-sm sm:text-base font-semibold capitalize text-white">
               {formatDateEs(selectedDate, { weekday: 'long', day: 'numeric', month: 'long' })}
             </h2>
             {selectedDate === todayISO && (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)]">
                 Hoy
               </span>
             )}
@@ -254,9 +254,9 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                 onClick={() => onChangeDate(iso)}
                 className={`flex flex-col items-center py-2 px-1 rounded-xl border transition ${
                   isSelected
-                    ? 'bg-emerald-500 text-zinc-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]'
                     : isToday
-                    ? 'bg-zinc-800/90 text-white border-emerald-500/40 hover:bg-zinc-800'
+                    ? 'bg-zinc-800/90 text-white border-[var(--active-border)] hover:bg-zinc-800'
                     : 'bg-zinc-950/60 text-zinc-300 border-zinc-800/70 hover:border-zinc-700 hover:bg-zinc-800/60'
                 }`}
               >
@@ -272,7 +272,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                   {status === 'completed' ? (
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
-                        isSelected ? 'bg-zinc-950' : 'bg-emerald-400'
+                        isSelected ? 'bg-zinc-950' : 'bg-[var(--accent)]'
                       }`}
                     />
                   ) : status === 'in_progress' ? (
@@ -304,7 +304,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
           }}
           className={`flex items-center justify-between gap-2 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
             workoutTab === 'gym'
-              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm'
+              ? 'bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)] shadow-sm'
               : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
           }`}
         >
@@ -314,7 +314,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
           </span>
           <span className="inline-flex items-center gap-1 shrink-0">
             {gymDaySessions.some((s) => s.status === 'completed') ? (
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             ) : scheduledGymRoutine ? (
               <span className="hidden sm:inline text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-950/70 text-zinc-300 max-w-[110px] truncate">
                 {scheduledGymRoutine.name.replace(/^D\d\s*·\s*/i, '')}
@@ -363,7 +363,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
               onClick={() => setActiveSessionId(s.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium border whitespace-nowrap transition ${
                 currentSession?.id === s.id
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                  ? 'bg-[var(--active)] border-[var(--active-border)] text-[var(--accent-text)]'
                   : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200'
               }`}
             >
@@ -377,11 +377,11 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
       {!currentSession ? (
         <div className="space-y-4">
           {scheduledRoutine ? (
-            <div className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-900 to-emerald-950/30 p-5 sm:p-6">
+            <div className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-[var(--surface)] p-5 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
                       Programado para {DAY_NAMES_FULL[selectedDow]}
                     </span>
                     <span
@@ -399,7 +399,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                 </div>
                 <button
                   onClick={() => handleStartRoutine(scheduledRoutine.id)}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] font-bold text-sm transition cursor-pointer shrink-0"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   Iniciar entreno
@@ -432,7 +432,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                       </div>
                       <div className="flex items-center gap-2 shrink-0 tabular-nums">
                         {displayWeight !== undefined && displayWeight > 0 && (
-                          <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
+                          <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--active)] text-[var(--accent-text)]">
                             {displayWeight} {unit}
                           </span>
                         )}
@@ -474,7 +474,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
               </h4>
               <button
                 onClick={handleStartFree}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--accent-text)] transition"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Entreno libre
@@ -510,9 +510,9 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                           >
                             {rt.exercises.length} ejercicios
                           </span>
-                          <Play className="w-4 h-4 text-zinc-500 group-hover:text-emerald-400 transition" />
+                          <Play className="w-4 h-4 text-zinc-500 group-hover:text-[var(--accent-text)] transition" />
                         </div>
-                        <h5 className="font-semibold text-white mt-2 group-hover:text-emerald-300 transition">
+                        <h5 className="font-semibold text-white mt-2 group-hover:text-[var(--accent-text)] transition">
                           {rt.name}
                         </h5>
                         {rt.description && (
@@ -537,7 +537,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   {currentSession.status === 'completed' ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)]">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Completado
                     </span>
@@ -557,7 +557,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                         setWorkoutRemainingSec(mins * 60, currentSession.id);
                         setEditingWorkoutMin(null);
                       }}
-                      className="inline-flex items-center gap-1 bg-zinc-950 border border-emerald-500/50 rounded-full px-2 py-0.5"
+                      className="inline-flex items-center gap-1 bg-zinc-950 border border-[var(--active-border)] rounded-full px-2 py-0.5"
                     >
                       <input
                         type="number"
@@ -571,7 +571,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                       <span className="text-[11px] text-zinc-400">min</span>
                       <button
                         type="submit"
-                        className="text-emerald-400 hover:text-emerald-300 p-0.5"
+                        className="text-[var(--accent-text)] hover:text-[var(--accent-text)] p-0.5"
                         title="Aplicar tiempo"
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -585,7 +585,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                           workoutLive?.isDone
                             ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
                             : isThisSessionTimerRunning
-                            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                            ? 'bg-[var(--active)] border-[var(--active-border)] text-[var(--accent-text)]'
                             : 'bg-zinc-800 border-zinc-700 text-zinc-200 hover:bg-zinc-700'
                         }`}
                         title={
@@ -612,7 +612,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                             String(Math.max(1, Math.round((workoutLive?.remainingSec ?? 5400) / 60)))
                           )
                         }
-                        className="p-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-emerald-300 transition"
+                        className="p-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-[var(--accent-text)] transition"
                         title="Editar duración del entreno"
                       >
                         <Edit3 className="w-3 h-3" />
@@ -638,7 +638,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                 {currentSession.status === 'in_progress' ? (
                   <button
                     onClick={() => finishSession(currentSession.id)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] font-bold text-sm transition cursor-pointer"
                   >
                     <Check className="w-4 h-4 stroke-[2.5]" />
                     Finalizar entreno
@@ -693,7 +693,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
               </div>
               <div className="rounded-xl bg-zinc-950/70 border border-zinc-800/70 p-2.5 sm:p-3">
                 <p className="text-[11px] text-zinc-500 font-medium">Volumen total</p>
-                <p className="text-lg sm:text-xl font-bold text-emerald-400 tabular-nums mt-0.5">
+                <p className="text-lg sm:text-xl font-bold text-[var(--accent-text)] tabular-nums mt-0.5">
                   {formatNumber(Math.round(calcSessionVolume(currentSession)))}{' '}
                   <span className="text-xs font-normal text-zinc-400">{unit}</span>
                 </p>
@@ -715,7 +715,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
               <p className="text-sm text-zinc-400">Todavía no hay ejercicios en esta sesión.</p>
               <button
                 onClick={() => setPickerOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm transition"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] font-semibold text-sm transition"
               >
                 <Plus className="w-4 h-4" />
                 Añadir primer ejercicio
@@ -754,7 +754,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                     className={`rounded-2xl border bg-zinc-900/75 overflow-hidden transition ${
                       isRunningThisEx
                         ? isSetPhase
-                          ? 'border-emerald-500/50 shadow-lg shadow-emerald-950/30'
+                          ? 'border-[var(--active-border)]'
                           : 'border-sky-500/50 shadow-lg shadow-sky-950/30'
                         : 'border-zinc-800/90'
                     }`}
@@ -778,7 +778,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                                 {exInfo?.muscleGroup ?? 'General'}
                               </span>
                               {bestToday1RM > 0 && (
-                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 tabular-nums">
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--active)] text-[var(--accent-text)] tabular-nums">
                                   1RM est. {bestToday1RM} {unit}
                                 </span>
                               )}
@@ -806,7 +806,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                             }
                             className={`p-1.5 rounded-lg transition ${
                               wEx.notes || openNotesMap[wEx.id]
-                                ? 'bg-emerald-500/15 text-emerald-400'
+                                ? 'bg-[var(--active)] text-[var(--accent-text)]'
                                 : 'text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800'
                             }`}
                             title="Notas del ejercicio"
@@ -848,7 +848,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                               <span className="text-[11px] text-zinc-400">min</span>
                               <button
                                 type="submit"
-                                className="text-emerald-400 hover:text-emerald-300 p-0.5"
+                                className="text-[var(--accent-text)] hover:text-[var(--accent-text)] p-0.5"
                               >
                                 <Check className="w-3.5 h-3.5" />
                               </button>
@@ -874,7 +874,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                                     ? 'text-amber-400 animate-pulse'
                                     : isRunningThisEx
                                     ? isSetPhase
-                                      ? 'text-emerald-400 animate-pulse'
+                                      ? 'text-[var(--accent-text)] animate-pulse'
                                       : 'text-sky-400 animate-pulse'
                                     : 'text-zinc-500'
                                 }`}
@@ -899,7 +899,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                                 className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                                   isSetPhase
                                     ? 'bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40'
-                                    : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40'
+                                    : 'bg-[var(--active)] hover:bg-[var(--accent)]/30 text-[var(--accent-text)] border border-[var(--active-border)]'
                                 }`}
                               >
                                 <ArrowLeftRight className="w-3 h-3" />
@@ -919,7 +919,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                                 onClick={() =>
                                   startExercisePhase(currentSession.id, wEx.id, exName, 'set')
                                 }
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--active)] hover:bg-[var(--active)] border border-[var(--active-border)] text-[var(--accent-text)] text-xs font-bold transition cursor-pointer"
                               >
                                 <Play className="w-3 h-3 fill-current" />
                                 Serie
@@ -982,7 +982,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                               set.completed
                                 ? prFlags.isAnyPR
                                   ? 'bg-amber-500/10 ring-1 ring-amber-500/30'
-                                  : 'bg-emerald-500/10'
+                                  : 'bg-[var(--active)]'
                                 : 'bg-zinc-950/40'
                             }`}
                           >
@@ -997,7 +997,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                                 set.isWarmup
                                   ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
                                   : set.completed
-                                  ? 'bg-emerald-500/20 text-emerald-300'
+                                  ? 'bg-[var(--active)] text-[var(--accent-text)]'
                                   : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                               }`}
                             >
@@ -1014,7 +1014,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                                       reps: prevRef.reps,
                                     })
                                   }
-                                  className="text-xs text-zinc-400 hover:text-emerald-300 tabular-nums truncate transition"
+                                  className="text-xs text-zinc-400 hover:text-[var(--accent-text)] tabular-nums truncate transition"
                                   title="Pulsa para copiar peso y reps anteriores"
                                 >
                                   {prevRef.weight} × {prevRef.reps}
@@ -1051,7 +1051,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                                   weight: parseFloat(e.target.value) || 0,
                                 })
                               }
-                              className="w-full bg-zinc-900 border border-zinc-700 focus:border-emerald-500/60 rounded-lg py-1.5 px-2 text-center text-sm font-semibold text-white placeholder:text-zinc-600 tabular-nums focus:outline-none"
+                              className="w-full bg-zinc-900 border border-zinc-700 focus:border-[var(--accent)] rounded-lg py-1.5 px-2 text-center text-sm font-semibold text-white placeholder:text-zinc-600 tabular-nums focus:outline-none"
                             />
 
                             <input
@@ -1065,7 +1065,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                                   reps: parseInt(e.target.value, 10) || 0,
                                 })
                               }
-                              className="w-full bg-zinc-900 border border-zinc-800 focus:border-emerald-500/60 rounded-lg py-1.5 px-2 text-center text-sm font-semibold text-white tabular-nums focus:outline-none"
+                              className="w-full bg-zinc-900 border border-zinc-800 focus:border-[var(--accent)] rounded-lg py-1.5 px-2 text-center text-sm font-semibold text-white tabular-nums focus:outline-none"
                             />
 
                             <button
@@ -1076,7 +1076,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                               }}
                               className={`h-8 w-9 mx-auto rounded-lg flex items-center justify-center transition cursor-pointer ${
                                 set.completed
-                                  ? 'bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/30'
+                                  ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                                   : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
                               }`}
                               title={set.completed ? 'Serie completada' : 'Marcar completada'}
@@ -1101,7 +1101,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                           onClick={() => addSetToExercise(currentSession.id, wEx.id)}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-xs font-semibold text-zinc-200 transition"
                         >
-                          <Plus className="w-3.5 h-3.5 text-emerald-400" />
+                          <Plus className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                           Añadir serie
                         </button>
                         <span className="text-[11px] text-zinc-500">
@@ -1118,7 +1118,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
           {/* Add Exercise CTA */}
           <button
             onClick={() => setPickerOpen(true)}
-            className="w-full py-3.5 rounded-2xl border border-dashed border-zinc-700 hover:border-emerald-500/60 bg-zinc-900/40 hover:bg-emerald-500/5 text-sm font-semibold text-zinc-300 hover:text-emerald-300 flex items-center justify-center gap-2 transition cursor-pointer"
+            className="w-full py-3.5 rounded-2xl border border-dashed border-zinc-700 hover:border-[var(--active-border)] bg-zinc-900/40 hover:bg-[var(--active)] text-sm font-semibold text-zinc-300 hover:text-[var(--accent-text)] flex items-center justify-center gap-2 transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Añadir ejercicio a este entreno
@@ -1127,7 +1127,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
           {/* Session Notes */}
           <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-4">
             <label className="text-xs font-semibold text-zinc-400 flex items-center gap-1.5 mb-2">
-              <Flame className="w-3.5 h-3.5 text-emerald-400" />
+              <Flame className="w-3.5 h-3.5 text-[var(--accent-text)]" />
               Notas generales de la sesión
             </label>
             <textarea
@@ -1137,7 +1137,7 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
                 updateSession(currentSession.id, (s) => ({ ...s, notes: e.target.value }))
               }
               placeholder="¿Cómo te sentiste hoy? Energía, sueño, molestias, objetivos para la próxima..."
-              className="w-full bg-zinc-950/70 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/50 resize-none"
+              className="w-full bg-zinc-950/70 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-[var(--accent)]/50 resize-none"
             />
           </div>
         </div>

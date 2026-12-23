@@ -157,7 +157,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
       <div className="rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-[var(--accent-text)] text-xs font-semibold uppercase tracking-wider">
               <CalendarDays className="w-4 h-4" />
               Resumen de esta semana
             </div>
@@ -168,7 +168,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
           <div className="flex items-center gap-4">
             <div>
               <p className="text-xs text-zinc-500">Volumen semanal</p>
-              <p className="text-lg font-bold text-emerald-400 tabular-nums">
+              <p className="text-lg font-bold text-[var(--accent-text)] tabular-nums">
                 {formatNumber(weekStats.totalVolume)} {unit}
               </p>
             </div>
@@ -184,7 +184,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
         <div className="mt-4">
           <div className="h-2 rounded-full bg-zinc-800 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
+              className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
               style={{ width: `${goalPct}%` }}
             />
           </div>
@@ -197,7 +197,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
           onClick={() => setScheduleTab('gym')}
           className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
             scheduleTab === 'gym'
-              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shadow-sm'
+              ? 'bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)] shadow-sm'
               : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
           }`}
         >
@@ -243,10 +243,10 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                       preset.id === 'hybrid_def_4' ? DEFAULT_HOME_SCHEDULE : undefined
                     )
                   }
-                  className="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-emerald-500/40 hover:text-emerald-300 text-xs font-medium text-zinc-300 transition flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-[var(--active-border)] hover:text-[var(--accent-text)] text-xs font-medium text-zinc-300 transition flex items-center gap-1 cursor-pointer"
                   title={preset.subtitle}
                 >
-                  <Sparkles className="w-3 h-3 text-emerald-400" />
+                  <Sparkles className="w-3 h-3 text-[var(--accent-text)]" />
                   {preset.name.split('(')[0].trim()}
                 </button>
               ))
@@ -280,7 +280,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                 className={`rounded-2xl border p-3.5 flex flex-col justify-between gap-3 transition ${
                   isToday
                     ? scheduleTab === 'gym'
-                      ? 'bg-zinc-900 border-emerald-500/50 shadow-lg shadow-emerald-950/30'
+                      ? 'bg-zinc-900 border-[var(--active-border)]'
                       : 'bg-zinc-900 border-sky-500/50 shadow-lg shadow-sky-950/30'
                     : 'bg-zinc-900/70 border-zinc-800/80'
                 }`}
@@ -291,7 +291,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                       className={`text-xs font-bold uppercase tracking-wider ${
                         isToday
                           ? scheduleTab === 'gym'
-                            ? 'text-emerald-400'
+                            ? 'text-[var(--accent-text)]'
                             : 'text-sky-400'
                           : 'text-zinc-400'
                       }`}
@@ -302,7 +302,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                   </div>
                   {completedSession ? (
                     <span
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-text)]"
                       title="Entreno completado"
                     >
                       <CheckCircle2 className="w-4 h-4" />
@@ -311,7 +311,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                     <span
                       className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                         scheduleTab === 'gym'
-                          ? 'bg-emerald-500/15 text-emerald-300'
+                          ? 'bg-[var(--active)] text-[var(--accent-text)]'
                           : 'bg-sky-500/15 text-sky-300'
                       }`}
                     >
@@ -332,7 +332,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                       }
                     }}
                     aria-label={`Rutina para ${DAY_NAMES_FULL[dow]}`}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-medium text-zinc-100 focus:outline-none focus:border-emerald-500/60"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs font-medium text-zinc-100 focus:outline-none focus:border-[var(--accent)]"
                   >
                     <option value="">Descanso</option>
                     {filteredRoutines.map((rt) => (
@@ -384,7 +384,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
           </div>
           <button
             onClick={openNewRoutine}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs shadow-lg shadow-emerald-500/15 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] font-bold text-xs transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Nueva rutina
@@ -497,7 +497,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                           </div>
                           <div className="flex items-center gap-2 shrink-0 tabular-nums">
                             {displayWeight !== undefined && displayWeight > 0 ? (
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">
+                              <span className="px-1.5 py-0.5 rounded bg-[var(--active)] text-[var(--accent-text)] font-semibold">
                                 {displayWeight} {unit}
                               </span>
                             ) : (
@@ -531,7 +531,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
           >
             <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Dumbbell className="w-5 h-5 text-emerald-400" />
+                <Dumbbell className="w-5 h-5 text-[var(--accent-text)]" />
                 <h3 className="font-bold text-base text-white">
                   {routineMap.has(editingRoutine.id) ? 'Editar rutina' : 'Nueva rutina'}
                 </h3>
@@ -559,7 +559,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                       setEditingRoutine({ ...editingRoutine, name: e.target.value })
                     }
                     placeholder="Ej. Empuje A, Pierna Fuerza..."
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/60"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
@@ -594,7 +594,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                     setEditingRoutine({ ...editingRoutine, description: e.target.value })
                   }
                   placeholder="Ej. Enfoque en pecho superior y hombro lateral"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/60"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
@@ -607,7 +607,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                   <button
                     type="button"
                     onClick={() => setPickerOpen(true)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold transition"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--active)] text-[var(--accent-text)] hover:bg-[var(--active)] text-xs font-semibold transition"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Añadir ejercicio
@@ -641,7 +641,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             <div>
-                              <label className="text-[10px] text-emerald-400 font-semibold block">
+                              <label className="text-[10px] text-[var(--accent-text)] font-semibold block">
                                 Peso ({unit})
                               </label>
                               <input
@@ -656,7 +656,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                                     targetWeight: Number.isFinite(val) && val > 0 ? val : undefined,
                                   });
                                 }}
-                                className="w-full bg-zinc-900 border border-zinc-700 focus:border-emerald-500/60 rounded-lg px-2 py-1 text-xs font-semibold text-white tabular-nums focus:outline-none"
+                                className="w-full bg-zinc-900 border border-zinc-700 focus:border-[var(--accent)] rounded-lg px-2 py-1 text-xs font-semibold text-white tabular-nums focus:outline-none"
                               />
                             </div>
                             <div>
@@ -725,7 +725,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] font-bold text-sm transition cursor-pointer"
               >
                 Guardar rutina
               </button>

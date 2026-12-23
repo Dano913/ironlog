@@ -165,7 +165,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
           <div className="flex items-center justify-between text-zinc-400 text-xs font-medium">
             <span>Entrenos totales</span>
-            <Dumbbell className="w-4 h-4 text-emerald-400" />
+            <Dumbbell className="w-4 h-4 text-[var(--accent-text)]" />
           </div>
           <p className="text-2xl font-bold text-white tabular-nums mt-2">
             {completedSessions.length}
@@ -178,7 +178,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
             <span>Volumen (7 días)</span>
             <Flame className="w-4 h-4 text-amber-400" />
           </div>
-          <p className="text-2xl font-bold text-emerald-400 tabular-nums mt-2">
+          <p className="text-2xl font-bold text-[var(--accent-text)] tabular-nums mt-2">
             {formatNumber(last7Stats.volume)}{' '}
             <span className="text-sm font-normal text-zinc-400">{unit}</span>
           </p>
@@ -215,7 +215,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-emerald-400" />
+              <TrendingUp className="w-4 h-4 text-[var(--accent-text)]" />
               Progresión por Ejercicio y PRs
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
@@ -227,7 +227,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
             <select
               value={activeExId}
               onChange={(e) => setSelectedExId(e.target.value)}
-              className="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm font-medium text-white focus:outline-none focus:border-emerald-500/60"
+              className="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm font-medium text-white focus:outline-none focus:border-[var(--accent)]"
             >
               {loggedExercises.map((ex) => (
                 <option key={ex.id} value={ex.id}>
@@ -263,8 +263,8 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-zinc-950/70 border border-emerald-500/25 p-3 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="rounded-xl bg-zinc-950/70 border border-[var(--active-border)] p-3 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[var(--active)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
                   <Award className="w-4 h-4" />
                 </div>
                 <div>
@@ -312,7 +312,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
                   onClick={() => setMetric(key)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                     metric === key
-                      ? 'bg-emerald-500 text-zinc-950'
+                      ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                       : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                   }`}
                 >
@@ -330,8 +330,8 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
                 >
                   <defs>
                     <linearGradient id="strengthGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#e11d48" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#e11d48" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
@@ -351,22 +351,22 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#18181b',
-                      border: '1px solid #3f3f46',
-                      borderRadius: '12px',
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border-strong)',
+                      borderRadius: '10px',
                       fontSize: '12px',
-                      color: '#f4f4f5',
+                      color: 'var(--text)',
                     }}
                     formatter={(value) => [`${formatNumber(Number(value))} ${unit}`, metricLabel]}
                   />
                   <Area
                     type="monotone"
                     dataKey={metric}
-                    stroke="#34d399"
+                    stroke="#e11d48"
                     strokeWidth={2.5}
                     fill="url(#strengthGrad)"
-                    dot={{ r: 4, fill: '#10b981', strokeWidth: 2, stroke: '#09090b' }}
-                    activeDot={{ r: 6, fill: '#34d399' }}
+                    dot={{ r: 4, fill: '#e11d48', strokeWidth: 2, stroke: '#09090b' }}
+                    activeDot={{ r: 6, fill: '#fb7185' }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -401,15 +401,15 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
                 <Tooltip
                   cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                   contentStyle={{
-                    backgroundColor: '#18181b',
-                    border: '1px solid #3f3f46',
-                    borderRadius: '12px',
+                    backgroundColor: 'var(--surface)',
+                    border: '1px solid var(--border-strong)',
+                    borderRadius: '10px',
                     fontSize: '12px',
-                    color: '#f4f4f5',
+                    color: 'var(--text)',
                   }}
                   formatter={(value) => [`${formatNumber(Number(value))} ${unit}`, 'Volumen']}
                 />
-                <Bar dataKey="volume" fill="#38bdf8" radius={[8, 8, 0, 0]} maxBarSize={42} />
+                <Bar dataKey="volume" fill="#e11d48" radius={[8, 8, 0, 0]} maxBarSize={42} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -438,7 +438,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
                   </div>
                   <div className="h-2 rounded-full bg-zinc-800 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-400"
+                      className="h-full rounded-full bg-[var(--accent)]"
                       style={{ width: `${Math.max(4, item.pct)}%` }}
                     />
                   </div>
@@ -498,7 +498,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right">
-                        <p className="text-xs font-bold text-emerald-400 tabular-nums">
+                        <p className="text-xs font-bold text-[var(--accent-text)] tabular-nums">
                           {formatNumber(vol)} {unit}
                         </p>
                         <p className="text-[11px] text-zinc-500 tabular-nums">{setsCount} series</p>
@@ -557,7 +557,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({ onOpenDay }) => {
                       <div className="pt-1 flex justify-end">
                         <button
                           onClick={() => onOpenDay(session.date)}
-                          className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition"
+                          className="text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--accent-text)] transition"
                         >
                           Abrir en vista diaria →
                         </button>

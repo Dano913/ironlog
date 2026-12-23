@@ -61,7 +61,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-[var(--active)] text-[var(--accent-text)] flex items-center justify-center">
               <Dumbbell className="w-4 h-4" />
             </div>
             <h3 className="font-semibold text-base text-white">{title}</h3>
@@ -84,7 +84,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar ejercicio (ej. Press banca, Sentadilla...)"
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/60"
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-[var(--accent)]"
                 autoFocus
               />
             </div>
@@ -92,7 +92,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
               onClick={() => setShowCreate((v) => !v)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition shrink-0 ${
                 showCreate
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                  ? 'bg-[var(--active)] text-[var(--accent-text)] border-[var(--active-border)]'
                   : 'bg-zinc-800 text-zinc-200 border-zinc-700 hover:bg-zinc-700'
               }`}
             >
@@ -104,22 +104,22 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
           {showCreate && (
             <form
               onSubmit={handleCreate}
-              className="p-3.5 rounded-xl bg-zinc-950 border border-emerald-500/30 space-y-2.5"
+              className="p-3.5 rounded-xl bg-zinc-950 border border-[var(--active-border)] space-y-2.5"
             >
-              <p className="text-xs font-semibold text-emerald-400">Crear ejercicio personalizado</p>
+              <p className="text-xs font-semibold text-[var(--accent-text)]">Crear ejercicio personalizado</p>
               <input
                 type="text"
                 required
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Nombre del ejercicio"
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/60"
+                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[var(--accent)]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={newMuscle}
                   onChange={(e) => setNewMuscle(e.target.value as MuscleGroup)}
-                  className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/60"
+                  className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2 text-sm text-zinc-200 focus:outline-none focus:border-[var(--accent)]"
                 >
                   {MUSCLE_GROUPS.map((m) => (
                     <option key={m} value={m}>
@@ -132,7 +132,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                   value={newEquipment}
                   onChange={(e) => setNewEquipment(e.target.value)}
                   placeholder="Equipo (opcional)"
-                  className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/60"
+                  className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-2 text-sm text-zinc-200 focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-1">
@@ -145,7 +145,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition"
+                  className="px-3.5 py-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold transition"
                 >
                   Guardar y añadir
                 </button>
@@ -161,7 +161,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                 onClick={() => setSelectedMuscle(muscle)}
                 className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition ${
                   selectedMuscle === muscle
-                    ? 'bg-emerald-500 text-zinc-950 font-semibold'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
                     : 'bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700'
                 }`}
               >
@@ -207,7 +207,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                       onOpen={(id, name) => setDemoTarget({ exerciseId: id, exerciseName: name })}
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-zinc-100 group-hover:text-emerald-300 transition truncate">
+                      <p className="text-sm font-medium text-zinc-100 group-hover:text-[var(--accent-text)] transition truncate">
                         {ex.name}
                       </p>
                       <p className="text-xs text-zinc-500">
@@ -220,7 +220,7 @@ export const ExercisePickerModal: React.FC<ExercisePickerModalProps> = ({
                     className={`text-xs font-medium px-2.5 py-1 rounded-lg shrink-0 ${
                       alreadyAdded
                         ? 'bg-zinc-800 text-zinc-400'
-                        : 'bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-zinc-950 transition'
+                        : 'bg-[var(--active)] text-[var(--accent-text)] group-hover:bg-[var(--accent)] group-hover:text-zinc-950 transition'
                     }`}
                   >
                     {alreadyAdded ? 'Añadir otra vez' : '+ Elegir'}

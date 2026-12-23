@@ -40,7 +40,7 @@ export const ExerciseThumb: React.FC<ExerciseThumbProps> = ({
           ? `Ver ${count} vídeos técnicos (${list.map((v) => v.source).join(' + ')})`
           : `Ver vídeo técnico (${formatClipDuration(first.durationSec)}) · ${first.source}`
       }
-      className={`group relative ${dim} overflow-hidden border border-zinc-700/80 hover:border-emerald-400/70 bg-zinc-950 shrink-0 transition cursor-pointer`}
+      className={`group relative ${dim} overflow-hidden border border-zinc-700/80 hover:border-[var(--active-border)] bg-zinc-950 shrink-0 transition cursor-pointer`}
     >
       {first.poster ? (
         <img
@@ -55,12 +55,12 @@ export const ExerciseThumb: React.FC<ExerciseThumbProps> = ({
         </div>
       )}
       <span className="absolute inset-0 bg-black/30 group-hover:bg-black/15 flex items-center justify-center transition">
-        <span className="w-5 h-5 rounded-full bg-emerald-500/90 text-zinc-950 flex items-center justify-center shadow">
+        <span className="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--on-accent)] flex items-center justify-center shadow">
           <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
         </span>
       </span>
       {count > 1 ? (
-        <span className="absolute top-0.5 right-0.5 px-1 py-px rounded bg-emerald-500 text-[9px] font-extrabold text-zinc-950 tabular-nums leading-none shadow">
+        <span className="absolute top-0.5 right-0.5 px-1 py-px rounded bg-[var(--accent)] text-[9px] font-extrabold text-zinc-950 tabular-nums leading-none shadow">
           {count}
         </span>
       ) : null}
@@ -103,7 +103,7 @@ export const ExerciseDemoModal: React.FC<ExerciseDemoModalProps> = ({ target, on
         <div className="px-4 py-3.5 border-b border-zinc-800 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)]">
                 <Volume2 className="w-3 h-3" />
                 {media.source}
               </span>
@@ -144,7 +144,7 @@ export const ExerciseDemoModal: React.FC<ExerciseDemoModalProps> = ({ target, on
                   onClick={() => setSelection({ exerciseId: target.exerciseId, idx })}
                   className={`flex-1 min-w-0 px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
                     isActive
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      ? 'bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)]'
                       : 'bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
                   }`}
                 >
@@ -177,7 +177,7 @@ export const ExerciseDemoModal: React.FC<ExerciseDemoModalProps> = ({ target, on
         <div className="p-4 space-y-3 bg-zinc-900">
           {target.notes && (
             <p className="text-xs text-zinc-300 bg-zinc-950/70 border border-zinc-800 rounded-xl px-3 py-2">
-              <strong className="text-emerald-400">Clave técnica:</strong> {target.notes}
+              <strong className="text-[var(--accent-text)]">Clave técnica:</strong> {target.notes}
             </p>
           )}
           <div className="flex items-center justify-between gap-2">

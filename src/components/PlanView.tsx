@@ -52,10 +52,10 @@ const MUSCLE_PALETTE: Record<
     badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
   },
   pierna: {
-    solid: 'bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/20',
-    soft: 'bg-emerald-500/15 text-emerald-300 border border-dashed border-emerald-500/40',
-    dot: 'bg-emerald-400',
-    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    solid: 'bg-[var(--accent)] text-[var(--on-accent)]',
+    soft: 'bg-[var(--active)] text-[var(--accent-text)] border border-dashed border-[var(--active-border)]',
+    dot: 'bg-[var(--accent)]',
+    badge: 'bg-[var(--active)] text-[var(--accent-text)] border-[var(--active-border)]',
   },
   core: {
     solid: 'bg-cyan-500 text-zinc-950 shadow-sm shadow-cyan-500/20',
@@ -82,9 +82,9 @@ const MEAL_STYLES: Record<
     label: '2. Almuerzo',
   },
   comida: {
-    badge: 'bg-emerald-500 text-zinc-950',
-    border: 'border-emerald-500/30',
-    tag: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+    badge: 'bg-[var(--accent)] text-[var(--on-accent)]',
+    border: 'border-[var(--active-border)]',
+    tag: 'bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)]',
     label: '3. Comida',
   },
   merienda: {
@@ -238,7 +238,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
       {/* Top Banner */}
       <div className="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--accent-text)]">
             <Flame className="w-3.5 h-3.5" />
             Plan Maestro Híbrido · Definición (-300 g/sem)
           </div>
@@ -257,8 +257,8 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
           onClick={handleActivateHybrid}
           className={`shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
             isHybridActive
-              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
-              : 'bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-lg shadow-emerald-500/20'
+              ? 'bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)]'
+              : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)]'
           }`}
         >
           {isHybridActive ? (
@@ -276,7 +276,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
       </div>
 
       {presetToast && (
-        <div className="bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 rounded-xl px-4 py-2.5 text-xs font-semibold">
+        <div className="bg-[var(--active)] border border-[var(--active-border)] text-[var(--accent-text)] rounded-xl px-4 py-2.5 text-xs font-semibold">
           ¡Listo! Se han actualizado tus 4 rutinas de Gimnasio (L·M·X·V · FitGeneration + IRON Masters) y tus 3 rutinas de Casa y Cardio en «Hoy» y «Semana» sin borrar tu historial.
         </div>
       )}
@@ -288,7 +288,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
           onClick={() => setSubTab('energy')}
           className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
             subTab === 'energy'
-              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
+              ? 'bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)]'
               : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
           }`}
         >
@@ -332,7 +332,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
             </div>
             <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5">
               <div className="text-xs text-zinc-400">Gasto medio semanal</div>
-              <div className="text-lg font-extrabold text-emerald-400 mt-0.5">2.529 kcal</div>
+              <div className="text-lg font-extrabold text-[var(--accent-text)] mt-0.5">2.529 kcal</div>
               <div className="text-xs text-zinc-500">Equilibrado andando menos J·S·D</div>
             </div>
             <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5">
@@ -396,7 +396,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
                       </td>
                       <td className="py-3 px-3">
                         {d.gym ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--active)] text-[var(--accent-text)] border border-[var(--active-border)]">
                             🏋️ {d.gym}
                           </span>
                         ) : (
@@ -425,7 +425,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
                           {d.stepsTarget.toLocaleString('es-ES')}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right font-bold text-emerald-400 tabular-nums">
+                      <td className="py-3 px-4 text-right font-bold text-[var(--accent-text)] tabular-nums">
                         {d.deficitKcal} kcal
                       </td>
                     </tr>
@@ -502,7 +502,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
                     onClick={() => setMuscleFilter(key)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                       muscleFilter === key
-                        ? 'bg-emerald-500 text-zinc-950'
+                        ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                         : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                     }`}
                   >
@@ -652,7 +652,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
                   onClick={() => setWithAvocado((v) => !v)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                     withAvocado
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                      ? 'bg-[var(--active)] text-[var(--accent-text)] border-[var(--active-border)]'
                       : 'bg-zinc-800 text-zinc-300 border-zinc-700 hover:bg-zinc-700'
                   }`}
                 >
@@ -761,7 +761,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
                   onClick={() => setRecipeCat('all')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
                     recipeCat === 'all'
-                      ? 'bg-emerald-500 text-zinc-950'
+                      ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                       : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                   }`}
                 >
@@ -817,7 +817,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
                 Pescado azul 2×/sem · 2,5-3 L agua · Creatina 5 g/día · Cafeína tope 12:30.
               </div>
               <div>
-                <strong className="text-emerald-300 block mb-0.5">⚖️ Pesaje y control</strong>
+                <strong className="text-[var(--accent-text)] block mb-0.5">⚖️ Pesaje y control</strong>
                 Recién levantado en ayunas (3-4 días/sem) · Media cada 14 días (-0,6 kg).
               </div>
             </div>

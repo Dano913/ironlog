@@ -30,7 +30,7 @@ interface MetricMeta {
 }
 
 const METRICS: MetricMeta[] = [
-  { key: 'weightKg', label: 'Peso Corporal', unit: 'kg', color: '#34d399' },
+  { key: 'weightKg', label: 'Peso Corporal', unit: 'kg', color: '#e11d48' },
   { key: 'bodyFatPct', label: '% Grasa', unit: '%', color: '#fbbf24' },
   { key: 'waistCm', label: 'Cintura', unit: 'cm', color: '#38bdf8' },
   { key: 'chestCm', label: 'Pecho', unit: 'cm', color: '#a78bfa' },
@@ -165,7 +165,7 @@ export const BodyView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Scale className="w-5 h-5 text-emerald-400" />
+            <Scale className="w-5 h-5 text-[var(--accent-text)]" />
             Datos Corporales y Medidas
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
@@ -174,7 +174,7 @@ export const BodyView: React.FC = () => {
         </div>
         <button
           onClick={openNewModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] font-bold text-sm transition cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           Nuevo registro
@@ -192,7 +192,7 @@ export const BodyView: React.FC = () => {
               onClick={() => setSelectedMetric(m.key)}
               className={`text-left rounded-2xl border p-4 transition ${
                 isSelected
-                  ? 'bg-zinc-900 border-emerald-500/50 shadow-lg shadow-emerald-950/25'
+                  ? 'bg-zinc-900 border-[var(--active-border)]'
                   : 'bg-zinc-900/70 border-zinc-800 hover:border-zinc-700'
               }`}
             >
@@ -220,7 +220,7 @@ export const BodyView: React.FC = () => {
                       stats.deltaTotal === 0
                         ? 'text-zinc-400'
                         : stats.deltaTotal > 0
-                        ? 'text-emerald-400'
+                        ? 'text-[var(--accent-text)]'
                         : 'text-sky-400'
                     }`}
                   >
@@ -246,7 +246,7 @@ export const BodyView: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Ruler className="w-4 h-4 text-emerald-400" />
+              <Ruler className="w-4 h-4 text-[var(--accent-text)]" />
               Evolución: {activeMeta.label} ({activeMeta.unit})
             </h3>
           </div>
@@ -257,7 +257,7 @@ export const BodyView: React.FC = () => {
                 onClick={() => setSelectedMetric(m.key)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition ${
                   selectedMetric === m.key
-                    ? 'bg-emerald-500 text-zinc-950 font-semibold'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
                     : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                 }`}
               >
@@ -298,11 +298,11 @@ export const BodyView: React.FC = () => {
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#18181b',
-                    border: '1px solid #3f3f46',
-                    borderRadius: '12px',
+                    backgroundColor: 'var(--surface)',
+                    border: '1px solid var(--border-strong)',
+                    borderRadius: '10px',
                     fontSize: '12px',
-                    color: '#f4f4f5',
+                    color: 'var(--text)',
                   }}
                   formatter={(value) => [
                     `${formatNumber(Number(value))} ${activeMeta.unit}`,
@@ -363,7 +363,7 @@ export const BodyView: React.FC = () => {
                         </p>
                       )}
                     </td>
-                    <td className="py-3 px-3 tabular-nums font-semibold text-emerald-400">
+                    <td className="py-3 px-3 tabular-nums font-semibold text-[var(--accent-text)]">
                       {entry.weightKg !== undefined ? `${entry.weightKg} kg` : '—'}
                     </td>
                     <td className="py-3 px-3 tabular-nums text-zinc-300">
@@ -416,7 +416,7 @@ export const BodyView: React.FC = () => {
           >
             <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Scale className="w-5 h-5 text-emerald-400" />
+                <Scale className="w-5 h-5 text-[var(--accent-text)]" />
                 <h3 className="font-bold text-base text-white">
                   {editingId ? 'Editar registro corporal' : 'Registrar datos corporales'}
                 </h3>
@@ -438,7 +438,7 @@ export const BodyView: React.FC = () => {
                   required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/60"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
@@ -453,7 +453,7 @@ export const BodyView: React.FC = () => {
                     value={weightKg}
                     onChange={(e) => setWeightKg(e.target.value)}
                     placeholder="Ej. 77.5"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-emerald-500/60"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
@@ -466,7 +466,7 @@ export const BodyView: React.FC = () => {
                     value={bodyFatPct}
                     onChange={(e) => setBodyFatPct(e.target.value)}
                     placeholder="Ej. 15.2"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-emerald-500/60"
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -494,7 +494,7 @@ export const BodyView: React.FC = () => {
                         value={val as string}
                         onChange={(e) => (setter as (v: string) => void)(e.target.value)}
                         placeholder={ph as string}
-                        className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-emerald-500/60"
+                        className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
                   ))}
@@ -510,7 +510,7 @@ export const BodyView: React.FC = () => {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Ej. En ayunas al despertar"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/60"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
@@ -525,7 +525,7 @@ export const BodyView: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm transition cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] font-bold text-sm transition cursor-pointer"
               >
                 Guardar medición
               </button>

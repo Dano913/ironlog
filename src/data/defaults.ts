@@ -14,11 +14,11 @@ export const ROUTINE_COLOR_STYLES: Record<
   { badge: string; dot: string; border: string; bgSoft: string; text: string }
 > = {
   emerald: {
-    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-    dot: 'bg-emerald-400',
-    border: 'border-emerald-500/30',
-    bgSoft: 'bg-emerald-500/10',
-    text: 'text-emerald-400',
+    badge: 'bg-[var(--active)] text-[var(--accent-text)] border-[var(--active-border)]',
+    dot: 'bg-[var(--accent)]',
+    border: 'border-[var(--active-border)]',
+    bgSoft: 'bg-[var(--active)]',
+    text: 'text-[var(--accent-text)]',
   },
   sky: {
     badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
