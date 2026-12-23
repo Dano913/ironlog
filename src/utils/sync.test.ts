@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialState } from '../data/defaults.ts';
-import type { GymAppState } from '../types/gym';
+import type { GymAppState, UserSettings } from '../types/gym';
 import { SYNC_API_BASE, SYNC_SCHEMA_VERSION, encryptPayload } from './syncCrypto.ts';
 import {
   decodeSyncCode,
@@ -12,7 +12,9 @@ import {
   pushCloudSync,
 } from './sync.ts';
 
-function makeState(overrides?: Partial<GymAppState>): GymAppState {
+function makeState(
+  overrides?: Partial<Omit<GymAppState, 'settings'>> & { settings?: Partial<UserSettings> }
+): GymAppState {
   const base = createInitialState(false);
   return {
     ...base,

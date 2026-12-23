@@ -17,8 +17,7 @@
 
 ## 3. Test levels
 
-- **Unit tests (sync/cifrado)**: `npm test` (`src/utils/syncCrypto.test.ts`, runner nativo de Node 24, 12 tests): pairing v2, prefijos, legacy, rechazos, AES-GCM ida/vuelta, sal/IV únicos, frase incorrecta/manipulación, sobre/legacy y `schemaVersion`. Resultado 2026-12-22: **12 passed (~1.0 s)**.
-- **Unit tests (lógica de app)**: pendientes de añadir; candidatos `src/utils/calculations.ts` y funciones de `src/utils/sync.ts` (codificación de códigos, hash y validación con fetch simulado).
+- **Unit tests**: `npm test` (`node --test "src/**/*.test.ts"`, runner nativo de Node 24, 48 tests en 4 archivos): `src/utils/syncCrypto.test.ts` (pairing v2, prefijos, legacy, rechazos, AES-GCM ida/vuelta, sal/IV únicos, frase incorrecta/manipulación, sobre/legacy y `schemaVersion`), `src/utils/state.test.ts` (normalización y migración de estado), `src/utils/calculations.test.ts` (volumen/PR/1RM/fechas) y `src/utils/sync.test.ts` (codificación de códigos, hash y validación con fetch simulado). Resultado 2026-12-23: **48 passed**.
 - **Lint**: `oxlint` (`npm run lint`) — exit 0 con 3 warnings React
   (fast-refresh/set-state-in-effect) el 2026-12-22.
 - **Build**: `tsc -b && vite build` (`npm run build`) — OK el 2026-12-22
@@ -33,7 +32,7 @@ Configurados en `.pos-quality.json` y ejecutables con
 | Gate | Command | Evidence 2026-12-22 |
 |---|---|---|
 | lint | `npm run lint` | exit 0, 3 warnings |
-| test | `npm test` | 12 passed, ~1.0 s |
+| test | `npm test` | 48 passed |
 | build | `npm run build` | exit 0, 497 ms |
 
 Comprobaciones del framework: proyecto registrado, Git, secretos, `.env` no
@@ -66,7 +65,6 @@ cd ~/personal-os-engineering
 - **Priority**: bloqueante si rompe build o pérdida de datos; alta si altera
   cálculos PR/1RM; media si UI/avisos de lint.
 - **Pending coverage**:
-  - Tests unitarios de `utils/calculations.ts` y de `utils/sync.ts` (códigos/hash; pairing/cifrado ya cubiertos en `syncCrypto.test.ts`).
-  - Tests de import/export/migración de estado.
+  - Tests de import/export/migración de estado (normalización ya cubierta en `state.test.ts`).
   - Prueba manual controlada de pairing y migración de datos al servicio Personal OS.
   - Validación manual UI y CI futuro.
