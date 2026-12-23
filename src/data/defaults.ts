@@ -7,7 +7,7 @@ import type {
   WeeklySchedule,
   WorkoutSession,
 } from '../types/gym';
-import { addDaysISO, toISODate } from '../utils/calculations';
+import { addDaysISO, toISODate } from '../utils/calculations.ts';
 
 export const ROUTINE_COLOR_STYLES: Record<
   RoutineColor,

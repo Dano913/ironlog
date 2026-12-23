@@ -27,6 +27,7 @@ import type {
   WorkoutSet,
 } from '../types/gym';
 import { getLastExercisePerformance, playTimerBeep, uid } from '../utils/calculations';
+import { normalizeState } from '../utils/state';
 import { pullCloudSync, pushCloudSync } from '../utils/sync';
 import { SESSION_KEYS, readSessionValue, writeSessionValue } from '../utils/syncCrypto';
 
@@ -162,45 +163,6 @@ interface GymContextValue {
 }
 
 const GymContext = createContext<GymContextValue | null>(null);
-
-function normalizeState(
-  parsed: Partial<GymAppState>,
-  preserveSyncSettings?: UserSettings
-): GymAppState {
-  const base = createInitialState(false);
-  // Merge routines: keep updated defaults (so definitive plan applies), preserve custom user routines.
-  const defaultIds = new Set(base.routines.map((r) => r.id));
-  const parsedRoutines = Array.isArray(parsed.routines) ? parsed.routines : null;
-  const customRoutines = parsedRoutines ? parsedRoutines.filter((r) => !defaultIds.has(r.id)) : [];
-  const routines = parsedRoutines ? [...base.routines, ...customRoutines] : base.routines;
-
-  // Merge exercises: keep defaults + any custom exercises.
-  const defaultExIds = new Set(base.exercises.map((e) => e.id));
-  const parsedExercises = Array.isArray(parsed.exercises) ? parsed.exercises : null;
-  const customExercises = parsedExercises ? parsedExercises.filter((e) => !defaultExIds.has(e.id)) : [];
-  const exercises = parsedExercises ? [...base.exercises, ...customExercises] : base.exercises;
-
-  return {
-    version: parsed.version ?? 2,
-    updatedAt: parsed.updatedAt ?? Date.now(),
-    exercises,
-    routines,
-    weeklySchedule: parsed.weeklySchedule ?? base.weeklySchedule,
-    sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-    bodyLogs: Array.isArray(parsed.bodyLogs) ? parsed.bodyLogs : [],
-    settings: {
-      ...base.settings,
-      ...(parsed.settings ?? {}),
-      ...(preserveSyncSettings
-        ? {
-            syncKey: preserveSyncSettings.syncKey,
-            autoCloudSync: preserveSyncSettings.autoCloudSync,
-          }
-        : {}),
-      showDemoBanner: false,
-    },
-  };
-}
 
 function applySessionSecrets(state: GymAppState): GymAppState {
   const sessionKey = readSessionValue(SYNC_KEY_SESSION);
@@ -426,6 +388,16 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCloudSyncMessage('Sincronizando...');
 
       if (mode === 'push') {
+        if (syncVersionRef.current === null) {
+          const probe = await pullCloudSync(token, key);
+          if (probe.ok) {
+            syncVersionRef.current = probe.notFound ? 0 : (probe.version ?? 0);
+          } else {
+            setCloudSyncStatus('error');
+            setCloudSyncMessage(probe.error ?? 'Error de conexión');
+            return { ok: false, msg: probe.error ?? 'Error al conectar con Personal OS.' };
+          }
+        }
         const res = await pushCloudSync(token, key, current, syncVersionRef.current ?? 0);
         if (res.ok) {
           syncVersionRef.current = res.version ?? syncVersionRef.current;
