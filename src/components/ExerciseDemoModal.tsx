@@ -40,7 +40,7 @@ export const ExerciseThumb: React.FC<ExerciseThumbProps> = ({
           ? `Ver ${count} vídeos técnicos (${list.map((v) => v.source).join(' + ')})`
           : `Ver vídeo técnico (${formatClipDuration(first.durationSec)}) · ${first.source}`
       }
-      className={`group relative ${dim} overflow-hidden border border-zinc-700/80 hover:border-[var(--active-border)] bg-zinc-950 shrink-0 transition cursor-pointer`}
+      className={`group relative ${dim} overflow-hidden border border-[var(--border)] hover:border-[var(--active-border)] bg-[var(--bg)] shrink-0 transition-colors cursor-pointer`}
     >
       {first.poster ? (
         <img
@@ -60,7 +60,7 @@ export const ExerciseThumb: React.FC<ExerciseThumbProps> = ({
         </span>
       </span>
       {count > 1 ? (
-        <span className="absolute top-0.5 right-0.5 px-1 py-px rounded bg-[var(--accent)] text-[9px] font-extrabold text-zinc-950 tabular-nums leading-none shadow">
+        <span className="absolute top-0.5 right-0.5 px-1 py-px rounded bg-[var(--accent)] text-[9px] font-extrabold text-[var(--on-accent)] tabular-nums leading-none">
           {count}
         </span>
       ) : null}
