@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { Activity, CalendarDays, Dumbbell, Utensils } from 'lucide-react';
+import { Activity, CalendarDays, Dumbbell } from 'lucide-react';
 import type { PlanHubTab } from '../types/gym';
 
 const WeeklyView = lazy(() =>
@@ -19,18 +19,17 @@ const PLAN_TABS: {
   { id: 'schedule', label: 'Horario y Rutinas', icon: CalendarDays },
   { id: 'energy', label: 'Energía', icon: Activity },
   { id: 'muscles', label: 'Músculos', icon: Dumbbell },
-  { id: 'nutrition', label: 'Nutrición', icon: Utensils },
 ];
 
 export const PlanHubView: React.FC<PlanHubViewProps> = ({ onOpenDay }) => {
   const [subTab, setSubTab] = useState<PlanHubTab>('schedule');
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div
         role="tablist"
         aria-label="Secciones del plan"
-        className="flex items-center gap-1 overflow-x-auto p-1 rounded-[var(--radius)] bg-[var(--surface)] border border-[var(--border)]"
+        className="grid grid-cols-3 gap-1 p-1 rounded-[var(--radius-lg)] bg-[var(--surface)] border border-[var(--border)]"
       >
         {PLAN_TABS.map(({ id, label, icon: Icon }) => {
           const active = subTab === id;
@@ -41,14 +40,14 @@ export const PlanHubView: React.FC<PlanHubViewProps> = ({ onOpenDay }) => {
               role="tab"
               aria-selected={active}
               onClick={() => setSubTab(id)}
-              className={`flex-1 min-w-fit inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[var(--radius-sm)] text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center justify-center gap-1.5 px-2.5 h-9 rounded-[var(--radius-sm)] text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                 active
                   ? 'bg-[var(--active)] text-[var(--accent-text)] border-[var(--active-border)]'
                   : 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] border-transparent'
               }`}
             >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{label}</span>
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{label}</span>
             </button>
           );
         })}

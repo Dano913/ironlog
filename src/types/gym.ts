@@ -178,5 +178,5 @@ export interface GymAppState {
 }
 
 export type ActiveTab = 'today' | 'plan' | 'progress' | 'settings';
-export type PlanHubTab = 'schedule' | 'energy' | 'muscles' | 'nutrition';
+export type PlanHubTab = 'schedule' | 'energy' | 'muscles';
 export type ProgressHubTab = 'training' | 'body';
