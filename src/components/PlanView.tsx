@@ -19,7 +19,6 @@ import { DEFAULT_HOME_SCHEDULE, SCHEDULE_PRESETS } from '../data/defaults';
 import {
   MUSCLE_HEATMAP_ROWS,
   WEEKLY_ENERGY_PLAN,
-  type DayEnergyPlan,
   type MuscleFilter,
 } from '../data/planData';
 
@@ -52,18 +51,14 @@ function formatCompactSteps(steps: number): string {
   return String(steps);
 }
 
-function getShortGymLabel(gym: string | null): string | null {
+function getShortGymCode(gym: string | null): { mobile: string; desktop: string } | null {
   if (!gym) return null;
-  if (gym.startsWith('Pecho')) return 'Pecho';
-  if (gym.startsWith('Espalda')) return 'Espalda';
-  if (gym.startsWith('Torso')) return 'Torso';
-  if (gym.startsWith('Pierna')) return 'Pierna';
-  return gym.split('+')[0].trim();
-}
-
-function getShortMorningLabel(d: DayEnergyPlan): string | null {
-  if (!d.morning) return null;
-  return d.morningType === 'bike' ? 'Bici' : 'KB';
+  if (gym.startsWith('Pecho')) return { mobile: 'Pec', desktop: 'Pecho' };
+  if (gym.startsWith('Espalda')) return { mobile: 'Esp', desktop: 'Espalda' };
+  if (gym.startsWith('Torso')) return { mobile: 'Tor', desktop: 'Torso' };
+  if (gym.startsWith('Pierna')) return { mobile: 'Pie', desktop: 'Pierna' };
+  const short = gym.split('+')[0].trim();
+  return { mobile: short.slice(0, 3), desktop: short };
 }
 
 interface PlanViewProps {
@@ -77,7 +72,7 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
   const setSubTab = setInternalSubTab;
 
   // Estado Energía
-  const [expandedEnergyDay, setExpandedEnergyDay] = useState<number | null>(null);
+  const [selectedEnergyDay, setSelectedEnergyDay] = useState<number | null>(null);
   const [protocolsOpen, setProtocolsOpen] = useState(false);
 
   // Estado Mapa Muscular
@@ -230,195 +225,311 @@ export const PlanView: React.FC<PlanViewProps> = ({ controlledSubTab }) => {
             </div>
           )}
 
-          {/* Semana completa de un vistazo (0 scroll horizontal en móvil y escritorio) */}
+          {/* Semana de un vistazo: Días arriba (L–D) y tipos de ejercicio en vertical */}
           <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
             <div className="px-3.5 sm:px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2">
               <h3 className="text-xs sm:text-sm font-semibold text-[var(--text)]">
-                Semana de un vistazo (L–D)
+                Semana de un vistazo
               </h3>
               <span className="text-[11px] text-[var(--text-dim)]">
-                Toca un día para ver detalle
+                {selectedEnergyDay !== null
+                  ? 'Toca el día de nuevo para limpiar'
+                  : 'Toca un día para ver detalle'}
               </span>
             </div>
 
-            {/* Móvil: matriz compacta de 7 filas — toda la semana visible sin scroll horizontal */}
-            <div className="md:hidden">
-              <div className="grid grid-cols-[28px_1fr_44px_48px] gap-2 px-3 py-1.5 border-b border-[var(--border)] bg-[var(--bg)]/50 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-dim)]">
-                <span>Día</span>
-                <span>Actividad</span>
-                <span className="text-right">Pasos</span>
-                <span className="text-right">Déf.</span>
-              </div>
+            {/* Cabecera L–D */}
+            <div className="grid grid-cols-[minmax(74px,1fr)_repeat(7,32px)] sm:grid-cols-[minmax(140px,1fr)_repeat(7,1fr)] gap-1 sm:gap-1.5 items-center px-2.5 sm:px-4 py-2 border-b border-[var(--border)] bg-[var(--bg)]/50">
+              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--text-dim)]">
+                Tipo
+              </span>
+              {WEEKLY_ENERGY_PLAN.map((d) => {
+                const active = selectedEnergyDay === d.dayIndex;
+                return (
+                  <button
+                    type="button"
+                    key={d.dayIndex}
+                    onClick={() =>
+                      setSelectedEnergyDay((prev) => (prev === d.dayIndex ? null : d.dayIndex))
+                    }
+                    className={`py-1 rounded-[var(--radius-sm)] text-center transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[var(--active)] text-[var(--accent-text)]'
+                        : 'hover:bg-[var(--surface-2)] text-[var(--text)]'
+                    }`}
+                  >
+                    <div className="text-[11px] sm:text-xs font-bold leading-none">{d.short}</div>
+                    <div className="hidden sm:block text-[10px] font-normal text-[var(--text-dim)] mt-0.5 truncate">
+                      {d.name.slice(0, 3)}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-              <div className="divide-y divide-[var(--border)]">
+            {/* Filas verticales por tipo de ejercicio */}
+            <div className="divide-y divide-[var(--border)]">
+              {/* Fila 1: Gimnasio */}
+              <div className="grid grid-cols-[minmax(74px,1fr)_repeat(7,32px)] sm:grid-cols-[minmax(140px,1fr)_repeat(7,1fr)] gap-1 sm:gap-1.5 items-center px-2.5 sm:px-4 py-2.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Dumbbell className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-semibold text-[var(--text)] truncate">
+                    Gimnasio
+                  </span>
+                </div>
                 {WEEKLY_ENERGY_PLAN.map((d) => {
-                  const isExpanded = expandedEnergyDay === d.dayIndex;
-                  const shortMorning = getShortMorningLabel(d);
-                  const shortGym = getShortGymLabel(d.gym);
-
+                  const code = getShortGymCode(d.gym);
+                  const dimmed = selectedEnergyDay !== null && selectedEnergyDay !== d.dayIndex;
                   return (
-                    <div key={d.dayIndex}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedEnergyDay((prev) => (prev === d.dayIndex ? null : d.dayIndex))
-                        }
-                        aria-expanded={isExpanded}
-                        className={`w-full grid grid-cols-[28px_1fr_44px_48px] gap-2 items-center px-3 py-2.5 text-left transition-colors cursor-pointer ${
-                          isExpanded ? 'bg-[var(--surface-2)]/70' : 'hover:bg-[var(--surface-2)]/30'
-                        }`}
-                      >
-                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-[var(--radius-sm)] bg-[var(--surface-2)] text-xs font-bold text-[var(--text)]">
-                          {d.short}
-                        </span>
-
-                        <div className="flex items-center gap-1 min-w-0 flex-wrap">
-                          {shortMorning && (
-                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[var(--surface-2)] border border-[var(--border)] text-[10px] font-medium text-[var(--text-muted)]">
-                              {d.morningType === 'bike' ? (
-                                <Bike className="w-2.5 h-2.5 shrink-0" />
-                              ) : (
-                                <Home className="w-2.5 h-2.5 shrink-0" />
-                              )}
-                              {shortMorning}
-                            </span>
-                          )}
-                          {shortGym && (
-                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[var(--active)] border border-[var(--active-border)] text-[10px] font-semibold text-[var(--accent-text)]">
-                              <Dumbbell className="w-2.5 h-2.5 shrink-0" />
-                              {shortGym}
-                            </span>
-                          )}
-                          {d.night && (
-                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[var(--surface-2)] border border-[var(--border)] text-[10px] font-medium text-[var(--text)]">
-                              <Flame className="w-2.5 h-2.5 shrink-0 text-[var(--accent-text)]" />
-                              Fútbol
-                            </span>
-                          )}
-                        </div>
-
-                        <span className="text-right text-[11px] text-[var(--text-muted)] tabular-nums">
-                          {formatCompactSteps(d.stepsTarget)}
-                        </span>
-
-                        <span className="text-right text-xs font-bold text-[var(--accent-text)] tabular-nums">
-                          {d.deficitKcal}
-                        </span>
-                      </button>
-
-                      {isExpanded && (
-                        <div className="px-3 pb-3 pt-1.5 bg-[var(--bg)]/60 border-t border-[var(--border)] space-y-1.5 text-xs">
-                          <div className="font-semibold text-[var(--text)]">{d.name}</div>
-                          <div className="space-y-1 text-[var(--text-muted)]">
-                            {d.morning && (
-                              <div>
-                                <span className="text-[var(--text-dim)]">Mañana:</span> {d.morning}{' '}
-                                ({d.morningKcal} kcal)
-                              </div>
-                            )}
-                            {d.gym && (
-                              <div>
-                                <span className="text-[var(--text-dim)]">Gym 19:00:</span> {d.gym} (
-                                {d.gymKcal} kcal)
-                              </div>
-                            )}
-                            {d.night && (
-                              <div>
-                                <span className="text-[var(--text-dim)]">Noche:</span> {d.night} (
-                                {d.nightKcal} kcal)
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-4 pt-1 text-[11px] tabular-nums text-[var(--text-dim)]">
-                            <span>Ejercicio: {d.exerciseKcal} kcal</span>
-                            <span>Pasos: {d.stepsTarget.toLocaleString('es-ES')}</span>
-                            <span>Gasto: {d.totalBurn} kcal</span>
-                          </div>
-                        </div>
+                    <div
+                      key={d.dayIndex}
+                      className={`flex items-center justify-center transition-opacity ${
+                        dimmed ? 'opacity-25' : ''
+                      }`}
+                    >
+                      {code ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedEnergyDay((prev) =>
+                              prev === d.dayIndex ? null : d.dayIndex
+                            )
+                          }
+                          title={d.gym ?? undefined}
+                          className="w-full h-7 rounded-[6px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-[10px] sm:text-xs font-bold inline-flex items-center justify-center px-0.5 transition-colors cursor-pointer"
+                        >
+                          <span className="sm:hidden">{code.mobile}</span>
+                          <span className="hidden sm:inline truncate">{code.desktop}</span>
+                        </button>
+                      ) : (
+                        <span className="text-[var(--border-strong)] text-xs">·</span>
                       )}
                     </div>
                   );
                 })}
               </div>
+
+              {/* Fila 2: Kettlebell */}
+              <div className="grid grid-cols-[minmax(74px,1fr)_repeat(7,32px)] sm:grid-cols-[minmax(140px,1fr)_repeat(7,1fr)] gap-1 sm:gap-1.5 items-center px-2.5 sm:px-4 py-2.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Home className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-medium text-[var(--text)] truncate">
+                    KB 10 kg
+                  </span>
+                </div>
+                {WEEKLY_ENERGY_PLAN.map((d) => {
+                  const hasKb = d.morningType === 'kb';
+                  const dimmed = selectedEnergyDay !== null && selectedEnergyDay !== d.dayIndex;
+                  return (
+                    <div
+                      key={d.dayIndex}
+                      className={`flex items-center justify-center transition-opacity ${
+                        dimmed ? 'opacity-25' : ''
+                      }`}
+                    >
+                      {hasKb ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedEnergyDay((prev) =>
+                              prev === d.dayIndex ? null : d.dayIndex
+                            )
+                          }
+                          title={d.morning ?? undefined}
+                          className="w-full h-7 rounded-[6px] bg-[var(--active)] border border-[var(--active-border)] text-[var(--accent-text)] text-[10px] sm:text-xs font-semibold tabular-nums inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          30m
+                        </button>
+                      ) : (
+                        <span className="text-[var(--border-strong)] text-xs">·</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Fila 3: Bici Zona 2 */}
+              <div className="grid grid-cols-[minmax(74px,1fr)_repeat(7,32px)] sm:grid-cols-[minmax(140px,1fr)_repeat(7,1fr)] gap-1 sm:gap-1.5 items-center px-2.5 sm:px-4 py-2.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Bike className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-medium text-[var(--text)] truncate">
+                    Bici Z2
+                  </span>
+                </div>
+                {WEEKLY_ENERGY_PLAN.map((d) => {
+                  const hasBike = d.morningType === 'bike';
+                  const dimmed = selectedEnergyDay !== null && selectedEnergyDay !== d.dayIndex;
+                  return (
+                    <div
+                      key={d.dayIndex}
+                      className={`flex items-center justify-center transition-opacity ${
+                        dimmed ? 'opacity-25' : ''
+                      }`}
+                    >
+                      {hasBike ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedEnergyDay((prev) =>
+                              prev === d.dayIndex ? null : d.dayIndex
+                            )
+                          }
+                          title={d.morning ?? undefined}
+                          className="w-full h-7 rounded-[6px] bg-[var(--surface-2)] border border-[var(--border-strong)] text-[var(--text)] text-[10px] sm:text-xs font-semibold tabular-nums inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          30m
+                        </button>
+                      ) : (
+                        <span className="text-[var(--border-strong)] text-xs">·</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Fila 4: Fútbol Sala */}
+              <div className="grid grid-cols-[minmax(74px,1fr)_repeat(7,32px)] sm:grid-cols-[minmax(140px,1fr)_repeat(7,1fr)] gap-1 sm:gap-1.5 items-center px-2.5 sm:px-4 py-2.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Flame className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-medium text-[var(--text)] truncate">
+                    Fútbol
+                  </span>
+                </div>
+                {WEEKLY_ENERGY_PLAN.map((d) => {
+                  const hasNight = Boolean(d.night);
+                  const dimmed = selectedEnergyDay !== null && selectedEnergyDay !== d.dayIndex;
+                  return (
+                    <div
+                      key={d.dayIndex}
+                      className={`flex items-center justify-center transition-opacity ${
+                        dimmed ? 'opacity-25' : ''
+                      }`}
+                    >
+                      {hasNight ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedEnergyDay((prev) =>
+                              prev === d.dayIndex ? null : d.dayIndex
+                            )
+                          }
+                          title={d.night ?? undefined}
+                          className="w-full h-7 rounded-[6px] bg-[var(--surface-2)] border border-[var(--border-strong)] text-[var(--text)] text-[10px] sm:text-xs font-semibold tabular-nums inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          22h
+                        </button>
+                      ) : (
+                        <span className="text-[var(--border-strong)] text-xs">·</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Fila 5: Pasos */}
+              <div className="grid grid-cols-[minmax(74px,1fr)_repeat(7,32px)] sm:grid-cols-[minmax(140px,1fr)_repeat(7,1fr)] gap-1 sm:gap-1.5 items-center px-2.5 sm:px-4 py-2 bg-[var(--bg)]/35">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Footprints className="w-3.5 h-3.5 text-[var(--text-dim)] shrink-0" />
+                  <span className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate">
+                    Pasos
+                  </span>
+                </div>
+                {WEEKLY_ENERGY_PLAN.map((d) => {
+                  const dimmed = selectedEnergyDay !== null && selectedEnergyDay !== d.dayIndex;
+                  return (
+                    <span
+                      key={d.dayIndex}
+                      className={`text-center text-[10px] sm:text-xs text-[var(--text-muted)] tabular-nums transition-opacity ${
+                        dimmed ? 'opacity-25' : ''
+                      }`}
+                    >
+                      {formatCompactSteps(d.stepsTarget)}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {/* Fila 6: Ejercicio (kcal) */}
+              <div className="grid grid-cols-[minmax(74px,1fr)_repeat(7,32px)] sm:grid-cols-[minmax(140px,1fr)_repeat(7,1fr)] gap-1 sm:gap-1.5 items-center px-2.5 sm:px-4 py-2 bg-[var(--bg)]/35">
+                <span className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate pl-5">
+                  Kcal ej.
+                </span>
+                {WEEKLY_ENERGY_PLAN.map((d) => {
+                  const dimmed = selectedEnergyDay !== null && selectedEnergyDay !== d.dayIndex;
+                  return (
+                    <span
+                      key={d.dayIndex}
+                      className={`text-center text-[10px] sm:text-xs font-medium text-[var(--text)] tabular-nums transition-opacity ${
+                        dimmed ? 'opacity-25' : ''
+                      }`}
+                    >
+                      {d.exerciseKcal}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {/* Fila 7: Déficit diario */}
+              <div className="grid grid-cols-[minmax(74px,1fr)_repeat(7,32px)] sm:grid-cols-[minmax(140px,1fr)_repeat(7,1fr)] gap-1 sm:gap-1.5 items-center px-2.5 sm:px-4 py-2.5 bg-[var(--bg)]/50">
+                <span className="text-[11px] sm:text-xs font-semibold text-[var(--text)] truncate pl-5">
+                  Déficit
+                </span>
+                {WEEKLY_ENERGY_PLAN.map((d) => {
+                  const dimmed = selectedEnergyDay !== null && selectedEnergyDay !== d.dayIndex;
+                  return (
+                    <span
+                      key={d.dayIndex}
+                      className={`text-center text-[10px] sm:text-xs font-bold text-[var(--accent-text)] tabular-nums transition-opacity ${
+                        dimmed ? 'opacity-25' : ''
+                      }`}
+                    >
+                      {d.deficitKcal}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Escritorio: tabla editorial completa de 7 días */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr className="border-b border-[var(--border)] text-[11px] uppercase tracking-wider text-[var(--text-dim)]">
-                    <th className="py-2.5 px-4 font-semibold">Día</th>
-                    <th className="py-2.5 px-3 font-semibold">Mañana</th>
-                    <th className="py-2.5 px-3 font-semibold">Gimnasio</th>
-                    <th className="py-2.5 px-3 font-semibold">Noche</th>
-                    <th className="py-2.5 px-3 text-right font-semibold">Ejercicio</th>
-                    <th className="py-2.5 px-3 text-right font-semibold">Pasos</th>
-                    <th className="py-2.5 px-4 text-right font-semibold">Déficit</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border)]">
-                  {WEEKLY_ENERGY_PLAN.map((d) => (
-                    <tr
-                      key={d.dayIndex}
-                      className="hover:bg-[var(--surface-2)]/40 transition-colors"
-                    >
-                      <td className="py-2.5 px-4 font-semibold text-[var(--text)] whitespace-nowrap">
-                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-[var(--radius-sm)] bg-[var(--surface-2)] text-xs font-bold mr-2">
-                          {d.short}
-                        </span>
-                        {d.name}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        {d.morning ? (
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--text-muted)]">
-                            {d.morningType === 'bike' ? (
-                              <Bike className="w-3 h-3 shrink-0" />
-                            ) : (
-                              <Home className="w-3 h-3 shrink-0" />
-                            )}
-                            {d.morning}
-                          </span>
-                        ) : (
-                          <span className="text-[var(--text-dim)] text-xs">—</span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        {d.gym ? (
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--active)] border border-[var(--active-border)] text-xs font-semibold text-[var(--accent-text)]">
-                            <Dumbbell className="w-3 h-3 shrink-0" />
-                            {d.gym}
-                          </span>
-                        ) : (
-                          <span className="text-[var(--text-dim)] text-xs">—</span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        {d.night ? (
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--text)]">
-                            <Flame className="w-3 h-3 shrink-0 text-[var(--accent-text)]" />
-                            {d.night}
-                          </span>
-                        ) : (
-                          <span className="text-[var(--text-dim)] text-xs">—</span>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-medium text-[var(--text)] tabular-nums">
-                        {d.exerciseKcal} kcal
-                      </td>
-                      <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-muted)]">
-                        <span className="inline-flex items-center gap-1">
-                          <Footprints className="w-3.5 h-3.5 text-[var(--text-dim)]" />
-                          {d.stepsTarget.toLocaleString('es-ES')}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-4 text-right font-bold text-[var(--accent-text)] tabular-nums">
-                        {d.deficitKcal} kcal
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {/* Detalle del día seleccionado */}
+            {selectedEnergyDay !== null && (() => {
+              const d = WEEKLY_ENERGY_PLAN[selectedEnergyDay];
+              if (!d) return null;
+              return (
+                <div className="px-3.5 sm:px-4 py-3 border-t border-[var(--border)] bg-[var(--surface-2)]/50 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--text)]">{d.name}</span>
+                    <span className="font-bold text-[var(--accent-text)] tabular-nums">
+                      Déficit {d.deficitKcal} kcal
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[var(--text-muted)]">
+                    {d.morning && (
+                      <span>
+                        <strong className="text-[var(--text)]">Mañana:</strong> {d.morning} (
+                        {d.morningKcal} kcal)
+                      </span>
+                    )}
+                    {d.gym && (
+                      <span>
+                        <strong className="text-[var(--text)]">Gym 19:00:</strong> {d.gym} (
+                        {d.gymKcal} kcal)
+                      </span>
+                    )}
+                    {d.night && (
+                      <span>
+                        <strong className="text-[var(--text)]">Noche:</strong> {d.night} (
+                        {d.nightKcal} kcal)
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--text-dim)] tabular-nums">
+                    <span>Ejercicio: {d.exerciseKcal} kcal</span>
+                    <span>Pasos: {d.stepsTarget.toLocaleString('es-ES')}</span>
+                    <span>Gasto total: {d.totalBurn} kcal</span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Protocolos de mañana plegables para no recargar la vista */}
