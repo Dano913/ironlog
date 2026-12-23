@@ -1,0 +1,205 @@
+/// <reference types="node" />
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createInitialState } from '../data/defaults.ts';
+import type { GymAppState } from '../types/gym';
+import { SYNC_API_BASE, SYNC_SCHEMA_VERSION, encryptPayload } from './syncCrypto.ts';
+import {
+  decodeSyncCode,
+  encodeSyncCode,
+  normalizeSyncPassphrase,
+  pullCloudSync,
+  pushCloudSync,
+} from './sync.ts';
+
+function makeState(overrides?: Partial<GymAppState>): GymAppState {
+  const base = createInitialState(false);
+  return {
+    ...base,
+    ...overrides,
+    settings: { ...base.settings, ...(overrides?.settings ?? {}) },
+  };
+}
+
+/** Codifica texto en base64 a partir de UTF-8 (igual que encodeSyncCode). */
+function toB64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+test('normalizeSyncPassphrase recorta y pasa a minúsculas', () => {
+  assert.equal(normalizeSyncPassphrase('  MiClaveSecreta  '), 'miclavesecreta');
+  assert.equal(normalizeSyncPassphrase('ABC'), 'abc');
+  assert.equal(normalizeSyncPassphrase('Clave Con Espacios'), 'clave con espacios');
+});
+
+test('encodeSyncCode excluye syncKey y hace round-trip', async () => {
+  const state = makeState({ settings: { syncKey: 'CLAVE-SECRETA-SYNC' } });
+  state.routines[0] = { ...state.routines[0], name: 'Rutina-Marcador-123' };
+
+  const code = await encodeSyncCode(state);
+  assert.ok(code.startsWith('IRONLOG1:'));
+  assert.ok(!code.includes('CLAVE-SECRETA-SYNC'));
+
+  const decoded = await decodeSyncCode(code);
+  assert.equal(decoded.settings.syncKey, undefined);
+  assert.equal(decoded.routines[0].name, 'Rutina-Marcador-123');
+  assert.equal(decoded.exercises.length, state.exercises.length);
+  assert.equal(decoded.routines.length, state.routines.length);
+});
+
+test('decodeSyncCode acepta JSON crudo sin prefijo', async () => {
+  const state = makeState();
+  const decoded = await decodeSyncCode(JSON.stringify(state));
+  assert.equal(decoded.version, state.version);
+  assert.ok(Array.isArray(decoded.exercises));
+});
+
+test('decodeSyncCode decodifica códigos B64 sin compresión', async () => {
+  const state = makeState();
+  const code = `IRONLOG1:B64:${toB64(JSON.stringify(state))}`;
+  const decoded = await decodeSyncCode(code);
+  assert.equal(decoded.version, state.version);
+  assert.ok(Array.isArray(decoded.exercises));
+  assert.ok(Array.isArray(decoded.routines));
+});
+
+test('decodeSyncCode rechaza JSON crudo sin array de ejercicios', async () => {
+  await assert.rejects(() => decodeSyncCode('{"routines":[]}'), /no válido/);
+  await assert.rejects(() => decodeSyncCode('{"foo":123}'), /no válido/);
+});
+
+test('decodeSyncCode rechaza códigos con base64 corrupto o payload inválido', async () => {
+  // base64 corrupto provoca un error de decodificación
+  await assert.rejects(() => decodeSyncCode('IRONLOG1:B64:%%%'));
+  // payload JSON sin arrays requeridos
+  const bad = `IRONLOG1:B64:${toB64(JSON.stringify({ routines: [] }))}`;
+  await assert.rejects(() => decodeSyncCode(bad), /no contiene datos válidos/);
+});
+
+test('pushCloudSync exige frase de al menos 6 caracteres', async () => {
+  const res = await pushCloudSync('tok', 'abc', makeState());
+  assert.equal(res.ok, false);
+  assert.match(res.error ?? '', /al menos 6/);
+});
+
+test('pullCloudSync exige frase de al menos 6 caracteres', async () => {
+  const res = await pullCloudSync('tok', '   ab   ');
+  assert.equal(res.ok, false);
+  assert.match(res.error ?? '', /al menos 6/);
+});
+
+test('pushCloudSync cifra el payload y excluye datos en claro del cuerpo', async () => {
+  const state = makeState({ settings: { syncKey: 'SECRETO-SYNC-MARCADOR' } });
+  state.routines[0] = { ...state.routines[0], name: 'MARCADOR-PLANO-123' };
+
+  const calls: Array<{ url: string; method: string | undefined; body: string }> = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string | URL | Request, opts: RequestInit = {}) => {
+    calls.push({ url: String(url), method: opts.method, body: String(opts.body ?? '') });
+    return new Response(JSON.stringify({ ok: true, version: 7, updatedAt: '2026-12-23T00:00:00Z' }), {
+      status: 200,
+    });
+  }) as typeof fetch;
+  try {
+    const res = await pushCloudSync('tok', 'clave-segura', state, 3);
+    assert.equal(res.ok, true);
+    assert.equal(res.version, 7);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, `${SYNC_API_BASE}/sync/ironlog`);
+  assert.equal(calls[0].method, 'PUT');
+  const body = JSON.parse(calls[0].body) as {
+    schemaVersion: number;
+    baseVersion: number;
+    payload: { format: string; data: string };
+  };
+  assert.equal(body.schemaVersion, SYNC_SCHEMA_VERSION);
+  assert.equal(body.baseVersion, 3);
+  assert.equal(body.payload.format, 'pos-sync');
+  assert.ok(!calls[0].body.includes('MARCADOR-PLANO-123'));
+  assert.ok(!calls[0].body.includes('SECRETO-SYNC-MARCADOR'));
+});
+
+test('pushCloudSync propaga el conflicto 409 con la versión actual', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ error: 'conflict', currentVersion: 5 }), {
+      status: 409,
+    })) as typeof fetch;
+  try {
+    const res = await pushCloudSync('tok', 'clave-segura', makeState());
+    assert.equal(res.ok, false);
+    assert.equal(res.conflict, true);
+    assert.equal(res.currentVersion, 5);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('pullCloudSync devuelve notFound sin estado', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
+  try {
+    const res = await pullCloudSync('tok', 'clave-segura');
+    assert.equal(res.ok, true);
+    assert.equal(res.notFound, true);
+    assert.equal(res.version, 0);
+    assert.equal(res.state, undefined);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('pullCloudSync descifra y devuelve el estado remoto', async () => {
+  const remote = makeState();
+  remote.version = 9;
+  remote.routines[0] = { ...remote.routines[0], name: 'Rutina-Remota' };
+  const passphrase = 'frase-de-sync';
+  const envelope = await encryptPayload(remote, passphrase);
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    new Response(
+      JSON.stringify({
+        app: 'ironlog',
+        version: 9,
+        schemaVersion: SYNC_SCHEMA_VERSION,
+        payload: envelope,
+        updatedAt: '2026-12-23T00:00:00Z',
+      }),
+      { status: 200 }
+    )) as typeof fetch;
+  try {
+    const res = await pullCloudSync('tok', passphrase);
+    assert.equal(res.ok, true);
+    assert.equal(res.version, 9);
+    assert.equal(res.legacyPlaintext, false);
+    assert.equal(res.state?.routines[0].name, 'Rutina-Remota');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('pushCloudSync y pullCloudSync reportan errores de red', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    throw new Error('network down');
+  }) as typeof fetch;
+  try {
+    const push = await pushCloudSync('tok', 'clave-segura', makeState());
+    assert.equal(push.ok, false);
+    assert.match(push.error ?? '', /Sin conexión/);
+
+    const pull = await pullCloudSync('tok', 'clave-segura');
+    assert.equal(pull.ok, false);
+    assert.match(pull.error ?? '', /Sin conexión/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

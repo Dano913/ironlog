@@ -6,7 +6,7 @@ import {
   encryptPayload,
   syncApiGet,
   syncApiPut,
-} from './syncCrypto';
+} from './syncCrypto.ts';
 
 const SYNC_PREFIX = 'IRONLOG1:';
 export const SYNC_APP_ID = 'ironlog';
