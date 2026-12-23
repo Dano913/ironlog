@@ -25,9 +25,6 @@ import {
   type RoutineTemplate,
 } from '../types/gym';
 import {
-  calcSessionCompletedSets,
-  calcSessionVolume,
-  formatNumber,
   getLastExercisePerformance,
   getWeekDates,
   toISODate,
@@ -83,8 +80,6 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
       (s) => dateSet.has(s.date) && s.status === 'completed'
     );
     const completedDays = new Set(weekSessions.map((s) => s.date)).size;
-    const totalVolume = weekSessions.reduce((acc, s) => acc + calcSessionVolume(s), 0);
-    const totalSets = weekSessions.reduce((acc, s) => acc + calcSessionCompletedSets(s), 0);
     const byDateGym = new Map<string, (typeof weekSessions)[number]>();
     const byDateHome = new Map<string, (typeof weekSessions)[number]>();
     for (const s of weekSessions) {
@@ -96,10 +91,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
       }
     }
     return {
-      sessionsCount: weekSessions.length,
       completedDays,
-      totalVolume: Math.round(totalVolume),
-      totalSets,
       byDateGym,
       byDateHome,
     };
@@ -154,8 +146,8 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
     <div className="space-y-4 pb-28 md:pb-12">
       {/* Resumen semanal compacto + selector Gimnasio / Casa y Cardio */}
       <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-        <div className="p-4 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="p-4 space-y-2.5">
+          <div className="flex items-baseline justify-between gap-2">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-dim)]">
                 Esta semana
@@ -164,20 +156,9 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ onOpenDay }) => {
                 {weekStats.completedDays} / {state.settings.weeklyGoalDays} días completados
               </h2>
             </div>
-
-            <div className="flex items-center gap-5 text-xs tabular-nums">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[var(--text-dim)]">Volumen</span>
-                <span className="text-sm font-bold text-[var(--accent-text)]">
-                  {formatNumber(weekStats.totalVolume)}{' '}
-                  <span className="text-[11px] font-normal text-[var(--text-muted)]">{unit}</span>
-                </span>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[var(--text-dim)]">Series</span>
-                <span className="text-sm font-bold text-[var(--text)]">{weekStats.totalSets}</span>
-              </div>
-            </div>
+            <span className="text-xs font-semibold text-[var(--accent-text)] tabular-nums">
+              {goalPct}%
+            </span>
           </div>
 
           <div className="h-1.5 w-full rounded-full bg-[var(--surface-2)] overflow-hidden">
