@@ -100,7 +100,7 @@ const IronLogShell: React.FC = () => {
       <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 border-r border-[var(--border)] bg-[var(--surface)] px-3.5 py-5 z-30">
         <div className="flex items-center gap-2.5 px-2 mb-7">
           <img
-            src="./icon-192.png?v=4"
+            src="./icon-192.png?v=5"
             alt="Kova"
             className="w-9 h-9 rounded-[var(--radius-sm)] border border-[var(--border)]"
           />
@@ -216,7 +216,7 @@ const IronLogShell: React.FC = () => {
         <header className="md:hidden sticky top-0 z-30 bg-[var(--surface)] border-b border-[var(--border)] px-4 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src="./icon-192.png?v=4"
+              src="./icon-192.png?v=5"
               alt="Kova"
               className="w-7 h-7 rounded-[var(--radius-sm)] border border-[var(--border)] shrink-0"
             />
