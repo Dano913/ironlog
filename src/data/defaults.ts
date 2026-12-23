@@ -7,7 +7,7 @@ import type {
   WeeklySchedule,
   WorkoutSession,
 } from '../types/gym';
-import { addDaysISO, toISODate } from '../utils/calculations.ts';
+import { addDaysISO, getWeekDates, toISODate } from '../utils/calculations.ts';
 
 export const ROUTINE_COLOR_STYLES: Record<
   RoutineColor,
@@ -240,16 +240,15 @@ export const DEFAULT_HOME_SCHEDULE: WeeklySchedule = {
 export function createDemoSessions(): WorkoutSession[] {
   const today = toISODate();
   const makeSession = (
-    daysAgo: number,
+    date: string,
     routineId: string,
     routineName: string,
     durationMin: number,
     exercises: { exerciseId: string; restSec: number; sets: [number, number][] }[]
   ): WorkoutSession => {
-    const date = addDaysISO(today, -daysAgo);
-    const startTs = new Date(date + 'T18:00:00').getTime();
+    const startTs = new Date(date + 'T19:00:00').getTime();
     return {
-      id: `demo_s_${daysAgo}_${routineId}`,
+      id: `demo_s_${date}_${routineId}`,
       date,
       startedAt: startTs,
       finishedAt: startTs + durationMin * 60 * 1000,
@@ -258,11 +257,11 @@ export function createDemoSessions(): WorkoutSession[] {
       routineName,
       status: 'completed',
       exercises: exercises.map((ex, i) => ({
-        id: `demo_ex_${daysAgo}_${i}`,
+        id: `demo_ex_${date}_${i}`,
         exerciseId: ex.exerciseId,
         restSec: ex.restSec,
         sets: ex.sets.map(([w, r], j) => ({
-          id: `demo_set_${daysAgo}_${i}_${j}`,
+          id: `demo_set_${date}_${i}_${j}`,
           weight: w,
           reps: r,
           completed: true,
@@ -271,61 +270,216 @@ export function createDemoSessions(): WorkoutSession[] {
     };
   };
 
-  return [
-    // Semana -4
-    makeSession(27, 'rt_hib_pecho', 'Híbrido · Pecho, Tríceps y Lateral', 78, [
-      { exerciseId: 'ex_incline_machine', restSec: 150, sets: [[65, 8], [65, 8], [65, 7]] },
-      { exerciseId: 'ex_chest_press_machine', restSec: 150, sets: [[70, 8], [70, 8], [67.5, 8]] },
-      { exerciseId: 'ex_lateral_cable', restSec: 75, sets: [[10, 14], [10, 13], [10, 12]] },
-      { exerciseId: 'ex_tricep_pushdown', restSec: 75, sets: [[22.5, 12], [22.5, 11], [22.5, 10]] },
-    ]),
-    makeSession(25, 'rt_hib_espalda', 'Híbrido · Espalda, Bíceps y Posterior', 80, [
-      { exerciseId: 'ex_lat_pulldown', restSec: 120, sets: [[57.5, 10], [57.5, 9], [57.5, 9]] },
-      { exerciseId: 'ex_tbar_row', restSec: 150, sets: [[55, 8], [55, 8], [55, 7]] },
-      { exerciseId: 'ex_barbell_curl', restSec: 90, sets: [[27.5, 10], [27.5, 9], [27.5, 8]] },
-    ]),
-    // Semana -3
-    makeSession(20, 'rt_hib_pecho', 'Híbrido · Pecho, Tríceps y Lateral', 82, [
-      { exerciseId: 'ex_incline_machine', restSec: 150, sets: [[67.5, 8], [67.5, 8], [67.5, 7]] },
-      { exerciseId: 'ex_chest_press_machine', restSec: 150, sets: [[72.5, 8], [72.5, 8], [70, 8]] },
-      { exerciseId: 'ex_lateral_cable', restSec: 75, sets: [[10, 15], [10, 14], [10, 13]] },
-      { exerciseId: 'ex_tricep_pushdown', restSec: 75, sets: [[25, 12], [25, 11], [25, 10]] },
-    ]),
-    makeSession(17, 'rt_hib_pierna_post', 'Híbrido · Pierna Completa y Abs', 76, [
-      { exerciseId: 'ex_hack_squat', restSec: 180, sets: [[85, 8], [85, 8], [85, 7]] },
-      { exerciseId: 'ex_leg_curl', restSec: 120, sets: [[50, 10], [50, 10], [50, 9]] },
-      { exerciseId: 'ex_leg_ext', restSec: 120, sets: [[60, 12], [60, 11], [60, 10]] },
-    ]),
-    // Semana -2
-    makeSession(13, 'rt_hib_pecho', 'Híbrido · Pecho, Tríceps y Lateral', 84, [
-      { exerciseId: 'ex_incline_machine', restSec: 150, sets: [[70, 8], [70, 8], [70, 7]] },
-      { exerciseId: 'ex_chest_press_machine', restSec: 150, sets: [[75, 8], [75, 8], [72.5, 8]] },
-      { exerciseId: 'ex_lateral_cable', restSec: 75, sets: [[12.5, 12], [12.5, 12], [12.5, 11]] },
-      { exerciseId: 'ex_tricep_pushdown', restSec: 75, sets: [[25, 12], [25, 12], [25, 11]] },
-    ]),
-    makeSession(11, 'rt_hib_espalda', 'Híbrido · Espalda, Bíceps y Posterior', 83, [
-      { exerciseId: 'ex_lat_pulldown', restSec: 120, sets: [[60, 10], [60, 10], [60, 9]] },
-      { exerciseId: 'ex_tbar_row', restSec: 150, sets: [[60, 8], [60, 8], [60, 7]] },
-      { exerciseId: 'ex_barbell_curl', restSec: 90, sets: [[30, 10], [30, 9], [30, 8]] },
-    ]),
-    makeSession(9, 'rt_hib_pierna_post', 'Híbrido · Pierna Completa y Abs', 79, [
-      { exerciseId: 'ex_hack_squat', restSec: 180, sets: [[90, 8], [90, 8], [90, 7]] },
-      { exerciseId: 'ex_leg_curl', restSec: 120, sets: [[55, 10], [55, 10], [55, 9]] },
-      { exerciseId: 'ex_leg_ext', restSec: 120, sets: [[65, 12], [65, 11], [65, 10]] },
-    ]),
-    // Esta semana / última semana
-    makeSession(5, 'rt_hib_pecho', 'Híbrido · Pecho, Tríceps y Lateral', 85, [
-      { exerciseId: 'ex_incline_machine', restSec: 150, sets: [[72.5, 8], [72.5, 8], [72.5, 7]] },
-      { exerciseId: 'ex_chest_press_machine', restSec: 150, sets: [[77.5, 8], [77.5, 8], [75, 8]] },
-      { exerciseId: 'ex_lateral_cable', restSec: 75, sets: [[12.5, 14], [12.5, 13], [12.5, 12]] },
-      { exerciseId: 'ex_tricep_pushdown', restSec: 75, sets: [[27.5, 12], [27.5, 11], [27.5, 10]] },
-    ]),
-    makeSession(2, 'rt_hib_espalda', 'Híbrido · Espalda, Bíceps y Posterior', 82, [
-      { exerciseId: 'ex_lat_pulldown', restSec: 120, sets: [[62.5, 10], [62.5, 9], [62.5, 9]] },
-      { exerciseId: 'ex_tbar_row', restSec: 150, sets: [[62.5, 8], [62.5, 8], [62.5, 7]] },
-      { exerciseId: 'ex_barbell_curl', restSec: 90, sets: [[30, 10], [30, 10], [30, 9]] },
-    ]),
-  ];
+  const sessions: WorkoutSession[] = [];
+
+  // 4 semanas progresivas (L, M, X, V = 4 días de gimnasio por semana)
+  for (let w = 3; w >= 0; w--) {
+    const step = 3 - w; // 0, 1, 2, 3 (sobrecarga progresiva semanal)
+    const weekDates = getWeekDates(addDaysISO(today, -w * 7));
+    const mon = weekDates[0];
+    const tue = weekDates[1];
+    const wed = weekDates[2];
+    const fri = weekDates[4];
+
+    if (mon <= today) {
+      sessions.push(
+        makeSession(mon, 'rt_hib_pecho', 'Híbrido · Pecho, Tríceps y Lateral', 82, [
+          {
+            exerciseId: 'ex_incline_machine',
+            restSec: 180,
+            sets: [
+              [65 + step * 2.5, 8],
+              [65 + step * 2.5, 8],
+              [65 + step * 2.5, 7],
+            ],
+          },
+          {
+            exerciseId: 'ex_chest_press_machine',
+            restSec: 180,
+            sets: [
+              [70 + step * 2.5, 8],
+              [70 + step * 2.5, 8],
+              [67.5 + step * 2.5, 8],
+            ],
+          },
+          {
+            exerciseId: 'ex_chest_fly_cable',
+            restSec: 120,
+            sets: [
+              [17.5 + step * 1, 12],
+              [17.5 + step * 1, 11],
+              [17.5 + step * 1, 10],
+            ],
+          },
+          {
+            exerciseId: 'ex_lateral_cable',
+            restSec: 120,
+            sets: [
+              [10 + (step >= 2 ? 2.5 : 0), 13],
+              [10 + (step >= 2 ? 2.5 : 0), 12],
+              [10 + (step >= 2 ? 2.5 : 0), 12],
+            ],
+          },
+          {
+            exerciseId: 'ex_overhead_tricep',
+            restSec: 120,
+            sets: [
+              [22.5 + step * 2.5, 11],
+              [22.5 + step * 2.5, 10],
+              [22.5 + step * 2.5, 10],
+            ],
+          },
+        ])
+      );
+    }
+
+    if (tue <= today) {
+      sessions.push(
+        makeSession(tue, 'rt_hib_espalda', 'Híbrido · Espalda, Bíceps y Posterior', 84, [
+          {
+            exerciseId: 'ex_tbar_row',
+            restSec: 180,
+            sets: [
+              [55 + step * 2.5, 8],
+              [55 + step * 2.5, 8],
+              [55 + step * 2.5, 7],
+            ],
+          },
+          {
+            exerciseId: 'ex_lat_pulldown',
+            restSec: 180,
+            sets: [
+              [57.5 + step * 2.5, 10],
+              [57.5 + step * 2.5, 9],
+              [57.5 + step * 2.5, 9],
+            ],
+          },
+          {
+            exerciseId: 'ex_seated_row',
+            restSec: 120,
+            sets: [
+              [52.5 + step * 2.5, 10],
+              [52.5 + step * 2.5, 10],
+              [52.5 + step * 2.5, 9],
+            ],
+          },
+          {
+            exerciseId: 'ex_rear_delt_prone',
+            restSec: 120,
+            sets: [
+              [8 + (step >= 2 ? 2 : 0), 14],
+              [8 + (step >= 2 ? 2 : 0), 13],
+              [8 + (step >= 2 ? 2 : 0), 12],
+            ],
+          },
+          {
+            exerciseId: 'ex_barbell_curl',
+            restSec: 120,
+            sets: [
+              [27.5 + step * 1.25, 10],
+              [27.5 + step * 1.25, 9],
+              [27.5 + step * 1.25, 9],
+            ],
+          },
+        ])
+      );
+    }
+
+    if (wed <= today) {
+      sessions.push(
+        makeSession(wed, 'rt_hib_pierna_ant', 'Híbrido · Torso F2, Hombro y Abdomen', 66, [
+          {
+            exerciseId: 'ex_incline_db',
+            restSec: 150,
+            sets: [
+              [24 + step * 2, 10],
+              [24 + step * 2, 9],
+              [24 + step * 2, 9],
+            ],
+          },
+          {
+            exerciseId: 'ex_lat_pulldown',
+            restSec: 150,
+            sets: [
+              [60 + step * 2.5, 8],
+              [60 + step * 2.5, 8],
+              [60 + step * 2.5, 7],
+            ],
+          },
+          {
+            exerciseId: 'ex_shoulder_press_machine',
+            restSec: 120,
+            sets: [
+              [40 + step * 2.5, 9],
+              [40 + step * 2.5, 8],
+            ],
+          },
+          {
+            exerciseId: 'ex_tricep_pushdown',
+            restSec: 120,
+            sets: [
+              [25 + step * 2.5, 11],
+              [25 + step * 2.5, 10],
+            ],
+          },
+          {
+            exerciseId: 'ex_cable_crunch',
+            restSec: 90,
+            sets: [
+              [35 + step * 2.5, 14],
+              [35 + step * 2.5, 13],
+              [35 + step * 2.5, 12],
+            ],
+          },
+        ])
+      );
+    }
+
+    if (fri <= today) {
+      sessions.push(
+        makeSession(fri, 'rt_hib_pierna_post', 'Híbrido · Pierna Completa + Abdomen', 78, [
+          {
+            exerciseId: 'ex_hack_squat',
+            restSec: 180,
+            sets: [
+              [80 + step * 5, 8],
+              [80 + step * 5, 8],
+              [80 + step * 5, 7],
+            ],
+          },
+          {
+            exerciseId: 'ex_leg_ext',
+            restSec: 120,
+            sets: [
+              [60 + step * 2.5, 12],
+              [60 + step * 2.5, 11],
+              [60 + step * 2.5, 10],
+            ],
+          },
+          {
+            exerciseId: 'ex_leg_curl',
+            restSec: 120,
+            sets: [
+              [50 + step * 2.5, 10],
+              [50 + step * 2.5, 10],
+              [50 + step * 2.5, 9],
+            ],
+          },
+          {
+            exerciseId: 'ex_calf_raise',
+            restSec: 90,
+            sets: [
+              [65 + step * 5, 13],
+              [65 + step * 5, 12],
+              [65 + step * 5, 12],
+            ],
+          },
+        ])
+      );
+    }
+  }
+
+  return sessions;
 }
 
 export function createDemoBodyLogs(): BodyMeasurement[] {
