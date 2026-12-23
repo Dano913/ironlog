@@ -19,6 +19,7 @@ import { TodayView } from './components/TodayView';
 import { WeeklyView } from './components/WeeklyView';
 import { GymProvider } from './context/GymContext';
 import { useGym } from './context/useGym';
+import { useTimers } from './context/useTimers';
 import type { ActiveTab } from './types/gym';
 import { formatDuration, toISODate } from './utils/calculations';
 import { SESSION_KEYS, readSessionValue } from './utils/syncCrypto';
@@ -42,15 +43,14 @@ const NAV_ITEMS: {
 ];
 
 const IronLogShell: React.FC = () => {
+  const { state, cloudSyncStatus } = useGym();
   const {
-    state,
-    cloudSyncStatus,
     timerBarOpen,
     setTimerBarOpen,
     workoutTimer,
     exerciseTimer,
     getLiveWorkoutTimer,
-  } = useGym();
+  } = useTimers();
   const [tab, setTab] = useState<ActiveTab>('today');
   const [selectedDate, setSelectedDate] = useState<string>(() => toISODate());
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);

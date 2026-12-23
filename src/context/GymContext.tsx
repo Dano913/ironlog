@@ -1,16 +1,5 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  createInitialState,
-  DEFAULT_EXERCISES,
-  DEFAULT_HOME_SCHEDULE,
-  DEFAULT_ROUTINES,
-} from '../data/defaults';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createInitialState, DEFAULT_HOME_SCHEDULE } from '../data/defaults';
 import type {
   BodyMeasurement,
   DayOfWeek,
@@ -24,27 +13,29 @@ import type {
   WorkoutSession,
   WorkoutSet,
 } from '../types/gym';
-import { getLastExercisePerformance, playTimerBeep, uid } from '../utils/calculations';
+import { getLastExercisePerformance, uid } from '../utils/calculations';
+import {
+  applySchedulePresetToState,
+  buildSessionFromRoutine,
+  deleteRoutineFromState,
+  duplicateRoutineInState,
+  mapSessionExercise,
+  upsertBodyLog,
+} from '../utils/gymMutations';
 import { normalizeState } from '../utils/state';
-import { pullCloudSync, pushCloudSync } from '../utils/sync';
 import {
   SESSION_KEYS,
   assertSupportedSchemaVersion,
   readSessionValue,
   writeSessionValue,
 } from '../utils/syncCrypto';
-import {
-  GymContext,
-  type CloudSyncStatus,
-  type ExerciseTimerState,
-  type GymContextValue,
-  type WorkoutTimerState,
-} from './useGym';
+import { DEFAULT_EXERCISE_SEC, DEFAULT_WORKOUT_SEC } from '../utils/timers';
+import { TimerProvider } from './TimerContext';
+import { LEGACY_SYNC_KEY_SESSION, useCloudSync } from './useCloudSync';
+import { GymContext, type GymContextValue } from './useGym';
+import type { TimerBridge } from './useTimers';
 
 const STORAGE_KEY = 'ironlog_gym_tracker_v2';
-const LEGACY_SYNC_KEY_SESSION = 'pos_kova_sync_key';
-const DEFAULT_WORKOUT_SEC = 90 * 60; // 90 min
-const DEFAULT_EXERCISE_SEC = 15 * 60; // 15 min
 
 function applySessionSecrets(state: GymAppState): GymAppState {
   const sessionKey =
@@ -74,12 +65,9 @@ function loadState(): GymAppState {
 
 export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setStateRaw] = useState<GymAppState>(loadState);
-  const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>('idle');
-  const [cloudSyncMessage, setCloudSyncMessage] = useState<string | null>(null);
-  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
-  const skipNextAutoPushRef = useRef(true);
-  const syncVersionRef = useRef<number | null>(null);
   const stateRef = useRef(state);
+  const timerBridgeRef = useRef<TimerBridge | null>(null);
+
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
@@ -94,59 +82,20 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     []
   );
 
-  const defaultWorkoutSec = state.settings.defaultWorkoutSec ?? DEFAULT_WORKOUT_SEC;
-  const defaultExerciseSec = state.settings.defaultExerciseSec ?? DEFAULT_EXERCISE_SEC;
-
-  // Dual Countdown Timers State
-  const [timerBarOpen, setTimerBarOpen] = useState(false);
-  const [timerNowMs, setTimerNowMs] = useState(() => Date.now());
-
-  const [workoutTimer, setWorkoutTimer] = useState<WorkoutTimerState>(() => ({
-    sessionId: null,
-    running: false,
-    targetSec: state.settings.defaultWorkoutSec ?? DEFAULT_WORKOUT_SEC,
-    accumulatedSec: 0,
-    startedAtMs: null,
-  }));
-
-  const [exerciseTimer, setExerciseTimer] = useState<ExerciseTimerState>(() => ({
-    sessionId: null,
-    workoutExerciseId: null,
-    exerciseName: 'Ejercicio',
-    phase: 'idle',
-    running: false,
-    targetSec: state.settings.defaultExerciseSec ?? DEFAULT_EXERCISE_SEC,
-    setAccumulatedSec: 0,
-    restAccumulatedSec: 0,
-    lapAccumulatedSec: 0,
-    startedAtMs: null,
-  }));
-
-  const workoutTimerRef = useRef(workoutTimer);
-  useEffect(() => {
-    workoutTimerRef.current = workoutTimer;
-  }, [workoutTimer]);
-
-  const exerciseTimerRef = useRef(exerciseTimer);
-  useEffect(() => {
-    exerciseTimerRef.current = exerciseTimer;
-  }, [exerciseTimer]);
-
   // Persist locally (la clave de sync solo vive en la sesión de la pestaña)
   useEffect(() => {
     writeSessionValue(SESSION_KEYS.syncPassphrase, state.settings.syncKey?.trim() ?? '');
     try {
-      const persisted = {
-        ...state,
-        settings: { ...state.settings, syncKey: undefined },
-      };
+      const persisted = { ...state, settings: { ...state.settings, syncKey: undefined } };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
     } catch {
       // Ignore quota errors
     }
   }, [state]);
 
-  // --- Helper: commit timer snapshots into session state ---
+  const { cloudSyncStatus, cloudSyncMessage, lastSyncedAt, syncCloud, disconnectCloudSync } =
+    useCloudSync({ state, stateRef, setStateRaw, setState });
+
   const commitWorkoutToSession = useCallback(
     (sessionId: string | null, elapsedSec: number, targetDurationSec?: number) => {
       if (!sessionId) return;
@@ -179,234 +128,18 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!sessionId || !workoutExerciseId) return;
       setState((prev) => ({
         ...prev,
-        sessions: prev.sessions.map((s) =>
-          s.id === sessionId
-            ? {
-                ...s,
-                exercises: s.exercises.map((ex) =>
-                  ex.id === workoutExerciseId
-                    ? {
-                        ...ex,
-                        setTimeSec: Math.max(0, Math.floor(setSec)),
-                        restTimeSec: Math.max(0, Math.floor(restSec)),
-                        ...(targetDurationSec !== undefined
-                          ? { targetDurationSec: Math.max(30, Math.floor(targetDurationSec)) }
-                          : {}),
-                      }
-                    : ex
-                ),
-              }
-            : s
-        ),
+        sessions: mapSessionExercise(prev.sessions, sessionId, workoutExerciseId, (ex) => ({
+          ...ex,
+          setTimeSec: Math.max(0, Math.floor(setSec)),
+          restTimeSec: Math.max(0, Math.floor(restSec)),
+          ...(targetDurationSec !== undefined
+            ? { targetDurationSec: Math.max(30, Math.floor(targetDurationSec)) }
+            : {}),
+        })),
       }));
     },
     [setState]
   );
-
-  // Tick every 500ms while either countdown is running & auto-stop + chime at 00:00
-  const anyTimerRunning = workoutTimer.running || exerciseTimer.running;
-  useEffect(() => {
-    if (!anyTimerRunning) return;
-    const id = window.setInterval(() => {
-      const now = Date.now();
-      setTimerNowMs(now);
-
-      const wt = workoutTimerRef.current;
-      if (wt.running && wt.startedAtMs) {
-        const delta = Math.max(0, Math.floor((now - wt.startedAtMs) / 1000));
-        if (wt.accumulatedSec + delta >= wt.targetSec) {
-          const finalElapsed = wt.targetSec;
-          commitWorkoutToSession(wt.sessionId, finalElapsed, wt.targetSec);
-          setWorkoutTimer({
-            ...wt,
-            running: false,
-            accumulatedSec: finalElapsed,
-            startedAtMs: null,
-          });
-          if (stateRef.current.settings.restSoundEnabled) playTimerBeep();
-        }
-      }
-
-      const et = exerciseTimerRef.current;
-      if (et.running && et.startedAtMs) {
-        const delta = Math.max(0, Math.floor((now - et.startedAtMs) / 1000));
-        const spent = et.setAccumulatedSec + et.restAccumulatedSec + delta;
-        if (spent >= et.targetSec) {
-          const overflow = spent - et.targetSec;
-          const clampedDelta = Math.max(0, delta - overflow);
-          const nextSet = et.setAccumulatedSec + (et.phase === 'set' ? clampedDelta : 0);
-          const nextRest = et.restAccumulatedSec + (et.phase === 'rest' ? clampedDelta : 0);
-          commitExerciseToSession(et.sessionId, et.workoutExerciseId, nextSet, nextRest, et.targetSec);
-          setExerciseTimer({
-            ...et,
-            running: false,
-            setAccumulatedSec: nextSet,
-            restAccumulatedSec: nextRest,
-            lapAccumulatedSec: et.lapAccumulatedSec + clampedDelta,
-            startedAtMs: null,
-          });
-          if (stateRef.current.settings.restSoundEnabled) playTimerBeep();
-        }
-      }
-    }, 500);
-    return () => window.clearInterval(id);
-  }, [anyTimerRunning, commitWorkoutToSession, commitExerciseToSession]);
-
-  const disconnectCloudSync = useCallback(() => {
-    writeSessionValue(SESSION_KEYS.syncToken, '');
-    writeSessionValue(SESSION_KEYS.syncPassphrase, '');
-    writeSessionValue(LEGACY_SYNC_KEY_SESSION, '');
-    syncVersionRef.current = null;
-    skipNextAutoPushRef.current = true;
-    setCloudSyncStatus('idle');
-    setCloudSyncMessage(null);
-    setLastSyncedAt(null);
-    setState((prev) => ({
-      ...prev,
-      settings: { ...prev.settings, syncKey: '', autoCloudSync: false },
-    }));
-  }, [setState]);
-
-  const syncCloud = useCallback(
-    async (mode: 'push' | 'pull' | 'auto'): Promise<{ ok: boolean; msg: string }> => {
-      const current = stateRef.current;
-      const key = current.settings.syncKey?.trim() ?? '';
-      const token = readSessionValue(SESSION_KEYS.syncToken).trim();
-      if (!token) {
-        const msg = 'Empareja este dispositivo en Ajustes con un código de un solo uso.';
-        setCloudSyncStatus('error');
-        setCloudSyncMessage(msg);
-        return { ok: false, msg };
-      }
-      if (key.length < 6) {
-        const msg = 'Introduce una clave de sincronización (mín. 6 caracteres).';
-        setCloudSyncStatus('error');
-        setCloudSyncMessage(msg);
-        return { ok: false, msg };
-      }
-
-      setCloudSyncStatus('syncing');
-      setCloudSyncMessage('Sincronizando...');
-
-      if (mode === 'push') {
-        if (syncVersionRef.current === null) {
-          const probe = await pullCloudSync(token, key);
-          if (probe.ok) {
-            syncVersionRef.current = probe.notFound ? 0 : (probe.version ?? 0);
-          } else {
-            setCloudSyncStatus('error');
-            setCloudSyncMessage(probe.error ?? 'Error de conexión');
-            return { ok: false, msg: probe.error ?? 'Error al conectar con Personal OS.' };
-          }
-        }
-        const res = await pushCloudSync(token, key, current, syncVersionRef.current ?? 0);
-        if (res.ok) {
-          syncVersionRef.current = res.version ?? syncVersionRef.current;
-          setCloudSyncStatus('synced');
-          setLastSyncedAt(Date.now());
-          setCloudSyncMessage('Subido a Personal OS');
-          return { ok: true, msg: 'Datos subidos a Personal OS correctamente.' };
-        }
-        setCloudSyncStatus('error');
-        setCloudSyncMessage(res.error ?? 'Error al subir');
-        return { ok: false, msg: res.error ?? 'No se pudo subir a Personal OS.' };
-      }
-
-      const pulled = await pullCloudSync(token, key);
-      if (!pulled.ok) {
-        setCloudSyncStatus('error');
-        setCloudSyncMessage(pulled.error ?? 'Error de conexión');
-        return { ok: false, msg: pulled.error ?? 'Error al conectar con Personal OS.' };
-      }
-
-      if (pulled.notFound || !pulled.state) {
-        if (mode === 'auto') {
-          const pushed = await pushCloudSync(token, key, current, 0);
-          if (pushed.ok) {
-            syncVersionRef.current = pushed.version ?? null;
-            setCloudSyncStatus('synced');
-            setLastSyncedAt(Date.now());
-            setCloudSyncMessage('Primera copia subida');
-            return { ok: true, msg: 'Primera copia subida a Personal OS.' };
-          }
-          setCloudSyncStatus('error');
-          setCloudSyncMessage(pushed.error ?? 'Error al subir');
-          return { ok: false, msg: pushed.error ?? 'Error al subir.' };
-        }
-        setCloudSyncStatus('idle');
-        setCloudSyncMessage('No hay datos guardados aún con esta clave');
-        return { ok: false, msg: 'No existen datos en Personal OS con esa clave todavía.' };
-      }
-
-      const remoteUpdated = pulled.state.updatedAt ?? 0;
-      const localUpdated = current.updatedAt ?? 0;
-
-      if (mode === 'pull' || remoteUpdated > localUpdated) {
-        skipNextAutoPushRef.current = true;
-        syncVersionRef.current = pulled.version ?? null;
-        setStateRaw(normalizeState(pulled.state, current.settings));
-        setCloudSyncStatus('synced');
-        setLastSyncedAt(Date.now());
-        setCloudSyncMessage(pulled.legacyPlaintext ? 'Actualizado (se migrará a cifrado al subir)' : 'Actualizado desde Personal OS');
-        return {
-          ok: true,
-          msg: pulled.legacyPlaintext
-            ? 'Datos descargados; pulsa Subir para migrarlos a formato cifrado.'
-            : 'Datos descargados y sincronizados desde Personal OS.',
-        };
-      }
-
-      if (mode === 'auto' && localUpdated > remoteUpdated) {
-        const pushed = await pushCloudSync(token, key, current, pulled.version ?? 0);
-        if (pushed.ok) {
-          syncVersionRef.current = pushed.version ?? syncVersionRef.current;
-          setCloudSyncStatus('synced');
-          setLastSyncedAt(Date.now());
-          setCloudSyncMessage('Sincronizado');
-          return { ok: true, msg: 'Sincronizado con Personal OS.' };
-        }
-        setCloudSyncStatus('error');
-        setCloudSyncMessage(pushed.error ?? 'Error al subir');
-        return { ok: false, msg: pushed.error ?? 'Error al subir.' };
-      }
-
-      syncVersionRef.current = pulled.version ?? syncVersionRef.current;
-      skipNextAutoPushRef.current = true;
-      setCloudSyncStatus('synced');
-      setLastSyncedAt(Date.now());
-      setCloudSyncMessage('Al día');
-      return { ok: true, msg: 'Tus datos ya están al día.' };
-    },
-    []
-  );
-
-  useEffect(() => {
-    if (
-      stateRef.current.settings.autoCloudSync &&
-      (stateRef.current.settings.syncKey?.trim().length ?? 0) >= 6 &&
-      readSessionValue(SESSION_KEYS.syncToken).trim()
-    ) {
-      void syncCloud('auto');
-    }
-  }, [syncCloud]);
-
-  useEffect(() => {
-    if (skipNextAutoPushRef.current) {
-      skipNextAutoPushRef.current = false;
-      return;
-    }
-    if (
-      !state.settings.autoCloudSync ||
-      (state.settings.syncKey?.trim().length ?? 0) < 6 ||
-      !readSessionValue(SESSION_KEYS.syncToken).trim()
-    ) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      void syncCloud('push');
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [state, syncCloud]);
 
   const exerciseMap = useMemo(() => {
     const m = new Map<string, Exercise>();
@@ -420,483 +153,6 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return m;
   }, [state.routines]);
 
-  // --- Live Countdown Readers ---
-  const getLiveWorkoutTimer = useCallback(
-    (sessionId?: string | null) => {
-      const wt = workoutTimer;
-      if (sessionId && wt.sessionId !== sessionId) {
-        const found = state.sessions.find((s) => s.id === sessionId);
-        const targetSec = found?.targetDurationSec ?? defaultWorkoutSec;
-        const elapsedSec = found?.elapsedSec ?? 0;
-        const remainingSec = Math.max(0, targetSec - elapsedSec);
-        return { elapsedSec, targetSec, remainingSec, isDone: remainingSec <= 0 };
-      }
-      const delta =
-        wt.running && wt.startedAtMs
-          ? Math.max(0, Math.floor((timerNowMs - wt.startedAtMs) / 1000))
-          : 0;
-      const elapsedSec = Math.min(wt.targetSec, wt.accumulatedSec + delta);
-      const remainingSec = Math.max(0, wt.targetSec - elapsedSec);
-      return {
-        elapsedSec,
-        targetSec: wt.targetSec,
-        remainingSec,
-        isDone: remainingSec <= 0,
-      };
-    },
-    [workoutTimer, timerNowMs, state.sessions, defaultWorkoutSec]
-  );
-
-  const getLiveExerciseTimer = useCallback(
-    (
-      sessionId: string,
-      workoutExerciseId: string,
-      fallbackTargetSec?: number,
-      fallbackSetSec = 0,
-      fallbackRestSec = 0
-    ) => {
-      const et = exerciseTimer;
-      const isActive = et.sessionId === sessionId && et.workoutExerciseId === workoutExerciseId;
-      if (!isActive) {
-        const targetSec = fallbackTargetSec ?? defaultExerciseSec;
-        const spentSec = fallbackSetSec + fallbackRestSec;
-        const remainingSec = Math.max(0, targetSec - spentSec);
-        return {
-          targetSec,
-          setSec: fallbackSetSec,
-          restSec: fallbackRestSec,
-          spentSec,
-          remainingSec,
-          lapSec: 0,
-          isDone: remainingSec <= 0,
-          isActive: false,
-        };
-      }
-      const delta =
-        et.running && et.startedAtMs
-          ? Math.max(0, Math.floor((timerNowMs - et.startedAtMs) / 1000))
-          : 0;
-      const rawSpent = et.setAccumulatedSec + et.restAccumulatedSec + delta;
-      const clampedDelta =
-        rawSpent > et.targetSec ? Math.max(0, delta - (rawSpent - et.targetSec)) : delta;
-      const setSec = et.setAccumulatedSec + (et.phase === 'set' ? clampedDelta : 0);
-      const restSec = et.restAccumulatedSec + (et.phase === 'rest' ? clampedDelta : 0);
-      const spentSec = setSec + restSec;
-      const remainingSec = Math.max(0, et.targetSec - spentSec);
-      const lapSec = et.lapAccumulatedSec + clampedDelta;
-      return {
-        targetSec: et.targetSec,
-        setSec,
-        restSec,
-        spentSec,
-        remainingSec,
-        lapSec,
-        isDone: remainingSec <= 0,
-        isActive: true,
-      };
-    },
-    [exerciseTimer, timerNowMs, defaultExerciseSec]
-  );
-
-  // --- Countdown 1 Controls (Full Workout) ---
-  const toggleWorkoutTimer = useCallback(
-    (targetSessionId?: string | null) => {
-      const now = Date.now();
-      const prev = workoutTimerRef.current;
-      const resolvedId = targetSessionId !== undefined ? targetSessionId : prev.sessionId;
-
-      if (resolvedId !== prev.sessionId) {
-        if (prev.sessionId) {
-          const oldDelta =
-            prev.running && prev.startedAtMs
-              ? Math.max(0, Math.floor((now - prev.startedAtMs) / 1000))
-              : 0;
-          commitWorkoutToSession(
-            prev.sessionId,
-            Math.min(prev.targetSec, prev.accumulatedSec + oldDelta),
-            prev.targetSec
-          );
-        }
-        const sess = resolvedId
-          ? stateRef.current.sessions.find((s) => s.id === resolvedId)
-          : undefined;
-        const targetSec =
-          sess?.targetDurationSec ?? stateRef.current.settings.defaultWorkoutSec ?? DEFAULT_WORKOUT_SEC;
-        const elapsed = Math.min(targetSec, sess?.elapsedSec ?? 0);
-        const startElapsed = elapsed >= targetSec ? 0 : elapsed;
-        setWorkoutTimer({
-          sessionId: resolvedId,
-          running: true,
-          targetSec,
-          accumulatedSec: startElapsed,
-          startedAtMs: now,
-        });
-        setTimerBarOpen(true);
-        return;
-      }
-
-      if (prev.running) {
-        const delta = prev.startedAtMs ? Math.max(0, Math.floor((now - prev.startedAtMs) / 1000)) : 0;
-        const nextAcc = Math.min(prev.targetSec, prev.accumulatedSec + delta);
-        commitWorkoutToSession(prev.sessionId, nextAcc, prev.targetSec);
-        setWorkoutTimer({
-          ...prev,
-          running: false,
-          accumulatedSec: nextAcc,
-          startedAtMs: null,
-        });
-      } else {
-        // If finished at 00:00, restart full target
-        const startAcc = prev.accumulatedSec >= prev.targetSec ? 0 : prev.accumulatedSec;
-        setWorkoutTimer({
-          ...prev,
-          running: true,
-          accumulatedSec: startAcc,
-          startedAtMs: now,
-        });
-        setTimerBarOpen(true);
-      }
-    },
-    [commitWorkoutToSession]
-  );
-
-  const resetWorkoutTimer = useCallback(
-    (targetSessionId?: string | null) => {
-      const prev = workoutTimerRef.current;
-      const resolvedId = targetSessionId !== undefined ? targetSessionId : prev.sessionId;
-      const sess = resolvedId
-        ? stateRef.current.sessions.find((s) => s.id === resolvedId)
-        : undefined;
-      const targetSec =
-        resolvedId === prev.sessionId
-          ? prev.targetSec
-          : sess?.targetDurationSec ??
-            stateRef.current.settings.defaultWorkoutSec ??
-            DEFAULT_WORKOUT_SEC;
-      commitWorkoutToSession(resolvedId, 0, targetSec);
-      setWorkoutTimer({
-        sessionId: resolvedId,
-        running: false,
-        targetSec,
-        accumulatedSec: 0,
-        startedAtMs: null,
-      });
-    },
-    [commitWorkoutToSession]
-  );
-
-  const setWorkoutRemainingSec = useCallback(
-    (desiredRemainingSec: number, targetSessionId?: string | null) => {
-      const cleanRem = Math.max(60, Math.round(desiredRemainingSec));
-      const now = Date.now();
-      const prev = workoutTimerRef.current;
-      const resolvedId = targetSessionId !== undefined ? targetSessionId : prev.sessionId;
-
-      if (resolvedId === prev.sessionId) {
-        const delta =
-          prev.running && prev.startedAtMs
-            ? Math.max(0, Math.floor((now - prev.startedAtMs) / 1000))
-            : 0;
-        const currentElapsed = Math.min(prev.targetSec, prev.accumulatedSec + delta);
-        const newTarget = currentElapsed + cleanRem;
-        commitWorkoutToSession(resolvedId, currentElapsed, newTarget);
-        setWorkoutTimer({
-          ...prev,
-          targetSec: newTarget,
-          accumulatedSec: currentElapsed,
-          startedAtMs: prev.running ? now : null,
-        });
-      } else if (resolvedId) {
-        const sess = stateRef.current.sessions.find((s) => s.id === resolvedId);
-        const currentElapsed = sess?.elapsedSec ?? 0;
-        const newTarget = currentElapsed + cleanRem;
-        commitWorkoutToSession(resolvedId, currentElapsed, newTarget);
-      }
-    },
-    [commitWorkoutToSession]
-  );
-
-  const adjustWorkoutRemainingSec = useCallback(
-    (deltaSec: number, targetSessionId?: string | null) => {
-      const now = Date.now();
-      const prev = workoutTimerRef.current;
-      const resolvedId = targetSessionId !== undefined ? targetSessionId : prev.sessionId;
-
-      if (resolvedId === prev.sessionId) {
-        const liveDelta =
-          prev.running && prev.startedAtMs
-            ? Math.max(0, Math.floor((now - prev.startedAtMs) / 1000))
-            : 0;
-        const currentElapsed = Math.min(prev.targetSec, prev.accumulatedSec + liveDelta);
-        const currentRem = Math.max(0, prev.targetSec - currentElapsed);
-        const nextRem = Math.max(60, currentRem + deltaSec);
-        const newTarget = currentElapsed + nextRem;
-        commitWorkoutToSession(resolvedId, currentElapsed, newTarget);
-        setWorkoutTimer({
-          ...prev,
-          targetSec: newTarget,
-          accumulatedSec: currentElapsed,
-          startedAtMs: prev.running ? now : null,
-        });
-      } else if (resolvedId) {
-        const sess = stateRef.current.sessions.find((s) => s.id === resolvedId);
-        const currentElapsed = sess?.elapsedSec ?? 0;
-        const baseTarget =
-          sess?.targetDurationSec ??
-          stateRef.current.settings.defaultWorkoutSec ??
-          DEFAULT_WORKOUT_SEC;
-        const currentRem = Math.max(0, baseTarget - currentElapsed);
-        const nextRem = Math.max(60, currentRem + deltaSec);
-        commitWorkoutToSession(resolvedId, currentElapsed, currentElapsed + nextRem);
-      }
-    },
-    [commitWorkoutToSession]
-  );
-
-  // --- Countdown 2 Controls (Exercise Total = Sets + Rest) ---
-  const startExercisePhase = useCallback(
-    (
-      sessionId: string | null,
-      workoutExerciseId: string | null,
-      exerciseName: string,
-      phase: 'set' | 'rest'
-    ) => {
-      const now = Date.now();
-      const prev = exerciseTimerRef.current;
-      const prevDelta =
-        prev.running && prev.startedAtMs
-          ? Math.max(0, Math.floor((now - prev.startedAtMs) / 1000))
-          : 0;
-      const prevRawSpent = prev.setAccumulatedSec + prev.restAccumulatedSec + prevDelta;
-      const clampedPrevDelta =
-        prevRawSpent > prev.targetSec
-          ? Math.max(0, prevDelta - (prevRawSpent - prev.targetSec))
-          : prevDelta;
-      const prevSetTotal = prev.setAccumulatedSec + (prev.phase === 'set' ? clampedPrevDelta : 0);
-      const prevRestTotal =
-        prev.restAccumulatedSec + (prev.phase === 'rest' ? clampedPrevDelta : 0);
-
-      const sameExercise =
-        prev.sessionId === sessionId && prev.workoutExerciseId === workoutExerciseId;
-
-      if (sameExercise) {
-        const wasDone = prevSetTotal + prevRestTotal >= prev.targetSec;
-        const startSet = wasDone ? 0 : prevSetTotal;
-        const startRest = wasDone ? 0 : prevRestTotal;
-        commitExerciseToSession(sessionId, workoutExerciseId, startSet, startRest, prev.targetSec);
-        setExerciseTimer({
-          sessionId,
-          workoutExerciseId,
-          exerciseName,
-          phase,
-          running: true,
-          targetSec: prev.targetSec,
-          setAccumulatedSec: startSet,
-          restAccumulatedSec: startRest,
-          lapAccumulatedSec:
-            !wasDone && prev.phase === phase ? prev.lapAccumulatedSec + clampedPrevDelta : 0,
-          startedAtMs: now,
-        });
-      } else {
-        if (prev.sessionId && prev.workoutExerciseId) {
-          commitExerciseToSession(
-            prev.sessionId,
-            prev.workoutExerciseId,
-            prevSetTotal,
-            prevRestTotal,
-            prev.targetSec
-          );
-        }
-        let baseSet = 0;
-        let baseRest = 0;
-        let baseTarget = stateRef.current.settings.defaultExerciseSec ?? DEFAULT_EXERCISE_SEC;
-        if (sessionId && workoutExerciseId) {
-          const sess = stateRef.current.sessions.find((s) => s.id === sessionId);
-          const foundEx = sess?.exercises.find((e) => e.id === workoutExerciseId);
-          baseSet = foundEx?.setTimeSec ?? 0;
-          baseRest = foundEx?.restTimeSec ?? 0;
-          baseTarget = foundEx?.targetDurationSec ?? baseTarget;
-        }
-        if (baseSet + baseRest >= baseTarget) {
-          baseSet = 0;
-          baseRest = 0;
-        }
-        setExerciseTimer({
-          sessionId,
-          workoutExerciseId,
-          exerciseName,
-          phase,
-          running: true,
-          targetSec: baseTarget,
-          setAccumulatedSec: baseSet,
-          restAccumulatedSec: baseRest,
-          lapAccumulatedSec: 0,
-          startedAtMs: now,
-        });
-      }
-      setTimerBarOpen(true);
-    },
-    [commitExerciseToSession]
-  );
-
-  const switchExercisePhase = useCallback(() => {
-    const prev = exerciseTimerRef.current;
-    const nextPhase: 'set' | 'rest' = prev.phase === 'set' ? 'rest' : 'set';
-    startExercisePhase(prev.sessionId, prev.workoutExerciseId, prev.exerciseName, nextPhase);
-  }, [startExercisePhase]);
-
-  const toggleExerciseTimerPause = useCallback(() => {
-    const now = Date.now();
-    const prev = exerciseTimerRef.current;
-
-    if (prev.running) {
-      const delta = prev.startedAtMs ? Math.max(0, Math.floor((now - prev.startedAtMs) / 1000)) : 0;
-      const rawSpent = prev.setAccumulatedSec + prev.restAccumulatedSec + delta;
-      const clampedDelta =
-        rawSpent > prev.targetSec ? Math.max(0, delta - (rawSpent - prev.targetSec)) : delta;
-      const nextSet = prev.setAccumulatedSec + (prev.phase === 'set' ? clampedDelta : 0);
-      const nextRest = prev.restAccumulatedSec + (prev.phase === 'rest' ? clampedDelta : 0);
-      commitExerciseToSession(
-        prev.sessionId,
-        prev.workoutExerciseId,
-        nextSet,
-        nextRest,
-        prev.targetSec
-      );
-      setExerciseTimer({
-        ...prev,
-        running: false,
-        setAccumulatedSec: nextSet,
-        restAccumulatedSec: nextRest,
-        lapAccumulatedSec: prev.lapAccumulatedSec + clampedDelta,
-        startedAtMs: null,
-      });
-    } else {
-      const resumePhase: 'set' | 'rest' = prev.phase === 'idle' ? 'set' : prev.phase;
-      const wasDone = prev.setAccumulatedSec + prev.restAccumulatedSec >= prev.targetSec;
-      setExerciseTimer({
-        ...prev,
-        phase: resumePhase,
-        running: true,
-        setAccumulatedSec: wasDone ? 0 : prev.setAccumulatedSec,
-        restAccumulatedSec: wasDone ? 0 : prev.restAccumulatedSec,
-        lapAccumulatedSec: wasDone ? 0 : prev.lapAccumulatedSec,
-        startedAtMs: now,
-      });
-      setTimerBarOpen(true);
-    }
-  }, [commitExerciseToSession]);
-
-  const resetExerciseTimer = useCallback(() => {
-    const prev = exerciseTimerRef.current;
-    commitExerciseToSession(prev.sessionId, prev.workoutExerciseId, 0, 0, prev.targetSec);
-    setExerciseTimer({
-      ...prev,
-      phase: 'idle',
-      running: false,
-      setAccumulatedSec: 0,
-      restAccumulatedSec: 0,
-      lapAccumulatedSec: 0,
-      startedAtMs: null,
-    });
-  }, [commitExerciseToSession]);
-
-  const setExerciseRemainingSec = useCallback(
-    (
-      desiredRemainingSec: number,
-      targetSessionId?: string | null,
-      targetWorkoutExerciseId?: string | null
-    ) => {
-      const cleanRem = Math.max(30, Math.round(desiredRemainingSec));
-      const now = Date.now();
-      const prev = exerciseTimerRef.current;
-      const sId = targetSessionId !== undefined ? targetSessionId : prev.sessionId;
-      const weId =
-        targetWorkoutExerciseId !== undefined ? targetWorkoutExerciseId : prev.workoutExerciseId;
-
-      if (sId === prev.sessionId && weId === prev.workoutExerciseId) {
-        const delta =
-          prev.running && prev.startedAtMs
-            ? Math.max(0, Math.floor((now - prev.startedAtMs) / 1000))
-            : 0;
-        const rawSpent = prev.setAccumulatedSec + prev.restAccumulatedSec + delta;
-        const clampedDelta =
-          rawSpent > prev.targetSec ? Math.max(0, delta - (rawSpent - prev.targetSec)) : delta;
-        const nextSet = prev.setAccumulatedSec + (prev.phase === 'set' ? clampedDelta : 0);
-        const nextRest = prev.restAccumulatedSec + (prev.phase === 'rest' ? clampedDelta : 0);
-        const newTarget = nextSet + nextRest + cleanRem;
-        commitExerciseToSession(sId, weId, nextSet, nextRest, newTarget);
-        setExerciseTimer({
-          ...prev,
-          targetSec: newTarget,
-          setAccumulatedSec: nextSet,
-          restAccumulatedSec: nextRest,
-          lapAccumulatedSec: prev.lapAccumulatedSec + clampedDelta,
-          startedAtMs: prev.running ? now : null,
-        });
-      } else if (sId && weId) {
-        const sess = stateRef.current.sessions.find((s) => s.id === sId);
-        const foundEx = sess?.exercises.find((e) => e.id === weId);
-        const setSec = foundEx?.setTimeSec ?? 0;
-        const restSec = foundEx?.restTimeSec ?? 0;
-        commitExerciseToSession(sId, weId, setSec, restSec, setSec + restSec + cleanRem);
-      }
-    },
-    [commitExerciseToSession]
-  );
-
-  const adjustExerciseRemainingSec = useCallback(
-    (
-      deltaSec: number,
-      targetSessionId?: string | null,
-      targetWorkoutExerciseId?: string | null
-    ) => {
-      const now = Date.now();
-      const prev = exerciseTimerRef.current;
-      const sId = targetSessionId !== undefined ? targetSessionId : prev.sessionId;
-      const weId =
-        targetWorkoutExerciseId !== undefined ? targetWorkoutExerciseId : prev.workoutExerciseId;
-
-      if (sId === prev.sessionId && weId === prev.workoutExerciseId) {
-        const liveDelta =
-          prev.running && prev.startedAtMs
-            ? Math.max(0, Math.floor((now - prev.startedAtMs) / 1000))
-            : 0;
-        const rawSpent = prev.setAccumulatedSec + prev.restAccumulatedSec + liveDelta;
-        const clampedDelta =
-          rawSpent > prev.targetSec ? Math.max(0, liveDelta - (rawSpent - prev.targetSec)) : liveDelta;
-        const nextSet = prev.setAccumulatedSec + (prev.phase === 'set' ? clampedDelta : 0);
-        const nextRest = prev.restAccumulatedSec + (prev.phase === 'rest' ? clampedDelta : 0);
-        const currentRem = Math.max(0, prev.targetSec - (nextSet + nextRest));
-        const nextRem = Math.max(30, currentRem + deltaSec);
-        const newTarget = nextSet + nextRest + nextRem;
-        commitExerciseToSession(sId, weId, nextSet, nextRest, newTarget);
-        setExerciseTimer({
-          ...prev,
-          targetSec: newTarget,
-          setAccumulatedSec: nextSet,
-          restAccumulatedSec: nextRest,
-          lapAccumulatedSec: prev.lapAccumulatedSec + clampedDelta,
-          startedAtMs: prev.running ? now : null,
-        });
-      } else if (sId && weId) {
-        const sess = stateRef.current.sessions.find((s) => s.id === sId);
-        const foundEx = sess?.exercises.find((e) => e.id === weId);
-        const setSec = foundEx?.setTimeSec ?? 0;
-        const restSec = foundEx?.restTimeSec ?? 0;
-        const baseTarget =
-          foundEx?.targetDurationSec ??
-          stateRef.current.settings.defaultExerciseSec ??
-          DEFAULT_EXERCISE_SEC;
-        const currentRem = Math.max(0, baseTarget - (setSec + restSec));
-        const nextRem = Math.max(30, currentRem + deltaSec);
-        commitExerciseToSession(sId, weId, setSec, restSec, setSec + restSec + nextRem);
-      }
-    },
-    [commitExerciseToSession]
-  );
-
-  // --- Exercises & Routines ---
   const addCustomExercise = useCallback(
     (name: string, muscleGroup: MuscleGroup, equipment?: string): Exercise => {
       const ex: Exercise = {
@@ -906,10 +162,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         equipment: equipment?.trim() || undefined,
         custom: true,
       };
-      setState((prev) => ({
-        ...prev,
-        exercises: [...prev.exercises, ex],
-      }));
+      setState((prev) => ({ ...prev, exercises: [...prev.exercises, ex] }));
       return ex;
     },
     [setState]
@@ -927,231 +180,66 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const saveRoutine = useCallback(
     (routine: RoutineTemplate) => {
-      setState((prev) => {
-        const exists = prev.routines.some((r) => r.id === routine.id);
-        return {
-          ...prev,
-          routines: exists
-            ? prev.routines.map((r) => (r.id === routine.id ? routine : r))
-            : [...prev.routines, routine],
-        };
-      });
+      setState((prev) => ({
+        ...prev,
+        routines: prev.routines.some((r) => r.id === routine.id)
+          ? prev.routines.map((r) => (r.id === routine.id ? routine : r))
+          : [...prev.routines, routine],
+      }));
     },
     [setState]
   );
 
   const deleteRoutine = useCallback(
-    (routineId: string) => {
-      setState((prev) => {
-        const nextSchedule: WeeklySchedule = { ...prev.weeklySchedule };
-        const nextHome: WeeklySchedule = { ...(prev.homeSchedule ?? DEFAULT_HOME_SCHEDULE) };
-        (Object.keys(nextSchedule) as unknown as DayOfWeek[]).forEach((day) => {
-          if (nextSchedule[day] === routineId) nextSchedule[day] = null;
-          if (nextHome[day] === routineId) nextHome[day] = null;
-        });
-        return {
-          ...prev,
-          routines: prev.routines.filter((r) => r.id !== routineId),
-          weeklySchedule: nextSchedule,
-          homeSchedule: nextHome,
-        };
-      });
-    },
+    (routineId: string) => setState((prev) => deleteRoutineFromState(prev, routineId)),
     [setState]
   );
 
   const duplicateRoutine = useCallback(
-    (routineId: string) => {
-      setState((prev) => {
-        const src = prev.routines.find((r) => r.id === routineId);
-        if (!src) return prev;
-        const copy: RoutineTemplate = {
-          ...src,
-          id: uid('rt'),
-          name: `${src.name} (Copia)`,
-          exercises: src.exercises.map((ex) => ({ ...ex, id: uid('re') })),
-        };
-        return {
-          ...prev,
-          routines: [...prev.routines, copy],
-        };
-      });
-    },
+    (routineId: string) => setState((prev) => duplicateRoutineInState(prev, routineId)),
     [setState]
   );
 
   const setDaySchedule = useCallback(
-    (day: DayOfWeek, routineId: string | null) => {
-      setState((prev) => ({
-        ...prev,
-        weeklySchedule: {
-          ...prev.weeklySchedule,
-          [day]: routineId,
-        },
-      }));
-    },
+    (day: DayOfWeek, routineId: string | null) =>
+      setState((prev) => ({ ...prev, weeklySchedule: { ...prev.weeklySchedule, [day]: routineId } })),
     [setState]
   );
 
   const setHomeDaySchedule = useCallback(
-    (day: DayOfWeek, routineId: string | null) => {
+    (day: DayOfWeek, routineId: string | null) =>
       setState((prev) => ({
         ...prev,
-        homeSchedule: {
-          ...(prev.homeSchedule ?? DEFAULT_HOME_SCHEDULE),
-          [day]: routineId,
-        },
-      }));
-    },
+        homeSchedule: { ...(prev.homeSchedule ?? DEFAULT_HOME_SCHEDULE), [day]: routineId },
+      })),
     [setState]
   );
 
   const applySchedulePreset = useCallback(
-    (schedule: WeeklySchedule, homeSchedule?: WeeklySchedule) => {
-      setState((prev) => {
-        const neededRoutineIds = new Set<string>([
-          ...Object.values(schedule).filter((id): id is string => Boolean(id)),
-          ...(homeSchedule
-            ? Object.values(homeSchedule).filter((id): id is string => Boolean(id))
-            : []),
-        ]);
-        const defaultMap = new Map(DEFAULT_ROUTINES.map((r) => [r.id, r]));
-        const existingRoutineIds = new Set(prev.routines.map((r) => r.id));
-        const updatedExisting = prev.routines.map((r) => {
-          if (neededRoutineIds.has(r.id) && (r.id.startsWith('rt_hib_') || r.id.startsWith('rt_home_'))) {
-            return defaultMap.get(r.id) ?? r;
-          }
-          return r;
-        });
-        const routinesToAdd = DEFAULT_ROUTINES.filter(
-          (r) => neededRoutineIds.has(r.id) && !existingRoutineIds.has(r.id)
-        );
-        const nextRoutines = routinesToAdd.length
-          ? [...routinesToAdd, ...updatedExisting]
-          : updatedExisting;
-
-        const neededExIds = new Set<string>();
-        DEFAULT_ROUTINES.filter((r) => neededRoutineIds.has(r.id)).forEach((r) =>
-          r.exercises.forEach((ex) => neededExIds.add(ex.exerciseId))
-        );
-        const defaultExMap = new Map(DEFAULT_EXERCISES.map((e) => [e.id, e]));
-        const existingExIds = new Set(prev.exercises.map((e) => e.id));
-        const updatedExistingEx = prev.exercises.map((e) => {
-          if (!e.custom && neededExIds.has(e.id)) {
-            return defaultExMap.get(e.id) ?? e;
-          }
-          return e;
-        });
-        const exercisesToAdd = DEFAULT_EXERCISES.filter(
-          (e) => neededExIds.has(e.id) && !existingExIds.has(e.id)
-        );
-        const nextExercises = exercisesToAdd.length
-          ? [...updatedExistingEx, ...exercisesToAdd]
-          : updatedExistingEx;
-
-        return {
-          ...prev,
-          exercises: nextExercises,
-          routines: nextRoutines,
-          weeklySchedule: { ...schedule },
-          homeSchedule: homeSchedule ? { ...homeSchedule } : prev.homeSchedule,
-        };
-      });
-    },
+    (schedule: WeeklySchedule, homeSchedule?: WeeklySchedule) =>
+      setState((prev) => applySchedulePresetToState(prev, schedule, homeSchedule)),
     [setState]
   );
 
-  // --- Sessions ---
   const startSessionFromRoutine = useCallback(
     (date: string, routineId: string): WorkoutSession => {
-      const routine = state.routines.find((r) => r.id === routineId);
-      const sessionId = uid('ws');
-      const isHomeRoutine = routine?.category === 'home';
-      const defWorkout = isHomeRoutine
-        ? routine?.id === 'rt_home_futsal'
-          ? 60 * 60
-          : 30 * 60
-        : state.settings.defaultWorkoutSec ?? DEFAULT_WORKOUT_SEC;
-      const defExercise = isHomeRoutine
-        ? 5 * 60
-        : state.settings.defaultExerciseSec ?? DEFAULT_EXERCISE_SEC;
-
-      const exercises: WorkoutExercise[] = (routine?.exercises ?? []).map((re) => {
-        const last = getLastExercisePerformance(re.exerciseId, sessionId, state.sessions);
-        const sets: WorkoutSet[] = Array.from({ length: Math.max(1, re.targetSets) }, (_, idx) => {
-          const prevSet = last?.sets[idx] ?? last?.sets[last.sets.length - 1];
-          return {
-            id: uid('st'),
-            weight: prevSet?.weight ?? re.targetWeight ?? 0,
-            reps: prevSet?.reps ?? (parseInt(re.targetReps, 10) || 10),
-            completed: false,
-          };
-        });
-        return {
-          id: uid('we'),
-          exerciseId: re.exerciseId,
-          restSec: re.defaultRestSec || state.settings.defaultRestSec,
-          notes: re.notes,
-          targetDurationSec: re.targetDurationSec ?? defExercise,
-          setTimeSec: 0,
-          restTimeSec: 0,
-          sets,
-        };
-      });
-
-      const now = Date.now();
-      const session: WorkoutSession = {
-        id: sessionId,
+      const { session, defWorkout, defExercise } = buildSessionFromRoutine(
+        stateRef.current,
         date,
-        startedAt: now,
-        targetDurationSec: defWorkout,
-        elapsedSec: 0,
-        routineId: routine?.id,
-        routineName: routine?.name ?? 'Entreno Personalizado',
-        exercises,
-        status: 'in_progress',
-      };
-
-      setState((prev) => ({
-        ...prev,
-        sessions: [session, ...prev.sessions],
-      }));
-
-      setWorkoutTimer({
-        sessionId,
-        running: true,
-        targetSec: defWorkout,
-        accumulatedSec: 0,
-        startedAtMs: now,
-      });
-      const firstEx = exercises[0];
-      setExerciseTimer({
-        sessionId,
+        routineId
+      );
+      setState((prev) => ({ ...prev, sessions: [session, ...prev.sessions] }));
+      const firstEx = session.exercises[0];
+      timerBridgeRef.current?.startForNewSession(session.id, defWorkout, {
         workoutExerciseId: firstEx?.id ?? null,
         exerciseName: firstEx
           ? exerciseMap.get(firstEx.exerciseId)?.name ?? 'Ejercicio'
           : 'Sin ejercicio',
-        phase: 'idle',
-        running: false,
         targetSec: firstEx?.targetDurationSec ?? defExercise,
-        setAccumulatedSec: 0,
-        restAccumulatedSec: 0,
-        lapAccumulatedSec: 0,
-        startedAtMs: null,
       });
-      setTimerBarOpen(true);
-
       return session;
     },
-    [
-      state.routines,
-      state.sessions,
-      state.settings.defaultRestSec,
-      state.settings.defaultWorkoutSec,
-      state.settings.defaultExerciseSec,
-      setState,
-      exerciseMap,
-    ]
+    [setState, exerciseMap]
   );
 
   const startEmptySession = useCallback(
@@ -1168,97 +256,50 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         exercises: [],
         status: 'in_progress',
       };
-      setState((prev) => ({
-        ...prev,
-        sessions: [session, ...prev.sessions],
-      }));
-      setWorkoutTimer({
-        sessionId: session.id,
-        running: true,
-        targetSec: defWorkout,
-        accumulatedSec: 0,
-        startedAtMs: now,
-      });
-      setTimerBarOpen(true);
+      setState((prev) => ({ ...prev, sessions: [session, ...prev.sessions] }));
+      timerBridgeRef.current?.startForNewSession(session.id, defWorkout, null);
       return session;
     },
     [setState]
   );
 
   const updateSession = useCallback(
-    (sessionId: string, updater: (session: WorkoutSession) => WorkoutSession) => {
+    (sessionId: string, updater: (session: WorkoutSession) => WorkoutSession) =>
       setState((prev) => ({
         ...prev,
         sessions: prev.sessions.map((s) => (s.id === sessionId ? updater(s) : s)),
-      }));
-    },
+      })),
     [setState]
   );
 
   const finishSession = useCallback(
     (sessionId: string) => {
       const now = Date.now();
-      const wt = workoutTimerRef.current;
-      const et = exerciseTimerRef.current;
-
-      let finalElapsed: number | undefined;
-      if (wt.sessionId === sessionId) {
-        const delta =
-          wt.running && wt.startedAtMs ? Math.max(0, Math.floor((now - wt.startedAtMs) / 1000)) : 0;
-        finalElapsed = Math.min(wt.targetSec, wt.accumulatedSec + delta);
-        setWorkoutTimer({
-          ...wt,
-          running: false,
-          accumulatedSec: finalElapsed,
-          startedAtMs: null,
-        });
-      }
-
-      let exPatch: { id: string; setSec: number; restSec: number; targetSec: number } | null = null;
-      if (et.sessionId === sessionId && et.workoutExerciseId) {
-        const delta =
-          et.running && et.startedAtMs ? Math.max(0, Math.floor((now - et.startedAtMs) / 1000)) : 0;
-        const rawSpent = et.setAccumulatedSec + et.restAccumulatedSec + delta;
-        const clamped = rawSpent > et.targetSec ? Math.max(0, delta - (rawSpent - et.targetSec)) : delta;
-        const nextSet = et.setAccumulatedSec + (et.phase === 'set' ? clamped : 0);
-        const nextRest = et.restAccumulatedSec + (et.phase === 'rest' ? clamped : 0);
-        exPatch = {
-          id: et.workoutExerciseId,
-          setSec: nextSet,
-          restSec: nextRest,
-          targetSec: et.targetSec,
-        };
-        setExerciseTimer({
-          ...et,
-          running: false,
-          setAccumulatedSec: nextSet,
-          restAccumulatedSec: nextRest,
-          lapAccumulatedSec: et.lapAccumulatedSec + clamped,
-          startedAtMs: null,
-        });
-      }
+      const { finalElapsed, exPatch } = timerBridgeRef.current?.finishForSession(
+        sessionId,
+        now
+      ) ?? { finalElapsed: undefined, exPatch: null };
 
       setState((prev) => ({
         ...prev,
         sessions: prev.sessions.map((s) => {
           if (s.id !== sessionId) return s;
-          const computedElapsed =
-            finalElapsed ??
-            s.elapsedSec ??
-            Math.max(0, Math.floor((now - s.startedAt) / 1000));
           return {
             ...s,
             status: 'completed',
             finishedAt: s.finishedAt ?? now,
-            elapsedSec: computedElapsed,
+            elapsedSec:
+              finalElapsed ??
+              s.elapsedSec ??
+              Math.max(0, Math.floor((now - s.startedAt) / 1000)),
             exercises: exPatch
               ? s.exercises.map((e) =>
-                  e.id === exPatch!.id
+                  e.id === exPatch.id
                     ? {
                         ...e,
-                        setTimeSec: exPatch!.setSec,
-                        restTimeSec: exPatch!.restSec,
-                        targetDurationSec: exPatch!.targetSec,
+                        setTimeSec: exPatch.setSec,
+                        restTimeSec: exPatch.restSec,
+                        targetDurationSec: exPatch.targetSec,
                       }
                     : e
                 )
@@ -1271,46 +312,20 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const reopenSession = useCallback(
-    (sessionId: string) => {
+    (sessionId: string) =>
       setState((prev) => ({
         ...prev,
         sessions: prev.sessions.map((s) =>
           s.id === sessionId ? { ...s, status: 'in_progress' } : s
         ),
-      }));
-    },
+      })),
     [setState]
   );
 
   const deleteSession = useCallback(
     (sessionId: string) => {
-      if (workoutTimerRef.current.sessionId === sessionId) {
-        setWorkoutTimer({
-          sessionId: null,
-          running: false,
-          targetSec: stateRef.current.settings.defaultWorkoutSec ?? DEFAULT_WORKOUT_SEC,
-          accumulatedSec: 0,
-          startedAtMs: null,
-        });
-      }
-      if (exerciseTimerRef.current.sessionId === sessionId) {
-        setExerciseTimer({
-          sessionId: null,
-          workoutExerciseId: null,
-          exerciseName: 'Ejercicio',
-          phase: 'idle',
-          running: false,
-          targetSec: stateRef.current.settings.defaultExerciseSec ?? DEFAULT_EXERCISE_SEC,
-          setAccumulatedSec: 0,
-          restAccumulatedSec: 0,
-          lapAccumulatedSec: 0,
-          startedAtMs: null,
-        });
-      }
-      setState((prev) => ({
-        ...prev,
-        sessions: prev.sessions.filter((s) => s.id !== sessionId),
-      }));
+      timerBridgeRef.current?.clearForSession(sessionId);
+      setState((prev) => ({ ...prev, sessions: prev.sessions.filter((s) => s.id !== sessionId) }));
     },
     [setState]
   );
@@ -1349,20 +364,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const removeExerciseFromSession = useCallback(
     (sessionId: string, workoutExerciseId: string) => {
-      if (exerciseTimerRef.current.workoutExerciseId === workoutExerciseId) {
-        setExerciseTimer({
-          sessionId,
-          workoutExerciseId: null,
-          exerciseName: 'Ejercicio',
-          phase: 'idle',
-          running: false,
-          targetSec: stateRef.current.settings.defaultExerciseSec ?? DEFAULT_EXERCISE_SEC,
-          setAccumulatedSec: 0,
-          restAccumulatedSec: 0,
-          lapAccumulatedSec: 0,
-          startedAtMs: null,
-        });
-      }
+      timerBridgeRef.current?.clearForExercise(sessionId, workoutExerciseId);
       setState((prev) => ({
         ...prev,
         sessions: prev.sessions.map((s) =>
@@ -1379,22 +381,15 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (sessionId: string, workoutExerciseId: string) => {
       setState((prev) => ({
         ...prev,
-        sessions: prev.sessions.map((s) => {
-          if (s.id !== sessionId) return s;
-          return {
-            ...s,
-            exercises: s.exercises.map((ex) => {
-              if (ex.id !== workoutExerciseId) return ex;
-              const lastSet = ex.sets[ex.sets.length - 1];
-              const nextSet: WorkoutSet = {
-                id: uid('st'),
-                weight: lastSet?.weight ?? 0,
-                reps: lastSet?.reps ?? 10,
-                completed: false,
-              };
-              return { ...ex, sets: [...ex.sets, nextSet] };
-            }),
+        sessions: mapSessionExercise(prev.sessions, sessionId, workoutExerciseId, (ex) => {
+          const lastSet = ex.sets[ex.sets.length - 1];
+          const nextSet: WorkoutSet = {
+            id: uid('st'),
+            weight: lastSet?.weight ?? 0,
+            reps: lastSet?.reps ?? 10,
+            completed: false,
           };
+          return { ...ex, sets: [...ex.sets, nextSet] };
         }),
       }));
     },
@@ -1410,19 +405,10 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     ) => {
       setState((prev) => ({
         ...prev,
-        sessions: prev.sessions.map((s) => {
-          if (s.id !== sessionId) return s;
-          return {
-            ...s,
-            exercises: s.exercises.map((ex) => {
-              if (ex.id !== workoutExerciseId) return ex;
-              return {
-                ...ex,
-                sets: ex.sets.map((st) => (st.id === setId ? { ...st, ...patch } : st)),
-              };
-            }),
-          };
-        }),
+        sessions: mapSessionExercise(prev.sessions, sessionId, workoutExerciseId, (ex) => ({
+          ...ex,
+          sets: ex.sets.map((st) => (st.id === setId ? { ...st, ...patch } : st)),
+        })),
       }));
     },
     [setState]
@@ -1432,92 +418,54 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (sessionId: string, workoutExerciseId: string, setId: string) => {
       setState((prev) => ({
         ...prev,
-        sessions: prev.sessions.map((s) => {
-          if (s.id !== sessionId) return s;
-          return {
-            ...s,
-            exercises: s.exercises.map((ex) => {
-              if (ex.id !== workoutExerciseId) return ex;
-              return { ...ex, sets: ex.sets.filter((st) => st.id !== setId) };
-            }),
-          };
-        }),
+        sessions: mapSessionExercise(prev.sessions, sessionId, workoutExerciseId, (ex) => ({
+          ...ex,
+          sets: ex.sets.filter((st) => st.id !== setId),
+        })),
       }));
     },
     [setState]
   );
 
   const updateExerciseRest = useCallback(
-    (sessionId: string, workoutExerciseId: string, restSec: number) => {
+    (sessionId: string, workoutExerciseId: string, restSec: number) =>
       setState((prev) => ({
         ...prev,
-        sessions: prev.sessions.map((s) =>
-          s.id === sessionId
-            ? {
-                ...s,
-                exercises: s.exercises.map((ex) =>
-                  ex.id === workoutExerciseId ? { ...ex, restSec } : ex
-                ),
-              }
-            : s
-        ),
-      }));
-    },
+        sessions: mapSessionExercise(prev.sessions, sessionId, workoutExerciseId, (ex) => ({
+          ...ex,
+          restSec,
+        })),
+      })),
     [setState]
   );
 
   const updateExerciseNotes = useCallback(
-    (sessionId: string, workoutExerciseId: string, notes: string) => {
+    (sessionId: string, workoutExerciseId: string, notes: string) =>
       setState((prev) => ({
         ...prev,
-        sessions: prev.sessions.map((s) =>
-          s.id === sessionId
-            ? {
-                ...s,
-                exercises: s.exercises.map((ex) =>
-                  ex.id === workoutExerciseId ? { ...ex, notes } : ex
-                ),
-              }
-            : s
-        ),
-      }));
-    },
+        sessions: mapSessionExercise(prev.sessions, sessionId, workoutExerciseId, (ex) => ({
+          ...ex,
+          notes,
+        })),
+      })),
     [setState]
   );
 
   const saveBodyLog = useCallback(
-    (log: Omit<BodyMeasurement, 'id'> & { id?: string }) => {
-      setState((prev) => {
-        const id = log.id ?? uid('body');
-        const entry: BodyMeasurement = { ...log, id };
-        const exists = prev.bodyLogs.some((b) => b.id === id);
-        const next = exists
-          ? prev.bodyLogs.map((b) => (b.id === id ? entry : b))
-          : [...prev.bodyLogs, entry];
-        next.sort((a, b) => a.date.localeCompare(b.date));
-        return { ...prev, bodyLogs: next };
-      });
-    },
+    (log: Omit<BodyMeasurement, 'id'> & { id?: string }) =>
+      setState((prev) => ({ ...prev, bodyLogs: upsertBodyLog(prev.bodyLogs, log) })),
     [setState]
   );
 
   const deleteBodyLog = useCallback(
-    (id: string) => {
-      setState((prev) => ({
-        ...prev,
-        bodyLogs: prev.bodyLogs.filter((b) => b.id !== id),
-      }));
-    },
+    (id: string) =>
+      setState((prev) => ({ ...prev, bodyLogs: prev.bodyLogs.filter((b) => b.id !== id) })),
     [setState]
   );
 
   const updateSettings = useCallback(
-    (patch: Partial<UserSettings>) => {
-      setState((prev) => ({
-        ...prev,
-        settings: { ...prev.settings, ...patch },
-      }));
-    },
+    (patch: Partial<UserSettings>) =>
+      setState((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } })),
     [setState]
   );
 
@@ -1527,9 +475,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [state]);
 
   const applyImportedState = useCallback(
-    (parsed: Partial<GymAppState>) => {
-      setState((prev) => normalizeState(parsed, prev.settings));
-    },
+    (parsed: Partial<GymAppState>) => setState((prev) => normalizeState(parsed, prev.settings)),
     [setState]
   );
 
@@ -1556,14 +502,16 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [setState]
   );
 
-  const clearDemoHistoryOnly = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      sessions: [],
-      bodyLogs: [],
-      settings: { ...prev.settings, showDemoBanner: false },
-    }));
-  }, [setState]);
+  const clearDemoHistoryOnly = useCallback(
+    () =>
+      setState((prev) => ({
+        ...prev,
+        sessions: [],
+        bodyLogs: [],
+        settings: { ...prev.settings, showDemoBanner: false },
+      })),
+    [setState]
+  );
 
   const resetAllData = useCallback(
     (withDemo: boolean) => {
@@ -1588,23 +536,6 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     lastSyncedAt,
     syncCloud,
     disconnectCloudSync,
-    timerNowMs,
-    timerBarOpen,
-    setTimerBarOpen,
-    workoutTimer,
-    exerciseTimer,
-    getLiveWorkoutTimer,
-    getLiveExerciseTimer,
-    toggleWorkoutTimer,
-    resetWorkoutTimer,
-    setWorkoutRemainingSec,
-    adjustWorkoutRemainingSec,
-    startExercisePhase,
-    switchExercisePhase,
-    toggleExerciseTimerPause,
-    resetExerciseTimer,
-    setExerciseRemainingSec,
-    adjustExerciseRemainingSec,
     addCustomExercise,
     deleteCustomExercise,
     saveRoutine,
@@ -1636,5 +567,17 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     resetAllData,
   };
 
-  return <GymContext.Provider value={value}>{children}</GymContext.Provider>;
+  return (
+    <GymContext.Provider value={value}>
+      <TimerProvider
+        state={state}
+        stateRef={stateRef}
+        bridgeRef={timerBridgeRef}
+        commitWorkoutToSession={commitWorkoutToSession}
+        commitExerciseToSession={commitExerciseToSession}
+      >
+        {children}
+      </TimerProvider>
+    </GymContext.Provider>
+  );
 };

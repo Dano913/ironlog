@@ -12,29 +12,6 @@ import type {
   WorkoutSet,
 } from '../types/gym';
 
-export interface WorkoutTimerState {
-  sessionId: string | null;
-  running: boolean;
-  targetSec: number;
-  accumulatedSec: number;
-  startedAtMs: number | null;
-}
-
-export type ExerciseTimerPhase = 'idle' | 'set' | 'rest';
-
-export interface ExerciseTimerState {
-  sessionId: string | null;
-  workoutExerciseId: string | null;
-  exerciseName: string;
-  phase: ExerciseTimerPhase;
-  running: boolean;
-  targetSec: number;
-  setAccumulatedSec: number;
-  restAccumulatedSec: number;
-  lapAccumulatedSec: number;
-  startedAtMs: number | null;
-}
-
 export type CloudSyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 
 export interface GymContextValue {
@@ -47,57 +24,6 @@ export interface GymContextValue {
   lastSyncedAt: number | null;
   syncCloud: (mode: 'push' | 'pull' | 'auto') => Promise<{ ok: boolean; msg: string }>;
   disconnectCloudSync: () => void;
-  // Dual Countdown Timers (1: Full Workout, 2: Exercise Total = Sets + Rest)
-  timerNowMs: number;
-  timerBarOpen: boolean;
-  setTimerBarOpen: (open: boolean) => void;
-  workoutTimer: WorkoutTimerState;
-  exerciseTimer: ExerciseTimerState;
-  getLiveWorkoutTimer: (sessionId?: string | null) => {
-    elapsedSec: number;
-    targetSec: number;
-    remainingSec: number;
-    isDone: boolean;
-  };
-  getLiveExerciseTimer: (
-    sessionId: string,
-    workoutExerciseId: string,
-    fallbackTargetSec?: number,
-    fallbackSetSec?: number,
-    fallbackRestSec?: number
-  ) => {
-    targetSec: number;
-    setSec: number;
-    restSec: number;
-    spentSec: number;
-    remainingSec: number;
-    lapSec: number;
-    isDone: boolean;
-    isActive: boolean;
-  };
-  toggleWorkoutTimer: (sessionId?: string | null) => void;
-  resetWorkoutTimer: (sessionId?: string | null) => void;
-  setWorkoutRemainingSec: (remainingSec: number, sessionId?: string | null) => void;
-  adjustWorkoutRemainingSec: (deltaSec: number, sessionId?: string | null) => void;
-  startExercisePhase: (
-    sessionId: string | null,
-    workoutExerciseId: string | null,
-    exerciseName: string,
-    phase: 'set' | 'rest'
-  ) => void;
-  switchExercisePhase: () => void;
-  toggleExerciseTimerPause: () => void;
-  resetExerciseTimer: () => void;
-  setExerciseRemainingSec: (
-    remainingSec: number,
-    sessionId?: string | null,
-    workoutExerciseId?: string | null
-  ) => void;
-  adjustExerciseRemainingSec: (
-    deltaSec: number,
-    sessionId?: string | null,
-    workoutExerciseId?: string | null
-  ) => void;
   // Exercises
   addCustomExercise: (name: string, muscleGroup: MuscleGroup, equipment?: string) => Exercise;
   deleteCustomExercise: (exerciseId: string) => void;

@@ -16,7 +16,7 @@ import {
   Timer,
   X,
 } from 'lucide-react';
-import { useGym } from '../context/useGym';
+import { useTimers } from '../context/useTimers';
 import { formatDuration } from '../utils/calculations';
 
 function formatCountdown(seconds: number): string {
@@ -47,7 +47,7 @@ export const DualTimerBar: React.FC = () => {
     resetExerciseTimer,
     setExerciseRemainingSec,
     adjustExerciseRemainingSec,
-  } = useGym();
+  } = useTimers();
 
   const [collapsed, setCollapsed] = useState(false);
   const [editingWorkout, setEditingWorkout] = useState(false);

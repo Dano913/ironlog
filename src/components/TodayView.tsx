@@ -22,6 +22,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useGym } from '../context/useGym';
+import { useTimers } from '../context/useTimers';
 import { DEFAULT_HOME_SCHEDULE, ROUTINE_COLOR_STYLES } from '../data/defaults';
 import {
   DAY_NAMES_FULL,
@@ -58,16 +59,6 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
     state,
     exerciseMap,
     routineMap,
-    workoutTimer,
-    exerciseTimer,
-    getLiveWorkoutTimer,
-    getLiveExerciseTimer,
-    toggleWorkoutTimer,
-    setWorkoutRemainingSec,
-    startExercisePhase,
-    switchExercisePhase,
-    toggleExerciseTimerPause,
-    setExerciseRemainingSec,
     startSessionFromRoutine,
     startEmptySession,
     applySchedulePreset,
@@ -82,6 +73,18 @@ export const TodayView: React.FC<TodayViewProps> = ({ selectedDate, onChangeDate
     updateExerciseNotes,
     updateSession,
   } = useGym();
+  const {
+    workoutTimer,
+    exerciseTimer,
+    getLiveWorkoutTimer,
+    getLiveExerciseTimer,
+    toggleWorkoutTimer,
+    setWorkoutRemainingSec,
+    startExercisePhase,
+    switchExercisePhase,
+    toggleExerciseTimerPause,
+    setExerciseRemainingSec,
+  } = useTimers();
 
   const [workoutTab, setWorkoutTab] = useState<RoutineCategory>('gym');
 
