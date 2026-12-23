@@ -13,7 +13,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useGym } from '../context/GymContext';
+import { useGym } from '../context/useGym';
 import { DEFAULT_HOME_SCHEDULE, ROUTINE_COLOR_STYLES, SCHEDULE_PRESETS } from '../data/defaults';
 import {
   DAY_NAMES_FULL,

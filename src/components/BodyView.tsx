@@ -18,7 +18,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useGym } from '../context/GymContext';
+import { useGym } from '../context/useGym';
 import type { BodyMeasurement, BodyMetricKey } from '../types/gym';
 import { formatDateEs, formatNumber, formatShortDate, toISODate } from '../utils/calculations';
 

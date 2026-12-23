@@ -16,11 +16,12 @@ import {
   Share2,
   Smartphone,
   Trash2,
+  Unlink,
   Upload,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { useGym } from '../context/GymContext';
+import { useGym } from '../context/useGym';
 import { MUSCLE_GROUPS, type MuscleGroup } from '../types/gym';
 import { toISODate } from '../utils/calculations';
 import { decodeSyncCode, encodeSyncCode, SYNC_APP_ID } from '../utils/sync';
@@ -42,6 +43,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
     cloudSyncStatus,
     cloudSyncMessage,
     syncCloud,
+    disconnectCloudSync,
     updateSettings,
     addCustomExercise,
     deleteCustomExercise,
@@ -166,6 +168,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
     setFeedback({
       type: 'ok',
       msg: `Dispositivo emparejado (${scopes}). Configura la clave de cifrado y pulsa Sincronizar.`,
+    });
+  };
+
+  const handleDisconnect = () => {
+    disconnectCloudSync();
+    setPaired(false);
+    setPairCodeInput('');
+    setFeedback({
+      type: 'ok',
+      msg: 'Dispositivo desvinculado. Token y clave de cifrado eliminados de esta pestaña.',
     });
   };
 
@@ -297,6 +309,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ canInstallPWA, onIns
             >
               Emparejar
             </button>
+            {(paired || Boolean(state.settings.syncKey?.trim())) && (
+              <button
+                type="button"
+                onClick={handleDisconnect}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-300 transition cursor-pointer shrink-0"
+              >
+                <Unlink className="w-3.5 h-3.5" />
+                Desvincular
+              </button>
+            )}
           </form>
           <div className="flex flex-col sm:flex-row gap-2">
             <input

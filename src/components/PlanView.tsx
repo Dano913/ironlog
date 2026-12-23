@@ -10,7 +10,7 @@ import {
   Sparkles,
   Utensils,
 } from 'lucide-react';
-import { useGym } from '../context/GymContext';
+import { useGym } from '../context/useGym';
 import { DEFAULT_HOME_SCHEDULE, SCHEDULE_PRESETS } from '../data/defaults';
 import {
   MEAL_RECIPES,

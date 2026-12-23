@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Dumbbell, Plus, Search, X } from 'lucide-react';
-import { useGym } from '../context/GymContext';
+import { useGym } from '../context/useGym';
 import { MUSCLE_GROUPS, type Exercise, type MuscleGroup } from '../types/gym';
 import { ExerciseDemoModal, ExerciseThumb } from './ExerciseDemoModal';
 

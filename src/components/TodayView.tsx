@@ -21,7 +21,7 @@ import {
   Trash2,
   Trophy,
 } from 'lucide-react';
-import { useGym } from '../context/GymContext';
+import { useGym } from '../context/useGym';
 import { DEFAULT_HOME_SCHEDULE, ROUTINE_COLOR_STYLES } from '../data/defaults';
 import {
   DAY_NAMES_FULL,

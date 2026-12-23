@@ -13,7 +13,20 @@ export const ALL_PAIR_PREFIXES = [
   'CASHLOGPAIR:',
 ] as const;
 
-export const SYNC_API_BASE = 'https://cachyos-dano.taildff672.ts.net:11443';
+export const DEFAULT_SYNC_API_BASE = 'https://cachyos-dano.taildff672.ts.net:11443';
+
+export function resolveSyncApiBase(override?: string): string {
+  const envBase =
+    override !== undefined
+      ? override
+      : (typeof import.meta !== 'undefined' &&
+          (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_SYNC_API_BASE) ||
+        '';
+  const trimmed = envBase.trim().replace(/\/+$/, '');
+  return trimmed || DEFAULT_SYNC_API_BASE;
+}
+
+export const SYNC_API_BASE = resolveSyncApiBase();
 
 export const SESSION_KEYS = {
   syncToken: 'pos_sync_token',

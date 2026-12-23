@@ -58,6 +58,7 @@ export async function decodeSyncCode(raw: string): Promise<GymAppState> {
   if (!trimmed.startsWith(SYNC_PREFIX)) {
     // Also allow raw JSON pasted directly
     const parsed = JSON.parse(trimmed) as GymAppState;
+    assertSupportedSchemaVersion(parsed);
     if (!parsed || !Array.isArray(parsed.exercises)) {
       throw new Error('Código de sincronización no válido.');
     }
@@ -87,6 +88,7 @@ export async function decodeSyncCode(raw: string): Promise<GymAppState> {
   }
 
   const parsed = JSON.parse(jsonText) as GymAppState;
+  assertSupportedSchemaVersion(parsed);
   if (!parsed || !Array.isArray(parsed.exercises) || !Array.isArray(parsed.routines)) {
     throw new Error('El código no contiene datos válidos de IronLog.');
   }

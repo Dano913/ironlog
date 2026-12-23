@@ -1,15 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ExternalLink, Film, Play, Volume2, X } from 'lucide-react';
-import { EXERCISE_MEDIA, type ExerciseMedia } from '../data/exerciseMedia';
+import { getExerciseMediaList } from '../data/exerciseMedia';
 
 function formatClipDuration(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
-}
-
-export function getExerciseMediaList(exerciseId: string): ExerciseMedia[] {
-  return EXERCISE_MEDIA[exerciseId] ?? [];
 }
 
 interface ExerciseThumbProps {
@@ -83,15 +79,15 @@ interface ExerciseDemoModalProps {
 }
 
 export const ExerciseDemoModal: React.FC<ExerciseDemoModalProps> = ({ target, onClose }) => {
-  const [activeIdx, setActiveIdx] = useState(0);
-
-  useEffect(() => {
-    setActiveIdx(0);
-  }, [target?.exerciseId]);
+  const [selection, setSelection] = useState<{ exerciseId: string; idx: number }>({
+    exerciseId: '',
+    idx: 0,
+  });
 
   if (!target) return null;
   const list = getExerciseMediaList(target.exerciseId);
   if (list.length === 0) return null;
+  const activeIdx = selection.exerciseId === target.exerciseId ? selection.idx : 0;
   const media = list[Math.min(activeIdx, list.length - 1)];
 
   return (
@@ -145,7 +141,7 @@ export const ExerciseDemoModal: React.FC<ExerciseDemoModalProps> = ({ target, on
                 <button
                   key={v.clip}
                   type="button"
-                  onClick={() => setActiveIdx(idx)}
+                  onClick={() => setSelection({ exerciseId: target.exerciseId, idx })}
                   className={`flex-1 min-w-0 px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 ${
                     isActive
                       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'

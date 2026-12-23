@@ -16,7 +16,7 @@ import {
   Timer,
   X,
 } from 'lucide-react';
-import { useGym } from '../context/GymContext';
+import { useGym } from '../context/useGym';
 import { formatDuration } from '../utils/calculations';
 
 function formatCountdown(seconds: number): string {

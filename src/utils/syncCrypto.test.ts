@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ALL_PAIR_PREFIXES,
+  DEFAULT_SYNC_API_BASE,
   SYNC_API_BASE,
+  resolveSyncApiBase,
   pairSyncDevice,
   syncApiGet,
   syncApiPut,
@@ -118,6 +120,12 @@ test('schemaVersion rechaza versiones futuras y acepta legacy sin campo', () => 
   assert.doesNotThrow(() => assertSupportedSchemaVersion({}));
   assert.doesNotThrow(() => assertSupportedSchemaVersion({ schemaVersion: 1 }));
   assert.throws(() => assertSupportedSchemaVersion({ schemaVersion: 2 }), /no soportada/);
+});
+
+test('resolveSyncApiBase acepta override sin barra final y cae al valor por defecto', () => {
+  assert.equal(resolveSyncApiBase('https://sync.example.test:8443///'), 'https://sync.example.test:8443');
+  assert.equal(resolveSyncApiBase('   '), DEFAULT_SYNC_API_BASE);
+  assert.equal(resolveSyncApiBase(''), DEFAULT_SYNC_API_BASE);
 });
 
 

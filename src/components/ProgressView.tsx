@@ -22,7 +22,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useGym } from '../context/GymContext';
+import { useGym } from '../context/useGym';
 import {
   addDaysISO,
   calcExercisePRs,

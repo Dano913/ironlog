@@ -526,3 +526,7 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMedia[]> = {
     }
   ]
 };
+
+export function getExerciseMediaList(exerciseId: string): ExerciseMedia[] {
+  return EXERCISE_MEDIA[exerciseId] ?? [];
+}

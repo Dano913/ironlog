@@ -81,6 +81,13 @@ test('decodeSyncCode rechaza códigos con base64 corrupto o payload inválido', 
   await assert.rejects(() => decodeSyncCode(bad), /no contiene datos válidos/);
 });
 
+test('decodeSyncCode rechaza schemaVersion no soportada en JSON crudo y IRONLOG1', async () => {
+  const future = { ...makeState(), schemaVersion: 99 };
+  await assert.rejects(() => decodeSyncCode(JSON.stringify(future)), /no soportada/);
+  const code = `IRONLOG1:B64:${toB64(JSON.stringify(future))}`;
+  await assert.rejects(() => decodeSyncCode(code), /no soportada/);
+});
+
 test('pushCloudSync exige frase de al menos 6 caracteres', async () => {
   const res = await pushCloudSync('tok', 'abc', makeState());
   assert.equal(res.ok, false);
