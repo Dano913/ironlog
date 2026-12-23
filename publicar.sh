@@ -2,6 +2,15 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
+
+REMOTE_URL="$(git remote get-url origin)"
+if [[ -z "$REMOTE_URL" ]]; then
+  echo "ERROR: No se encontró el remoto git 'origin'." >&2
+  exit 1
+fi
+
+npm run lint
+npm test
 npm run build
 touch dist/.nojekyll
 
@@ -13,6 +22,6 @@ cd "$TMP_DIR"
 git init -b gh-pages >/dev/null
 git add -A
 git commit -m "Deploy IronLog to GitHub Pages ($(date '+%Y-%m-%d %H:%M'))" >/dev/null
-git push --force "https://github.com/Dano913/ironlog.git" gh-pages
+git push --force "$REMOTE_URL" gh-pages
 
-echo "OK: IronLog publicado en la rama gh-pages (https://dano913.github.io/ironlog/)"
+echo "OK: IronLog publicado en la rama gh-pages (remoto: $REMOTE_URL)"
