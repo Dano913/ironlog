@@ -12,7 +12,6 @@ import {
   Moon,
   RefreshCw,
   RotateCcw,
-  Settings,
   Share2,
   Sun,
   Trash2,
@@ -177,16 +176,6 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
 
   return (
     <div className="space-y-4 pb-28 md:pb-12 max-w-3xl">
-      <div>
-        <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] flex items-center gap-2">
-          <Settings className="w-5 h-5 text-[var(--accent-text)]" />
-          Ajustes
-        </h2>
-        <p className="text-xs text-[var(--text-dim)] mt-0.5">
-          Sincronización, preferencias de entrenamiento y copias de seguridad.
-        </p>
-      </div>
-
       {feedback && (
         <div
           className="px-4 py-2.5 rounded-[var(--radius)] border text-xs sm:text-sm flex items-center justify-between gap-2"
