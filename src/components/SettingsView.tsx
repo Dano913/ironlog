@@ -9,11 +9,9 @@ import {
   Copy,
   Database,
   Download,
-  Moon,
   RefreshCw,
   RotateCcw,
   Share2,
-  Sun,
   Trash2,
   Unlink,
   Upload,
@@ -21,7 +19,6 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useGym } from '../context/useGym';
-import { useTheme } from '../context/useTheme';
 import { toISODate } from '../utils/calculations';
 import { decodeSyncCode, encodeSyncCode, SYNC_APP_ID } from '../utils/sync';
 import {
@@ -52,7 +49,6 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
     clearDemoHistoryOnly,
     resetAllData,
   } = useGym();
-  const { theme, setTheme } = useTheme();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
@@ -485,42 +481,11 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
         )}
       </div>
 
-      {/* 2. Preferencias de entrenamiento y apariencia */}
+      {/* 2. Preferencias de entrenamiento */}
       <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-4 space-y-4">
         <h3 className="text-sm font-semibold text-[var(--text)]">Preferencias</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Tema */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[var(--text-muted)]">Apariencia</label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setTheme('dark')}
-                className={`h-9 rounded-[var(--radius-sm)] text-xs font-semibold border inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  theme === 'dark'
-                    ? 'bg-[var(--active)] border-[var(--active-border)] text-[var(--accent-text)]'
-                    : 'bg-[var(--bg)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                <Moon className="w-3.5 h-3.5" />
-                Oscuro
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme('light')}
-                className={`h-9 rounded-[var(--radius-sm)] text-xs font-semibold border inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                  theme === 'light'
-                    ? 'bg-[var(--active)] border-[var(--active-border)] text-[var(--accent-text)]'
-                    : 'bg-[var(--bg)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                <Sun className="w-3.5 h-3.5" />
-                Claro beige
-              </button>
-            </div>
-          </div>
-
           {/* Unidad de peso */}
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-[var(--text-muted)]">Unidad de peso</label>
