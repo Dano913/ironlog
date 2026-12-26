@@ -535,7 +535,7 @@ export function createDemoBodyLogs(): BodyMeasurement[] {
 export function createInitialState(withDemoData = false): GymAppState {
   return {
     version: 2,
-    updatedAt: Date.now(),
+    updatedAt: withDemoData ? Date.now() : 0,
     exercises: DEFAULT_EXERCISES,
     routines: DEFAULT_ROUTINES,
     weeklySchedule: { ...DEFAULT_WEEKLY_SCHEDULE },

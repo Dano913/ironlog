@@ -25,7 +25,7 @@ export function normalizeState(
 
   return {
     version: parsed.version ?? 2,
-    updatedAt: parsed.updatedAt ?? Date.now(),
+    updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
     exercises,
     routines,
     weeklySchedule: parsed.weeklySchedule ?? base.weeklySchedule,

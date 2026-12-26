@@ -19,7 +19,7 @@ import { useTheme } from './context/useTheme';
 import { useTimers } from './context/useTimers';
 import type { ActiveTab } from './types/gym';
 import { formatDuration, toISODate } from './utils/calculations';
-import { SESSION_KEYS, readSessionValue } from './utils/syncCrypto';
+import { SESSION_KEYS, readSyncSecret } from './utils/syncCrypto';
 
 const PlanHubView = lazy(() =>
   import('./components/PlanHubView').then((m) => ({ default: m.PlanHubView }))
@@ -87,7 +87,7 @@ const IronLogShell: React.FC = () => {
   const hasCloudSync = Boolean(
     state.settings.autoCloudSync &&
       (state.settings.syncKey?.trim().length ?? 0) >= 6 &&
-      readSessionValue(SESSION_KEYS.syncToken).trim()
+      readSyncSecret(SESSION_KEYS.syncToken).trim()
   );
 
   const liveWorkout = getLiveWorkoutTimer();

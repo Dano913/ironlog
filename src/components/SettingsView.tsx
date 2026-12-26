@@ -26,9 +26,11 @@ import { toISODate } from '../utils/calculations';
 import { decodeSyncCode, encodeSyncCode, SYNC_APP_ID } from '../utils/sync';
 import {
   SESSION_KEYS,
+  isRememberDeviceEnabled,
   pairSyncDevice,
-  readSessionValue,
-  writeSessionValue,
+  readSyncSecret,
+  setRememberDeviceEnabled,
+  writeSyncSecret,
 } from '../utils/syncCrypto';
 
 interface SettingsViewProps {
@@ -57,7 +59,8 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
   const [confirmReset, setConfirmReset] = useState<'none' | 'history'>('none');
   const [pasteCode, setPasteCode] = useState('');
   const [pairCodeInput, setPairCodeInput] = useState('');
-  const [paired, setPaired] = useState(Boolean(readSessionValue(SESSION_KEYS.syncToken).trim()));
+  const [paired, setPaired] = useState(Boolean(readSyncSecret(SESSION_KEYS.syncToken).trim()));
+  const [rememberDevice, setRememberDevice] = useState<boolean>(isRememberDeviceEnabled);
   const [copiedCode, setCopiedCode] = useState(false);
 
   const handleExport = () => {
@@ -153,8 +156,7 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
       setFeedback({ type: 'err', msg: result.error ?? 'No se pudo emparejar el dispositivo.' });
       return;
     }
-    writeSessionValue(SESSION_KEYS.syncToken, result.token);
-    updateSettings({ autoCloudSync: true });
+    writeSyncSecret(SESSION_KEYS.syncToken, result.token);
     setPaired(true);
     setPairCodeInput('');
     const scopes = result.scopes?.length ? result.scopes.join(', ') : 'sin alcances';
@@ -164,13 +166,29 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
     });
   };
 
+  const handleToggleRememberDevice = () => {
+    const next = !rememberDevice;
+    setRememberDeviceEnabled(next);
+    if (next && state.settings.syncKey?.trim()) {
+      writeSyncSecret(SESSION_KEYS.syncPassphrase, state.settings.syncKey.trim());
+    }
+    setRememberDevice(next);
+    setFeedback({
+      type: 'ok',
+      msg: next
+        ? 'Dispositivo recordado: el token y la clave se conservarán al cerrar y reabrir Kova.'
+        : 'Credenciales borradas del almacenamiento permanente (solo activas en esta pestaña).',
+    });
+  };
+
   const handleDisconnect = () => {
     disconnectCloudSync();
     setPaired(false);
+    setRememberDevice(false);
     setPairCodeInput('');
     setFeedback({
       type: 'ok',
-      msg: 'Dispositivo desvinculado de esta pestaña.',
+      msg: 'Dispositivo desvinculado y credenciales eliminadas de este navegador.',
     });
   };
 
@@ -269,7 +287,9 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
                 onChange={(e) => setPairCodeInput(e.target.value)}
                 placeholder={
                   paired
-                    ? 'Emparejado en esta pestaña (nuevo código opcional)'
+                    ? rememberDevice
+                      ? 'Emparejado en este dispositivo (nuevo código opcional)'
+                      : 'Emparejado en esta pestaña (nuevo código opcional)'
                     : 'Código XXXX-XXXX-XXXX'
                 }
                 className="flex-1 h-9 bg-[var(--bg)] border border-[var(--border)] focus:border-[var(--accent)] rounded-[var(--radius-sm)] px-3 text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-dim)] focus:outline-none"
@@ -307,7 +327,7 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
                 2. Clave de cifrado (AES-GCM)
               </label>
               <span className="text-[10px] text-[var(--text-dim)]">
-                Solo vive en esta pestaña
+                {rememberDevice ? 'Guardada en este dispositivo' : 'Solo vive en esta pestaña'}
               </span>
             </div>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -331,6 +351,31 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
                 }`}
               >
                 Auto-sync: {state.settings.autoCloudSync ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[var(--text)]">
+                  Recordar este dispositivo
+                </p>
+                <p className="text-[11px] text-[var(--text-dim)]">
+                  {rememberDevice
+                    ? 'Mantiene el vínculo y la clave en este navegador al cerrar y reabrir Kova.'
+                    : 'Al cerrar la pestaña tendrás que volver a emparejar e introducir la clave.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleToggleRememberDevice}
+                aria-pressed={rememberDevice}
+                className={`px-3.5 h-8 rounded-[var(--radius-sm)] text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
+                  rememberDevice
+                    ? 'bg-[var(--active)] border-[var(--active-border)] text-[var(--accent-text)]'
+                    : 'bg-[var(--surface-2)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                {rememberDevice ? 'Recordado' : 'Activar'}
               </button>
             </div>
           </div>

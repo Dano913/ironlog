@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_SYNC_API_BASE,
+  REMEMBER_DEVICE_KEY,
+  SESSION_KEYS,
   SYNC_API_BASE,
   resolveSyncApiBase,
   pairSyncDevice,
@@ -11,11 +13,16 @@ import {
   SYNC_ENVELOPE_FORMAT,
   SYNC_SCHEMA_VERSION,
   assertSupportedSchemaVersion,
+  clearAllSyncSecrets,
   decryptEnvelope,
   decryptRemoteJson,
   encryptPayload,
+  isRememberDeviceEnabled,
   isSyncEnvelope,
+  readSyncSecret,
   serializeEncryptedJson,
+  setRememberDeviceEnabled,
+  writeSyncSecret,
 } from './syncCrypto.ts';
 
 test('cifrado AES-GCM ida y vuelta sin exponer datos en claro', async () => {
@@ -130,5 +137,79 @@ test('cliente API de sync: pairing, GET, PUT y conflicto', async () => {
     assert.equal(conflict.currentVersion, 3);
   } finally {
     globalThis.fetch = originalFetch;
+  }
+});
+
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.has(key) ? (store.get(key) ?? null) : null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
+}
+
+test('recordar dispositivo persiste token/frase en localStorage y los borra al desactivar o desvincular', () => {
+  const prevSession = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  const prevLocal = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const memSession = createMemoryStorage();
+  const memLocal = createMemoryStorage();
+  Object.defineProperty(globalThis, 'sessionStorage', { value: memSession, configurable: true });
+  Object.defineProperty(globalThis, 'localStorage', { value: memLocal, configurable: true });
+
+  try {
+    assert.equal(isRememberDeviceEnabled(), false);
+    writeSyncSecret(SESSION_KEYS.syncToken, 'tok-abc');
+    writeSyncSecret(SESSION_KEYS.syncPassphrase, 'clave-123');
+    // Sin recordar: solo en sessionStorage, no en localStorage
+    assert.equal(memSession.getItem(SESSION_KEYS.syncToken), 'tok-abc');
+    assert.equal(memLocal.getItem(SESSION_KEYS.syncToken), null);
+
+    // Al activar recordar dispositivo, migra token y frase a localStorage
+    setRememberDeviceEnabled(true);
+    assert.equal(isRememberDeviceEnabled(), true);
+    assert.equal(memLocal.getItem(REMEMBER_DEVICE_KEY), '1');
+    assert.equal(memLocal.getItem(SESSION_KEYS.syncToken), 'tok-abc');
+    assert.equal(memLocal.getItem(SESSION_KEYS.syncPassphrase), 'clave-123');
+
+    // Simula cerrar y reabrir la pestaña (sessionStorage vacío)
+    memSession.clear();
+    assert.equal(readSyncSecret(SESSION_KEYS.syncToken), 'tok-abc');
+    assert.equal(readSyncSecret(SESSION_KEYS.syncPassphrase), 'clave-123');
+
+    // Al desactivar recordar, borra localStorage pero conserva la pestaña actual
+    setRememberDeviceEnabled(false);
+    assert.equal(isRememberDeviceEnabled(), false);
+    assert.equal(memLocal.getItem(SESSION_KEYS.syncToken), null);
+    assert.equal(memLocal.getItem(SESSION_KEYS.syncPassphrase), null);
+    assert.equal(readSyncSecret(SESSION_KEYS.syncToken), 'tok-abc');
+
+    // clearAllSyncSecrets borra ambos almacenamientos
+    setRememberDeviceEnabled(true);
+    clearAllSyncSecrets();
+    assert.equal(isRememberDeviceEnabled(), false);
+    assert.equal(readSyncSecret(SESSION_KEYS.syncToken), '');
+    assert.equal(readSyncSecret(SESSION_KEYS.syncPassphrase), '');
+    assert.equal(memLocal.getItem(SESSION_KEYS.syncToken), null);
+  } finally {
+    if (prevSession) Object.defineProperty(globalThis, 'sessionStorage', prevSession);
+    else Reflect.deleteProperty(globalThis, 'sessionStorage');
+    if (prevLocal) Object.defineProperty(globalThis, 'localStorage', prevLocal);
+    else Reflect.deleteProperty(globalThis, 'localStorage');
   }
 });

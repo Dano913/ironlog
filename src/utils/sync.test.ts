@@ -5,11 +5,14 @@ import { createInitialState } from '../data/defaults.ts';
 import type { GymAppState, UserSettings } from '../types/gym';
 import { SYNC_API_BASE, SYNC_SCHEMA_VERSION, encryptPayload } from './syncCrypto.ts';
 import {
+  decideAutoSyncAction,
   decodeSyncCode,
   encodeSyncCode,
+  isSyncOnlySettingsPatch,
   normalizeSyncPassphrase,
   pullCloudSync,
   pushCloudSync,
+  shouldScheduleAutoPush,
 } from './sync.ts';
 
 function makeState(
@@ -211,4 +214,65 @@ test('pushCloudSync y pullCloudSync reportan errores de red', async () => {
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('isSyncOnlySettingsPatch distingue ajustes locales de sync frente a ajustes de entrenamiento', () => {
+  assert.equal(isSyncOnlySettingsPatch({ syncKey: 'mi-clave' }), true);
+  assert.equal(isSyncOnlySettingsPatch({ autoCloudSync: true }), true);
+  assert.equal(isSyncOnlySettingsPatch({ syncKey: 'abc', autoCloudSync: false }), true);
+  assert.equal(isSyncOnlySettingsPatch({}), false);
+  assert.equal(isSyncOnlySettingsPatch({ weightUnit: 'lb' }), false);
+  assert.equal(isSyncOnlySettingsPatch({ syncKey: 'abc', weeklyGoalDays: 5 }), false);
+});
+
+test('decideAutoSyncAction evita que un dispositivo vacío recién emparejado sobrescriba sesiones remotas', () => {
+  const emptyLocal = makeState({ updatedAt: Date.now(), sessions: [], bodyLogs: [] });
+  const remoteWithSession = makeState({
+    updatedAt: Date.now() - 60_000,
+    sessions: [
+      {
+        id: 'ws_1',
+        date: '2026-12-26',
+        startedAt: 1,
+        routineName: 'Torso F2',
+        exercises: [],
+        status: 'completed',
+      },
+    ],
+  });
+
+  // Primera sincronización en pestaña (knownRemoteVersion === null): siempre descarga remoto si local está vacío
+  assert.equal(decideAutoSyncAction(emptyLocal, remoteWithSession, null), 'pull');
+
+  // Si ya estaba sincronizada esta pestaña y el usuario borró sesiones a propósito después, respeta updatedAt
+  assert.equal(decideAutoSyncAction(emptyLocal, remoteWithSession, 9), 'push');
+
+  // Con sesiones en ambos lados, decide por updatedAt
+  const newerLocal = { ...remoteWithSession, updatedAt: (remoteWithSession.updatedAt ?? 0) + 10_000 };
+  assert.equal(decideAutoSyncAction(newerLocal, remoteWithSession, null), 'push');
+  assert.equal(decideAutoSyncAction(remoteWithSession, newerLocal, null), 'pull');
+  assert.equal(decideAutoSyncAction(remoteWithSession, remoteWithSession, 9), 'noop');
+});
+
+test('shouldScheduleAutoPush bloquea auto-push antes del primer sync o sin cambios de datos', () => {
+  const base = {
+    autoCloudSync: true,
+    syncKey: 'clave-segura',
+    token: 'tok-123',
+    knownRemoteVersion: 12 as number | null,
+    stateUpdatedAt: 2000,
+    lastSyncedUpdatedAt: 1000 as number | null,
+  };
+
+  assert.equal(shouldScheduleAutoPush(base), true);
+  // Sin primer sync/pull en la pestaña: nunca hace auto-push
+  assert.equal(shouldScheduleAutoPush({ ...base, knownRemoteVersion: null }), false);
+  // Sin cambio real en updatedAt (p.ej. al teclear syncKey o cambiar autoCloudSync): no hace push
+  assert.equal(shouldScheduleAutoPush({ ...base, lastSyncedUpdatedAt: 2000 }), false);
+  // Estado inicial vacío (updatedAt === 0): no hace push
+  assert.equal(shouldScheduleAutoPush({ ...base, stateUpdatedAt: 0 }), false);
+  // Auto-sync desactivado o clave corta o sin token: no hace push
+  assert.equal(shouldScheduleAutoPush({ ...base, autoCloudSync: false }), false);
+  assert.equal(shouldScheduleAutoPush({ ...base, syncKey: '123' }), false);
+  assert.equal(shouldScheduleAutoPush({ ...base, token: '' }), false);
 });

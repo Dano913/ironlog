@@ -28,11 +28,14 @@ import {
   upsertBodyLog,
 } from '../utils/gymMutations';
 import { normalizeState } from '../utils/state';
+import { isSyncOnlySettingsPatch } from '../utils/sync';
 import {
   SESSION_KEYS,
   assertSupportedSchemaVersion,
   readSessionValue,
+  readSyncSecret,
   writeSessionValue,
+  writeSyncSecret,
 } from '../utils/syncCrypto';
 import { DEFAULT_EXERCISE_SEC, DEFAULT_WORKOUT_SEC } from '../utils/timers';
 import { TimerProvider } from './TimerContext';
@@ -44,11 +47,11 @@ const STORAGE_KEY = 'ironlog_gym_tracker_v2';
 
 function applySessionSecrets(state: GymAppState): GymAppState {
   const sessionKey =
-    readSessionValue(SESSION_KEYS.syncPassphrase) || readSessionValue(LEGACY_SYNC_KEY_SESSION);
+    readSyncSecret(SESSION_KEYS.syncPassphrase) || readSessionValue(LEGACY_SYNC_KEY_SESSION);
   const legacyKey = state.settings.syncKey?.trim();
   const syncKey = sessionKey || legacyKey || '';
   if (syncKey) {
-    writeSessionValue(SESSION_KEYS.syncPassphrase, syncKey);
+    writeSyncSecret(SESSION_KEYS.syncPassphrase, syncKey);
     writeSessionValue(LEGACY_SYNC_KEY_SESSION, '');
   }
   return { ...state, settings: { ...state.settings, syncKey } };
@@ -87,9 +90,9 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     []
   );
 
-  // Persist locally (la clave de sync solo vive en la sesión de la pestaña)
+  // Persist locally (la clave de sync nunca se guarda en el JSON principal)
   useEffect(() => {
-    writeSessionValue(SESSION_KEYS.syncPassphrase, state.settings.syncKey?.trim() ?? '');
+    writeSyncSecret(SESSION_KEYS.syncPassphrase, state.settings.syncKey?.trim() ?? '');
     try {
       const persisted = { ...state, settings: { ...state.settings, syncKey: undefined } };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
@@ -99,7 +102,7 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [state]);
 
   const { cloudSyncStatus, cloudSyncMessage, lastSyncedAt, syncCloud, disconnectCloudSync } =
-    useCloudSync({ state, stateRef, setStateRaw, setState });
+    useCloudSync({ state, stateRef, setStateRaw });
 
   const commitWorkoutToSession = useCallback(
     (sessionId: string | null, elapsedSec: number, targetDurationSec?: number) => {
@@ -469,8 +472,13 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const updateSettings = useCallback(
-    (patch: Partial<UserSettings>) =>
-      setState((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } })),
+    (patch: Partial<UserSettings>) => {
+      if (isSyncOnlySettingsPatch(patch)) {
+        setStateRaw((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));
+        return;
+      }
+      setState((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));
+    },
     [setState]
   );
 

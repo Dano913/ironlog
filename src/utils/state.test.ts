@@ -53,3 +53,10 @@ test('normalizeState conserva syncKey solo desde preserveSyncSettings', () => {
   assert.equal(normalized.settings.syncKey, 'clave-de-sesion');
   assert.equal(normalized.settings.autoCloudSync, true);
 });
+
+test('createInitialState vacío y normalizeState sin updatedAt arrancan en 0 para no pisar datos remotos', () => {
+  assert.equal(createInitialState(false).updatedAt, 0);
+  assert.ok((createInitialState(true).updatedAt ?? 0) > 0);
+  assert.equal(normalizeState({}).updatedAt, 0);
+  assert.equal(normalizeState({ updatedAt: 123456 }).updatedAt, 123456);
+});

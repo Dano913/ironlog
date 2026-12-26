@@ -26,6 +26,8 @@ export const SESSION_KEYS = {
   syncPassphrase: 'pos_sync_passphrase',
 } as const;
 
+export const REMEMBER_DEVICE_KEY = 'pos_sync_remember_device';
+
 export interface SyncEnvelope {
   format: typeof SYNC_ENVELOPE_FORMAT;
   v: typeof SYNC_ENVELOPE_VERSION;
@@ -425,4 +427,81 @@ export function writeSessionValue(key: string, value: string): void {
   } catch {
     // ignore storage errors (private mode/cuota)
   }
+}
+
+function readLocalValue(key: string): string {
+  try {
+    if (typeof localStorage === 'undefined') return '';
+    return localStorage.getItem(key) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function writeLocalValue(key: string, value: string): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch {
+    // ignore storage errors (private mode/cuota)
+  }
+}
+
+export function isRememberDeviceEnabled(): boolean {
+  return readLocalValue(REMEMBER_DEVICE_KEY) === '1';
+}
+
+/**
+ * Lee un secreto de sync (token o frase): prioriza sessionStorage y, si
+ * «Recordar en este dispositivo» está activo, cae a localStorage.
+ */
+export function readSyncSecret(key: string): string {
+  const fromSession = readSessionValue(key);
+  if (fromSession) return fromSession;
+  if (!isRememberDeviceEnabled()) return '';
+  const fromLocal = readLocalValue(key);
+  if (fromLocal) writeSessionValue(key, fromLocal);
+  return fromLocal;
+}
+
+/**
+ * Guarda o borra un secreto de sync. Siempre escribe en sessionStorage; si
+ * «Recordar en este dispositivo» está activo (o si se limpia con cadena vacía),
+ * también actualiza localStorage.
+ */
+export function writeSyncSecret(key: string, value: string): void {
+  writeSessionValue(key, value);
+  if (!value) {
+    writeLocalValue(key, '');
+  } else if (isRememberDeviceEnabled()) {
+    writeLocalValue(key, value);
+  }
+}
+
+/**
+ * Activa o desactiva la persistencia de credenciales de sync en este navegador.
+ * Al activar, copia token/frase vigentes de sessionStorage a localStorage.
+ * Al desactivar, borra las copias en localStorage sin desconectar la pestaña actual.
+ */
+export function setRememberDeviceEnabled(enabled: boolean): void {
+  if (enabled) {
+    writeLocalValue(REMEMBER_DEVICE_KEY, '1');
+    const token = readSessionValue(SESSION_KEYS.syncToken);
+    const passphrase = readSessionValue(SESSION_KEYS.syncPassphrase);
+    if (token) writeLocalValue(SESSION_KEYS.syncToken, token);
+    if (passphrase) writeLocalValue(SESSION_KEYS.syncPassphrase, passphrase);
+  } else {
+    writeLocalValue(REMEMBER_DEVICE_KEY, '');
+    writeLocalValue(SESSION_KEYS.syncToken, '');
+    writeLocalValue(SESSION_KEYS.syncPassphrase, '');
+  }
+}
+
+export function clearAllSyncSecrets(): void {
+  writeSessionValue(SESSION_KEYS.syncToken, '');
+  writeSessionValue(SESSION_KEYS.syncPassphrase, '');
+  writeLocalValue(REMEMBER_DEVICE_KEY, '');
+  writeLocalValue(SESSION_KEYS.syncToken, '');
+  writeLocalValue(SESSION_KEYS.syncPassphrase, '');
 }
