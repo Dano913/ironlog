@@ -61,6 +61,12 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
   const [pairCodeInput, setPairCodeInput] = useState('');
   const [paired, setPaired] = useState(Boolean(readSyncSecret(SESSION_KEYS.syncToken).trim()));
   const [rememberDevice, setRememberDevice] = useState<boolean>(isRememberDeviceEnabled);
+  const [syncPanelOpen, setSyncPanelOpen] = useState<boolean>(
+    () =>
+      !readSyncSecret(SESSION_KEYS.syncToken).trim() ||
+      (state.settings.syncKey?.trim().length ?? 0) < 6 ||
+      cloudSyncStatus === 'error'
+  );
   const [copiedCode, setCopiedCode] = useState(false);
 
   const handleExport = () => {
@@ -225,9 +231,14 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
         </div>
       )}
 
-      {/* 1. Sincronización esquemática (Personal OS) */}
+      {/* 1. Sincronización esquemática (Personal OS, plegable) */}
       <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-        <div className="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setSyncPanelOpen((v) => !v)}
+          aria-expanded={syncPanelOpen}
+          className="w-full px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[var(--surface-2)]/50 transition-colors cursor-pointer"
+        >
           <div className="flex items-center gap-2">
             <Cloud className="w-4 h-4 text-[var(--accent-text)]" />
             <h3 className="text-sm font-semibold text-[var(--text)]">
@@ -266,10 +277,16 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
                 {cloudSyncMessage}
               </span>
             )}
+            <ChevronDown
+              className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${
+                syncPanelOpen ? 'rotate-180' : ''
+              }`}
+            />
           </div>
-        </div>
+        </button>
 
-        <div className="p-4 space-y-4">
+        {syncPanelOpen && (
+          <div className="p-4 space-y-4 border-t border-[var(--border)]">
           {/* Paso 1: Emparejar */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
@@ -464,7 +481,8 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
               </form>
             </div>
           </details>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* 2. Preferencias de entrenamiento y apariencia */}
