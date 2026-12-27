@@ -1,7 +1,7 @@
 export type ThemeMode = 'dark' | 'light';
 
 export const THEME_STORAGE_KEY = 'kova_theme';
-export const THEME_COLOR_DARK = '#0a0a0a';
+export const THEME_COLOR_DARK = '#090507';
 export const THEME_COLOR_LIGHT = '#f5f0e6';
 
 export function normalizeTheme(value: unknown): ThemeMode {
