@@ -71,7 +71,7 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kova-backup-${toISODate()}.json`;
+    a.download = `apex-backup-${toISODate()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setFeedback({ type: 'ok', msg: 'Respaldo JSON descargado correctamente.' });
@@ -113,7 +113,7 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
       const code = await encodeSyncCode(state);
       if (navigator.share) {
         await navigator.share({
-          title: 'Respaldo Kova',
+          title: 'Respaldo Apex',
           text: code,
         });
         setFeedback({ type: 'ok', msg: 'Código compartido.' });
@@ -178,7 +178,7 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
     setFeedback({
       type: 'ok',
       msg: next
-        ? 'Dispositivo recordado: el token y la clave se conservarán al cerrar y reabrir Kova.'
+        ? 'Dispositivo recordado: el token y la clave se conservarán al cerrar y reabrir Apex.'
         : 'Credenciales borradas del almacenamiento permanente (solo activas en esta pestaña).',
     });
   };
@@ -374,7 +374,7 @@ export const SettingsView: React.FC<SettingsViewProps> = () => {
                 </p>
                 <p className="text-[11px] text-[var(--text-dim)]">
                   {rememberDevice
-                    ? 'Mantiene el vínculo y la clave en este navegador al cerrar y reabrir Kova.'
+                    ? 'Mantiene el vínculo y la clave en este navegador al cerrar y reabrir Apex.'
                     : 'Al cerrar la pestaña tendrás que volver a emparejar e introducir la clave.'}
                 </p>
               </div>

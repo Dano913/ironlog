@@ -100,13 +100,13 @@ const IronLogShell: React.FC = () => {
       <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 border-r border-[var(--border)] bg-[var(--surface)] px-3.5 py-5 z-30">
         <div className="flex items-center gap-2.5 px-2 mb-7">
           <img
-            src="./icon-192.png?v=6"
-            alt="Kova"
-            className="w-9 h-9 rounded-[var(--radius-sm)] border border-[var(--border)]"
+            src="./icons/icon.svg"
+            alt=""
+            className="w-9 h-9 rounded-[var(--radius-sm)] shrink-0"
           />
           <div className="min-w-0">
             <h1 className="font-bold text-base tracking-tight text-[var(--text)] leading-none">
-              Kova
+              Apex
             </h1>
             <p className="text-[11px] text-[var(--text-dim)] mt-1">Entrenamiento &amp; Progreso</p>
           </div>
@@ -216,12 +216,12 @@ const IronLogShell: React.FC = () => {
         <header className="md:hidden sticky top-0 z-30 bg-[var(--surface)] border-b border-[var(--border)] px-4 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src="./icon-192.png?v=6"
-              alt="Kova"
-              className="w-7 h-7 rounded-[var(--radius-sm)] border border-[var(--border)] shrink-0"
+              src="./icons/icon.svg"
+              alt=""
+              className="w-7 h-7 rounded-[var(--radius-sm)] shrink-0"
             />
             <span className="font-bold text-base tracking-tight text-[var(--text)] truncate">
-              Kova
+              Apex
             </span>
             {hasCloudSync && (
               <Cloud

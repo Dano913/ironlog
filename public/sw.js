@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kova-shell-v6';
+const CACHE_NAME = 'apex-shell-v7';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

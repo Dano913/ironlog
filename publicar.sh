@@ -21,7 +21,7 @@ cp -r dist/. "$TMP_DIR"/
 cd "$TMP_DIR"
 git init -b gh-pages >/dev/null
 git add -A
-git commit -m "Deploy IronLog to GitHub Pages ($(date '+%Y-%m-%d %H:%M'))" >/dev/null
+git commit -m "Deploy Apex to GitHub Pages ($(date '+%Y-%m-%d %H:%M'))" >/dev/null
 git push --force "$REMOTE_URL" gh-pages
 
-echo "OK: IronLog publicado en la rama gh-pages (remoto: $REMOTE_URL)"
+echo "OK: Apex publicado en la rama gh-pages (remoto: $REMOTE_URL)"
